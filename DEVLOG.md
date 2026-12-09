@@ -1,5 +1,26 @@
 # Nhật ký phát triển
 
+## 2026-12-10: P1.2. Rà soát mẫu câu sinh và tỷ lệ lỗi
+
+**Đã làm**
+- `backend/scripts/sample-review.ts` (`npm run review:sample -- <file-json> [phần-trăm]`, mặc định 25%): lấy ngẫu nhiên câu trong file sinh ra, ghi `data/review/<ngày>.csv` với các cột chấm `dap_an_dung`, `ngu_phap_dung`, `chu_de_dung` (Y/N) và `ghi_chu` để trống.
+- `backend/scripts/score-review.ts` (`npm run review:score -- <file-csv>`): đọc CSV đã chấm, in tỷ lệ lỗi theo từng tiêu chí, tỷ lệ câu có ít nhất một lỗi, tách theo part, và ghi mục của file đó vào `docs/data-quality.md`.
+- Logic thuần ở `backend/src/questions/sample-review.ts`, dùng lại `toCsv`, `parseCsv` (`src/ai/evaluation.ts`) và `pickRandom`.
+- Chạy thử: `data/review/2026-12-10.csv` có 5/17 câu (Part 5: 2, Part 6: 3), cột chấm còn trống chờ người dùng chấm.
+
+**Quyết định**
+- Thêm cột `doan_van` ngoài các cột được yêu cầu vì câu Part 6, 7 không chấm được nếu thiếu đoạn văn.
+- `id` là `<tên file>#<thứ tự trong file>` vì câu sinh ra chưa có id trong CSDL; nên chấm và tra câu trước khi sửa hoặc xóa câu trong file JSON, vì xóa câu làm lệch thứ tự.
+- Lấy mẫu làm tròn lên, ít nhất 1 câu. Không ghi đè CSV đã có cùng ngày để không mất bảng đã chấm.
+- Tỷ lệ luôn ghi dạng `số lỗi/số câu (phần trăm)` vì mẫu nhỏ. Dòng chưa chấm hoặc khác Y/N bị loại và báo theo `id`.
+- Chấm lại cùng file CSV thì thay mục cũ trong `docs/data-quality.md`, không tạo mục trùng.
+- Claude không chấm thay; `docs/data-quality.md` chưa được tạo vì chưa có file đã chấm.
+
+**Kiểm tra**
+- Backend 268/268 test đạt (thêm 14 test), lint không có cảnh báo mới, typecheck và build đạt.
+- Chạy `review:score` trên một bản sao điền điểm giả đặt ở thư mục tạm (không phải trong repo): in đúng bảng, ghi đúng tài liệu, báo dòng chưa chấm.
+- Lần chạy thử đầu đặt tên file theo ngày UTC (2026-12-09); đã sửa sang ngày giờ máy như `generate:questions` và xóa file sai tên.
+
 ## 2026-12-10: P1.1. Script sinh câu hỏi
 
 **Đã làm**

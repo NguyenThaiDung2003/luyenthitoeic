@@ -9,6 +9,7 @@
 **Quyết định**
 - Backend đang thức dậy không được coi là chưa đăng nhập, nên chỉ 401 mới kết thúc phiên ngay.
 - Không đổi lệnh khởi động vì chưa đo được phần migrate và seed chiếm bao lâu.
+- Đặt Root Directory của Vercel thành `frontend`, vì trước đó mọi bản tự deploy từ GitHub đều lỗi khi build backend. Từ giờ không deploy thủ công từ thư mục `frontend/` nữa.
 
 ## 2026-11-01: B7, B10. AI giải thích đáp án và bộ đánh giá
 

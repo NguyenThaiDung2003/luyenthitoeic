@@ -10,7 +10,7 @@ Có hai phương án. Phương án 1 phù hợp để demo vì không phải qu�
 | CSDL | `luyenthitoeic-db` | Render Postgres Free, Singapore |
 
 - Backend tự deploy khi push lên `master`.
-- Frontend chưa nối với GitHub, deploy thủ công: `cd frontend`, rồi `npx vercel@latest deploy --prod`.
+- Frontend tự deploy khi push lên `master`, mỗi PR có bản xem trước. Root Directory của dự án Vercel là `frontend`.
 - Tên `luyenthitoeic.vercel.app` thuộc về người khác. `FRONTEND_ORIGIN` phải là địa chỉ thật ở bảng trên.
 - Mật khẩu giáo viên xem ở biến `SEED_TEACHER_PASSWORD` trên trang Environment của service Render.
 - Khi đặt biến trên Vercel bằng PowerShell, dùng `vercel env add TEN production --value "giá trị"`. Không truyền qua pipe vì PowerShell làm sai giá trị.

@@ -25,7 +25,8 @@
     "import:questions": "tsx scripts/import-questions.ts",
     "ai-eval:generate": "tsx scripts/generate-ai-eval.ts",
     "ai-eval:export": "tsx scripts/export-ai-eval.ts",
-    "ai-eval:score": "tsx scripts/score-ai-eval.ts"
+    "ai-eval:score": "tsx scripts/score-ai-eval.ts",
+    "generate:questions": "tsx scripts/generate-questions.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

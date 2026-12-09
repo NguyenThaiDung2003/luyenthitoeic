@@ -15,6 +15,27 @@ export class GeminiError extends Error {
 
 interface GeminiResponse {
   candidates?: { content?: { parts?: { text?: string }[] } }[];
+  usageMetadata?: {
+    promptTokenCount?: number;
+    candidatesTokenCount?: number;
+    thoughtsTokenCount?: number;
+    totalTokenCount?: number;
+  };
+}
+
+export interface GeminiUsage {
+  promptTokens: number;
+  outputTokens: number;
+  // Token suy nghĩ của model, vẫn tính phí nhưng không nằm trong outputTokens
+  thoughtTokens: number;
+  totalTokens: number;
+}
+
+export interface GenerateOptions {
+  // Ghi đè GEMINI_MODEL, dùng cho script để không tranh hạn mức với production
+  model?: string;
+  timeoutMs?: number;
+  temperature?: number;
 }
 
 @Injectable()
@@ -31,14 +52,26 @@ export class GeminiClient {
 
   // Lỗi từ Google chỉ ghi mã trạng thái, không trả nội dung cho người dùng
   async generateJson(prompt: string, schema: object) {
-    if (!this.isConfigured) throw new GeminiError('not_configured');
+    return (await this.generateJsonWithUsage(prompt, schema)).text;
+  }
+
+  // Trả thêm số token để script sinh dữ liệu ghi log chi phí
+  async generateJsonWithUsage(prompt: string, schema: object, options: GenerateOptions = {}) {
+    const model = options.model ?? this.model;
+    if (!process.env.GEMINI_API_KEY || !model) throw new GeminiError('not_configured');
 
     for (let attempt = 0; ; attempt += 1) {
-      const response = await this.send(prompt, schema);
+      const response = await this.send(prompt, schema, model, options);
       if (response.ok) {
         const data = (await response.json().catch(() => null)) as GeminiResponse | null;
         const parts = data?.candidates?.[0]?.content?.parts ?? [];
-        return parts.map((part) => part.text ?? '').join('');
+        const usage: GeminiUsage = {
+          promptTokens: data?.usageMetadata?.promptTokenCount ?? 0,
+          outputTokens: data?.usageMetadata?.candidatesTokenCount ?? 0,
+          thoughtTokens: data?.usageMetadata?.thoughtsTokenCount ?? 0,
+          totalTokens: data?.usageMetadata?.totalTokenCount ?? 0,
+        };
+        return { text: parts.map((part) => part.text ?? '').join(''), usage };
       }
 
       this.logger.warn(`Gemini trả mã ${response.status}`);
@@ -53,9 +86,9 @@ export class GeminiClient {
     }
   }
 
-  private async send(prompt: string, schema: object) {
+  private async send(prompt: string, schema: object, model: string, options: GenerateOptions) {
     try {
-      return await fetch(`${API_URL}/${encodeURIComponent(this.model)}:generateContent`, {
+      return await fetch(`${API_URL}/${encodeURIComponent(model)}:generateContent`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -66,10 +99,10 @@ export class GeminiClient {
           generationConfig: {
             responseMimeType: 'application/json',
             responseJsonSchema: schema,
-            temperature: 0.3,
+            temperature: options.temperature ?? 0.3,
           },
         }),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS),
       });
     } catch (error) {
       // Không thử lại khi timeout để học viên không phải chờ quá lâu

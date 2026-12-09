@@ -1,0 +1,302 @@
+[
+  {
+    "part": "PART_5",
+    "question": "All employees must submit their remote work applications _____ Friday afternoon.",
+    "options": [
+      "by",
+      "to",
+      "for",
+      "in"
+    ],
+    "correct": "A",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Giới từ 'by' được sử dụng để chỉ thời hạn hoàn thành công việc (trước hoặc vào mốc thời gian cụ thể).",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Managers should maintain regular contact _____ their team members during teleworking hours.",
+    "options": [
+      "about",
+      "with",
+      "into",
+      "towards"
+    ],
+    "correct": "B",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Cụm từ 'contact with somebody' được sử dụng để chỉ sự liên lạc với ai đó.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "The mandatory online training session on data privacy will start _____ 9:00 A.M.",
+    "options": [
+      "on",
+      "in",
+      "at",
+      "for"
+    ],
+    "correct": "C",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Giới từ 'at' đứng trước mốc thời gian giờ giấc cụ thể (9:00 A.M.).",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Detailed guidelines regarding the telework policy are posted _____ the employee portal.",
+    "options": [
+      "with",
+      "by",
+      "to",
+      "on"
+    ],
+    "correct": "D",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Giới từ 'on' được dùng trước các trang web, cổng thông tin điện tử (on the portal).",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Please review the safety checklist _____ starting your work from home.",
+    "options": [
+      "before",
+      "between",
+      "among",
+      "under"
+    ],
+    "correct": "A",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Giới từ 'before' đứng trước danh động từ V-ing (before starting) để chỉ hành động diễn ra trước một việc khác.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "All remote employees are required to sign the written telework _____ before commencing work from home.",
+    "options": [
+      "agree",
+      "agreeable",
+      "agreement",
+      "agreeably"
+    ],
+    "correct": "C",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Sau tính từ \"telework\" và mạo từ \"the\", vị trí chỗ trống cần một danh từ đóng vai trò làm tân ngữ cho động từ \"sign\". Do đó, danh từ \"agreement\" (bản thỏa thuận) là đáp án chính xác.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Management _____ the updated remote work policy to all department heads yesterday morning.",
+    "options": [
+      "distributed",
+      "distributes",
+      "will distribute",
+      "has distributed"
+    ],
+    "correct": "A",
+    "topic": "Thì của động từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Trạng từ chỉ thời gian \"yesterday morning\" (sáng qua) xác định hành động đã xảy ra và kết thúc trong quá khứ. Động từ chính cần chia ở thì quá khứ đơn, chọn \"distributed\".",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Employees must ensure that their home office setups comply _____ safety standards outlined in the employee handbook.",
+    "options": [
+      "for",
+      "with",
+      "to",
+      "at"
+    ],
+    "correct": "B",
+    "topic": "Giới từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Động từ \"comply\" đi kèm với giới từ \"with\" tạo thành cụm \"comply with\" có nghĩa là tuân thủ (quy định, tiêu chuẩn). Do đó đáp án đúng là B.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "The IT department will provide technical _____ in the event of equipment malfunction during telework hours.",
+    "options": [
+      "allowance",
+      "attendance",
+      "assurance",
+      "assistance"
+    ],
+    "correct": "D",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "Dựa vào ngữ cảnh bộ phận IT xử lý sự cố thiết bị, cụm từ \"technical assistance\" (sự hỗ trợ kỹ thuật) là kết hợp từ phù hợp nhất về nghĩa.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Telework agreements should be reviewed annually _____ job responsibilities may change over time.",
+    "options": [
+      "although",
+      "despite",
+      "because",
+      "unless"
+    ],
+    "correct": "C",
+    "topic": "Liên từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Mệnh đề đứng sau chỗ trống nêu nguyên nhân cho việc cần xem xét lại thỏa thuận làm việc từ xa hàng năm. Liên từ chỉ nguyên nhân \"because\" (vì, bởi vì) là lựa chọn chính xác.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [1].",
+    "options": [
+      "promote",
+      "restrict",
+      "neglect",
+      "abandon"
+    ],
+    "correct": "A",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "Động từ 'promote' có nghĩa là thúc đẩy, kết hợp với 'growth' tạo thành cụm từ hợp ngữ cảnh 'promote growth' (thúc đẩy sự phát triển).",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Write your business plan, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Submission of Next Year's Business Plan",
+      "content": "To: All Department Heads\nFrom: Executive Board\nSubject: Submission of Next Year's Business Plan\n\nAs we enter the final quarter, all department heads are requested to prepare their annual business plan. Your plan should outline the key objectives and strategies necessary to [1] growth within your team. Please ensure that you conduct a thorough market [2] before finalizing your budget requests. It is important to highlight potential risks as well as competitive advantages in your document. Submissions must be [3] to the finance department by November 15. If you require additional resources or assistance, please contact your administrative coordinator [4] to avoid any delays."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [2].",
+    "options": [
+      "location",
+      "analysis",
+      "transaction",
+      "applicant"
+    ],
+    "correct": "B",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "Danh từ 'analysis' đi cùng với 'market' tạo thành cụm từ chỉ hoạt động chuyên môn 'market analysis' (phân tích thị trường) trước khi hoàn tất đề xuất ngân sách.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Write your business plan, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Submission of Next Year's Business Plan",
+      "content": "To: All Department Heads\nFrom: Executive Board\nSubject: Submission of Next Year's Business Plan\n\nAs we enter the final quarter, all department heads are requested to prepare their annual business plan. Your plan should outline the key objectives and strategies necessary to [1] growth within your team. Please ensure that you conduct a thorough market [2] before finalizing your budget requests. It is important to highlight potential risks as well as competitive advantages in your document. Submissions must be [3] to the finance department by November 15. If you require additional resources or assistance, please contact your administrative coordinator [4] to avoid any delays."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [3].",
+    "options": [
+      "dismissed",
+      "suspended",
+      "submitted",
+      "renewed"
+    ],
+    "correct": "C",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "Động từ 'submitted' mang nghĩa 'được nộp', kết hợp với giới từ 'to' và thời hạn 'by November 15' để thể hiện yêu cầu nộp bản kế hoạch cho phòng tài chính.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Write your business plan, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Submission of Next Year's Business Plan",
+      "content": "To: All Department Heads\nFrom: Executive Board\nSubject: Submission of Next Year's Business Plan\n\nAs we enter the final quarter, all department heads are requested to prepare their annual business plan. Your plan should outline the key objectives and strategies necessary to [1] growth within your team. Please ensure that you conduct a thorough market [2] before finalizing your budget requests. It is important to highlight potential risks as well as competitive advantages in your document. Submissions must be [3] to the finance department by November 15. If you require additional resources or assistance, please contact your administrative coordinator [4] to avoid any delays."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [4].",
+    "options": [
+      "vaguely",
+      "rarely",
+      "doubtfully",
+      "promptly"
+    ],
+    "correct": "D",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "Trạng từ 'promptly' nghĩa là 'ngay lập tức / kịp thời', phù hợp về nghĩa khi đi với mục đích 'to avoid any delays' (để tránh bất kỳ sự chậm trễ nào).",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Write your business plan, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Submission of Next Year's Business Plan",
+      "content": "To: All Department Heads\nFrom: Executive Board\nSubject: Submission of Next Year's Business Plan\n\nAs we enter the final quarter, all department heads are requested to prepare their annual business plan. Your plan should outline the key objectives and strategies necessary to [1] growth within your team. Please ensure that you conduct a thorough market [2] before finalizing your budget requests. It is important to highlight potential risks as well as competitive advantages in your document. Submissions must be [3] to the finance department by November 15. If you require additional resources or assistance, please contact your administrative coordinator [4] to avoid any delays."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is the main topic of the scheduled workshop?",
+    "options": [
+      "Modern marketing strategies for startups",
+      "Methods for securing business capital",
+      "Tax regulations for private companies",
+      "Software tools for budget management"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Đoạn văn nêu rõ tiêu đề hội thảo là 'Securing Capital for Small Businesses' và đề cập nội dung về 'funding strategies' (các phương thức huy động vốn), nên phương án B là đáp án chính xác.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Fund your business, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Email: Business Financing Seminar",
+      "content": "From: Financial Advisory Department <events@apexconsulting.com>\nTo: All Clients <clients@apexconsulting.com>\nDate: October 12\nSubject: Upcoming Workshop on Business Financing Options\n\nApex Consulting is pleased to announce an upcoming workshop titled 'Securing Capital for Small Businesses,' scheduled for Thursday, November 2, at 2:00 P.M. in the Main Conference Room.\n\nThis two-hour session is designed for entrepreneurs and startup founders seeking guidance on funding strategies. Ms. Clara Vance, a senior financial advisor with over fifteen years of experience, will cover three primary financing methods: self-funding, venture capital, and crowdfunding. Participants will learn how to evaluate the risks associated with using personal savings, as well as how to prepare a pitch deck for potential investors.\n\nAttendance is free for all registered clients of Apex Consulting, but advance registration is required due to limited seating. To reserve your spot, please visit our website at www.apexconsulting.com/workshops by October 27. Late registrations will not be accepted."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Who can attend the workshop free of charge?",
+    "options": [
+      "Registered clients of Apex Consulting",
+      "Members of the general public",
+      "Financial advisors from other firms",
+      "University students majoring in finance"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Trong đoạn 3, câu văn 'Attendance is free for all registered clients of Apex Consulting' xác nhận rằng khách hàng đã đăng ký của Apex Consulting được miễn phí tham dự.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Fund your business, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Email: Business Financing Seminar",
+      "content": "From: Financial Advisory Department <events@apexconsulting.com>\nTo: All Clients <clients@apexconsulting.com>\nDate: October 12\nSubject: Upcoming Workshop on Business Financing Options\n\nApex Consulting is pleased to announce an upcoming workshop titled 'Securing Capital for Small Businesses,' scheduled for Thursday, November 2, at 2:00 P.M. in the Main Conference Room.\n\nThis two-hour session is designed for entrepreneurs and startup founders seeking guidance on funding strategies. Ms. Clara Vance, a senior financial advisor with over fifteen years of experience, will cover three primary financing methods: self-funding, venture capital, and crowdfunding. Participants will learn how to evaluate the risks associated with using personal savings, as well as how to prepare a pitch deck for potential investors.\n\nAttendance is free for all registered clients of Apex Consulting, but advance registration is required due to limited seating. To reserve your spot, please visit our website at www.apexconsulting.com/workshops by October 27. Late registrations will not be accepted."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is implied about the workshop?",
+    "options": [
+      "It will be recorded and published online.",
+      "It will take place over multiple days.",
+      "Space for attendees is limited.",
+      "It requires a fee for late registration."
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Đoạn 3 có đề cập '...advance registration is required due to limited seating', qua đó có thể suy ra số lượng chỗ ngồi dành cho người tham dự là có giới hạn.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Fund your business, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Email: Business Financing Seminar",
+      "content": "From: Financial Advisory Department <events@apexconsulting.com>\nTo: All Clients <clients@apexconsulting.com>\nDate: October 12\nSubject: Upcoming Workshop on Business Financing Options\n\nApex Consulting is pleased to announce an upcoming workshop titled 'Securing Capital for Small Businesses,' scheduled for Thursday, November 2, at 2:00 P.M. in the Main Conference Room.\n\nThis two-hour session is designed for entrepreneurs and startup founders seeking guidance on funding strategies. Ms. Clara Vance, a senior financial advisor with over fifteen years of experience, will cover three primary financing methods: self-funding, venture capital, and crowdfunding. Participants will learn how to evaluate the risks associated with using personal savings, as well as how to prepare a pitch deck for potential investors.\n\nAttendance is free for all registered clients of Apex Consulting, but advance registration is required due to limited seating. To reserve your spot, please visit our website at www.apexconsulting.com/workshops by October 27. Late registrations will not be accepted."
+    }
+  }
+]

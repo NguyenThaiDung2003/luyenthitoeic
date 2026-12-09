@@ -128,6 +128,45 @@ describe('GeminiClient', () => {
 
     await expect(client.generateJson('x', {})).rejects.toMatchObject({ kind: 'unavailable' });
   });
+
+  it('trả số token và cho phép ghi đè model, nhiệt độ', async () => {
+    const reply = {
+      candidates: [{ content: { parts: [{ text: '{"a":1}' }] } }],
+      usageMetadata: {
+        promptTokenCount: 12,
+        candidatesTokenCount: 30,
+        thoughtsTokenCount: 8,
+        totalTokenCount: 50,
+      },
+    };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(reply)));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await client.generateJsonWithUsage('x', {}, { model: 'model-sinh', temperature: 0.9 });
+
+    expect(result).toEqual({
+      text: '{"a":1}',
+      usage: { promptTokens: 12, outputTokens: 30, thoughtTokens: 8, totalTokens: 50 },
+    });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toContain('/models/model-sinh:generateContent');
+    expect(JSON.parse(init.body as string).generationConfig.temperature).toBe(0.9);
+  });
+
+  it('thiếu usageMetadata thì số token bằng 0', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(geminiReply('{}')));
+
+    const { usage } = await client.generateJsonWithUsage('x', {});
+
+    expect(usage).toEqual({ promptTokens: 0, outputTokens: 0, thoughtTokens: 0, totalTokens: 0 });
+  });
+
+  it('ghi đè model vẫn cần khóa', async () => {
+    delete process.env.GEMINI_API_KEY;
+    await expect(client.generateJsonWithUsage('x', {}, { model: 'm' })).rejects.toMatchObject({
+      kind: 'not_configured',
+    });
+  });
 });
 
 describe('prompt', () => {

@@ -66,6 +66,7 @@ erDiagram
 - **Điểm ước lượng:** `max(5, round(495 × đúng / tổng ÷ 5) × 5)`. Đây là quy đổi tuyến tính, không phải bảng điểm chính thức của ETS.
 
 - **Giải thích bằng AI:** gọi REST của Gemini bằng `fetch`, prompt nằm ở `backend/prompts`. Đầu ra luôn được kiểm tra lại. Lỗi 500, 503 được thử lại tối đa 2 lần; lỗi 429 dừng ngay vì là hết hạn mức; đầu ra sai định dạng thử lại 1 lần. Lượt trong ngày tăng bằng một câu SQL nguyên tử và được hoàn khi gọi thất bại.
+- **Sinh câu hỏi:** script `npm run generate:questions -- <cấu-hình>` gọi Gemini bằng model riêng `GEMINI_GENERATION_MODEL`, prompt `backend/prompts/generate-question.md`, văn bản nguồn mở ở `data/corpus/`. Kết quả qua validator import, các luật riêng theo part, luật chống chép (không được chép liền 8 từ từ văn bản nguồn) và bước loại câu gần giống (Jaccard trên 3-gram ký tự, ngưỡng 0,7) so với CSDL, câu mẫu và các file đã sinh. Script chỉ đọc CSDL và ghi `data/generated/<ngày>.json`; giáo viên duyệt rồi nạp bằng `npm run import:questions`.
 
 ## 7. Module backend
 | Module | Trách nhiệm |

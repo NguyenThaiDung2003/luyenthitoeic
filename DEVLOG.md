@@ -1,5 +1,31 @@
 # Nhật ký phát triển
 
+## 2026-12-10: P1.1. Script sinh câu hỏi
+
+**Đã làm**
+- `backend/scripts/generate-questions.ts` (`npm run generate:questions -- <cấu-hình>`): sinh câu Part 5, 6, 7 theo lô bằng Gemini, ghi `data/generated/<ngày>.json`, không ghi CSDL.
+- Logic thuần ở `backend/src/questions/question-generation.ts`: đọc văn bản nguồn và giấy phép, đọc cấu hình, chia lô, ghép prompt, kiểm tra kết quả, loại trùng, cộng token.
+- Prompt `backend/prompts/generate-question.md`.
+- `GeminiClient.generateJsonWithUsage` trả số token và cho ghi đè model, thời gian chờ, nhiệt độ; `generateJson` giữ nguyên.
+- `data/generation-config.example.json`, `data/corpus/README.md`, biến `GEMINI_GENERATION_MODEL`, `QUESTION_GEN_DELAY_MS` trong `.env.example`.
+- `data/corpus/`: 6 đoạn trích (mỗi đoạn dưới 4.000 ký tự) từ hai trang của cơ quan liên bang Mỹ, thuộc phạm vi công cộng: OPM "Telework Basics" và SBA "Plan your business". Tải HTML gốc rồi tách chữ để giữ nguyên văn.
+- Chạy thật: `data/generated/2026-12-10.json` có 17 câu (Part 5: 10, Part 6: 4, Part 7: 3).
+
+**Quyết định**
+- Model riêng cho script vì lần trước script đánh giá dùng chung model đã làm hết hạn mức của production.
+- `source`, `license`, `part` do script tự điền từ văn bản nguồn, không để mô hình tự khai.
+- Kiểm tra bằng `parseImportFile` hiện có, cộng luật riêng: Part 5 đúng một `_____`; Part 6 đoạn văn có `[1]`–`[4]`; Part 7 có 2–4 câu; topic trong bảng `topics`; đúng độ khó; giải thích bằng tiếng Việt; lựa chọn không có nhãn "A."; không chép liền 8 từ từ văn bản nguồn. Lô sai thử lại một lần rồi bỏ cả lô.
+- Loại trùng bằng Jaccard trên 3-gram ký tự, ngưỡng 0,7 theo số đo: đổi một từ được 0,85, câu khác nhau không quá 0,22. Câu có đoạn văn chỉ trùng khi cả đoạn văn và câu hỏi đều gần giống; một câu trùng thì loại cả đoạn văn.
+- Không thêm thư viện.
+- Bỏ nguồn FTC "Protecting Personal Information" dù đã được duyệt: ftc.gov chặn tải tự động (trả 404), WebFetch chỉ trả bản tóm tắt chứ không trả nguyên văn, nên không lưu được văn bản đúng của FTC.
+
+**Kiểm tra**
+- Backend 254/254 test đạt (thêm 36 test cho phần sinh câu hỏi và 3 test cho `GeminiClient`), lint không có cảnh báo mới, typecheck và build đạt.
+- Lần chạy đầu: 17/17 câu qua kiểm tra nhưng đọc lại thấy một lô Part 5 có lựa chọn kèm nhãn "A. regular" và đoạn văn Part 6 mất xuống dòng. Thêm luật chặn nhãn, sửa prompt, xóa file và chạy lại.
+- Lần chạy lại với `gemini-3.5-flash`: 4 lô, 17 câu, 0 lỗi, 0 trùng; token vào 6.927, ra 2.453, suy nghĩ 6.291, tổng 15.671. File qua `parseImportFile`. Chưa nạp vào CSDL.
+- Đo chép từ nguồn trên lần chạy đầu: không có cụm 8 từ nào trùng; cụm dài nhất là "a seat on the board of directors" (6 từ).
+- Để chạy test, đã khởi động Docker Desktop và tạo lại CSDL dev (migration, seed, nạp 10 câu mẫu) vì container trước đó không còn.
+
 ## 2026-12-10: P0. Chuẩn bị báo cáo LaTeX
 
 **Đã làm**

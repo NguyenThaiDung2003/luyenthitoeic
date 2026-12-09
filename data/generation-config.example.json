@@ -1,0 +1,9 @@
+{
+  "batchSize": 5,
+  "items": [
+    { "part": "PART_5", "topic": "Giới từ", "difficulty": "EASY", "count": 5 },
+    { "part": "PART_5", "difficulty": "MEDIUM", "count": 5 },
+    { "part": "PART_6", "topic": "Từ vựng", "difficulty": "MEDIUM", "count": 4 },
+    { "part": "PART_7", "difficulty": "MEDIUM", "count": 3 }
+  ]
+}

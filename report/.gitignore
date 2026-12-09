@@ -1,0 +1,25 @@
+# File sinh ra khi biên dịch LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.glg
+*.glo
+*.gls
+*.ist
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.slg
+*.syg
+*.syi
+*.synctex.gz
+*.tdo
+*.toc
+*-blx.bib
+DoAn.pdf
+Chuong/*.pdf

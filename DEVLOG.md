@@ -1,5 +1,25 @@
 # Nhật ký phát triển
 
+## 2026-12-10: P0. Chuẩn bị báo cáo LaTeX
+
+**Đã làm**
+- Thêm mục "Quy tắc viết báo cáo" vào `CLAUDE.md`; thêm quy tắc mọi lời gọi AI chỉ ở backend, prompt ở `backend/prompts/`.
+- Dời template gốc của trường vào `report/template/` để tham chiếu.
+- Dựng khung theo đúng cấu trúc file của template để dán được vào project Overleaf của trường: `report/DoAn.tex` (chép từ template), `Bia.tex`, `Bia_lot.tex`, `Chuong/0_2` đến `0_4`, `Chuong/1_Gioi_thieu.tex` đến `6_Ket_luan.tex`, `Chuong/Phu_luc_B.tex`, `Tu_viet_tat.tex`, `Danh_sach_tai_lieu_tham_khao.bib` rỗng, `report/.gitignore`. Chưa viết nội dung, chỉ có tiêu đề mục theo template và `\todo`.
+- Bản đầu dùng `main.tex`, `chapters/chuongN.tex` và `\input` theo đề bài P0.2; sau đó đổi lại tên file và `\subfile` như template theo yêu cầu.
+- Thêm todonotes và bộ đếm `\todo`: số còn lại in ở trang đầu bản PDF và cuối log.
+- Viết `report/MAPPING.md`: ánh xạ bản nháp Markdown sang template, mục còn thiếu, 9 điểm mâu thuẫn.
+- Xóa các tệp `report/chuong-*.md` và `tai-lieu-tham-khao.md` vì trùng từng dòng với `bao-cao-do-an.md`. Giữ `bao-cao-do-an.md` làm nguồn chuyển nội dung và `report/template/` làm bản gốc đối chiếu.
+
+**Quyết định**
+- Tắt (comment, không xóa) chương mẫu "Lưu ý về tài liệu tham khảo" và Phụ lục A "Hướng dẫn viết ĐATN" trong `DoAn.tex` vì chỉ là hướng dẫn của trường.
+- Bọc `\todo` bằng `\NewCommandCopy`; dùng `\let` làm pdflatex lặp vô hạn.
+- Giữ `\include{lstlisting}` của template dù tệp không tồn tại, vì chỉ sinh cảnh báo.
+
+**Kiểm tra**
+- Cài MiKTeX 25.12. `latexmk -pdf DoAn.tex` biên dịch được, 0 lỗi, đếm 25 `\todo`, khớp với số lệnh trong nguồn. Biên dịch riêng `Chuong/1_Gioi_thieu.tex` cũng được.
+- Không đổi mã ứng dụng nên không chạy `npm test`.
+
 ## 2026-11-02: Xử lý khởi động chậm trên production
 
 **Đã làm**

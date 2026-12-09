@@ -1,34 +1,29 @@
-# Bản nháp báo cáo đồ án tốt nghiệp
+# Báo cáo đồ án tốt nghiệp
 
 **Đề tài:** Hệ thống luyện thi TOEIC Reading có AI giải thích và gợi ý ôn tập
 
-Bản nháp này viết theo cấu trúc đồ án phổ biến vì `/report` chưa có mẫu của trường. Khi có mẫu, cần chuyển nội dung sang đúng định dạng và thứ tự chương của trường.
+Báo cáo viết bằng LaTeX theo template của trường. Quy tắc viết nằm ở mục "Quy tắc viết báo cáo" trong `CLAUDE.md`.
 
-## Danh sách chương
-Tệp tổng hợp được gộp từ các tệp chương. Khi sửa chương, cần sửa ở cả tệp tổng hợp hoặc gộp lại.
-
-| Tệp | Nội dung |
+## Cấu trúc
+| Đường dẫn | Nội dung |
 |---|---|
-| [bao-cao-do-an.md](bao-cao-do-an.md) | Toàn bộ báo cáo trong một tệp, kèm bảng việc còn thiếu |
-| [chuong-1-tong-quan.md](chuong-1-tong-quan.md) | Lý do chọn đề tài, mục tiêu, phạm vi |
-| [chuong-2-co-so-ly-thuyet.md](chuong-2-co-so-ly-thuyet.md) | Bài thi TOEIC Reading, công nghệ sử dụng |
-| [chuong-3-phan-tich-thiet-ke.md](chuong-3-phan-tich-thiet-ke.md) | Yêu cầu, kiến trúc, dữ liệu, API |
-| [chuong-4-cai-dat.md](chuong-4-cai-dat.md) | Cài đặt các chức năng chính |
-| [chuong-5-kiem-thu.md](chuong-5-kiem-thu.md) | Kiểm thử, bảo mật, phần thực nghiệm AI |
-| [chuong-6-ket-luan.md](chuong-6-ket-luan.md) | Kết quả, hạn chế, hướng phát triển |
-| [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | Danh sách nguồn cần tìm |
+| `DoAn.tex` | File gốc, chép từ template; chỗ khác template có comment `THÊM`, `SỬA`, `TẮT SO VỚI TEMPLATE` |
+| `Bia.tex`, `Bia_lot.tex` | Trang bìa và bìa lót |
+| `Chuong/1_Gioi_thieu.tex` … `6_Ket_luan.tex` | Sáu chương, tên file và cách nạp (`\subfile`) giữ như template |
+| `Chuong/0_2_Loi_cam_on.tex`, `0_3_Tom_tat_noi_dung.tex`, `0_4_Tom_tat_noi_dung_English.tex` | Phần đầu |
+| `Chuong/Phu_luc_B.tex` | Phụ lục đặc tả use case |
+| `Tu_viet_tat.tex` | Danh mục thuật ngữ và từ viết tắt |
+| `Danh_sach_tai_lieu_tham_khao.bib` | Tài liệu tham khảo, kiểu IEEE |
+| `Hinhve/` | Hình vẽ |
+| `template/` | Template gốc của trường, chỉ để tham chiếu, không sửa |
+| `MAPPING.md` | Ánh xạ bản nháp Markdown sang template, mục còn thiếu, mâu thuẫn |
 
-## Ý nghĩa các nhãn đánh dấu
-| Nhãn | Việc cần làm |
-|---|---|
-| `[CẦN SỐ LIỆU]` | Cần kết quả thực nghiệm hoặc khảo sát thật |
-| `[CHƯA TRIỂN KHAI]` | Tính năng chưa có trong hệ thống, viết sau khi làm xong |
-| `[CẦN TRÍCH DẪN]` | Cần tìm nguồn thật và trích dẫn |
-| `[CẦN BỔ SUNG]` | Thông tin chỉ tác giả mới biết |
+## Biên dịch
+```bash
+cd report
+latexmk -pdf DoAn.tex
+```
+Mỗi file trong `Chuong/` cũng biên dịch riêng được. Trang đầu bản PDF in số `\todo` còn lại và danh sách của chúng. Trang này phải xóa trước khi nộp.
 
-## Điểm cần lưu ý trước khi nộp
-- **AI giải thích đáp án đã chạy thật, nhưng chương thực nghiệm còn thiếu điểm chấm tay.** Mới sinh được 11/60 lời giải thích do hạn mức miễn phí. Cần sinh đủ, chấm tay tệp CSV, rồi chạy `npm run ai-eval:score`.
-- **Ngân hàng câu hỏi hiện chỉ có 10 câu mẫu**, nên chưa đủ để thực nghiệm hay đánh giá thuật toán gợi ý.
-- **Đã deploy tại https://luyenthitoeic-delta.vercel.app** nhưng chưa có người dùng thật, nên chưa có số liệu sử dụng hay hiệu năng.
-- Số liệu kiểm thử trong chương 5 đo ngày 2026-11-01. Cần đo lại nếu mã nguồn thay đổi.
-- Tài liệu tham khảo cố ý để trống, không có nguồn nào được tự tạo.
+## Bản nháp Markdown cũ
+`bao-cao-do-an.md` là bản nháp viết trước khi có template. Nội dung sẽ được chuyển dần sang LaTeX theo `MAPPING.md`; số liệu trong đó đo ngày 2026-11-01 và cần đo lại.

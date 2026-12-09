@@ -28,7 +28,8 @@
     "ai-eval:score": "tsx scripts/score-ai-eval.ts",
     "generate:questions": "tsx scripts/generate-questions.ts",
     "review:sample": "tsx scripts/sample-review.ts",
-    "review:score": "tsx scripts/score-review.ts"
+    "review:score": "tsx scripts/score-review.ts",
+    "generate:explanations": "tsx scripts/generate-explanations.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

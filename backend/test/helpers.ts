@@ -28,7 +28,7 @@ export type TestContext = Awaited<ReturnType<typeof createTestApp>>;
 // Xóa sạch dữ liệu giữa các test, chỉ chạy trên CSDL test
 export async function resetDatabase(prisma: PrismaService) {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE ai_explanations, answers, attempts, exam_questions, exams, questions, passages, topics, users CASCADE',
+    'TRUNCATE ai_batch_jobs, ai_explanations, answers, attempts, exam_questions, exams, questions, passages, topics, users CASCADE',
   );
 }
 

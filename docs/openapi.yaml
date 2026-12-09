@@ -19,6 +19,7 @@ tags:
   - name: stats
   - name: recommendations
   - name: teacher-stats
+  - name: teacher-ai
     description: Chỉ giáo viên
 paths:
   /health:
@@ -282,17 +283,32 @@ paths:
     parameters:
       - { $ref: '#/components/parameters/Id' }
       - { name: questionId, in: path, required: true, schema: { type: string, format: uuid } }
-    post:
+    get:
       tags: [attempts]
-      summary: Giải thích bằng AI cho câu chọn sai trong bài đã nộp
+      summary: Lời giải thích AI đã duyệt cho câu chọn sai trong bài đã nộp
+      description: Không gọi AI. Chỉ trả bản APPROVED; chưa có thì explanation là null và kèm giải thích soạn sẵn.
       responses:
-        '200': { description: Lời giải thích }
+        '200':
+          description: Lời giải thích
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [explanation, prepared]
+                properties:
+                  explanation:
+                    oneOf:
+                      - type: 'null'
+                      - type: object
+                        properties:
+                          id: { type: string, format: uuid }
+                          content: { $ref: '#/components/schemas/ExplanationContent' }
+                          helpful: { type: [boolean, 'null'] }
+                  prepared: { type: [string, 'null'] }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: Bài chưa nộp }
         '422': { description: Câu đúng hoặc câu bỏ trống }
-        '429': { description: Hết lượt trong ngày }
-        '503': { description: AI chưa cấu hình hoặc đang bận }
   /ai-explanations/{id}/feedback:
     parameters:
       - { $ref: '#/components/parameters/Id' }
@@ -311,7 +327,7 @@ paths:
       responses:
         '200': { description: Đã ghi nhận }
         '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
+        '404': { description: Không tìm thấy hoặc chưa được duyệt }
   /stats/me/overview:
     get:
       tags: [stats]
@@ -371,6 +387,66 @@ paths:
       responses:
         '200': { description: Danh sách }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /teacher/ai-explanations:
+    get:
+      tags: [teacher-ai]
+      summary: Danh sách lời giải thích AI để duyệt
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ExplanationStatus' } }
+        - { name: topicId, in: query, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200': { description: 'Danh sách phân trang { items, total, page, pageSize }, mỗi mục kèm câu hỏi' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /teacher/ai-explanations/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [teacher-ai]
+      summary: Xem một lời giải thích
+      responses:
+        '200': { description: Lời giải thích kèm câu hỏi }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [teacher-ai]
+      summary: Sửa nội dung, không đổi trạng thái
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { $ref: '#/components/schemas/ExplanationContent' }
+      responses:
+        '200': { description: Đã sửa }
+        '400': { description: Có trường rỗng hoặc tổng quá 200 từ }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /teacher/ai-explanations/{id}/approve:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    post:
+      tags: [teacher-ai]
+      summary: Duyệt (APPROVED), học viên được xem
+      responses:
+        '200': { description: Đã duyệt }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /teacher/ai-explanations/{id}/reject:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    post:
+      tags: [teacher-ai]
+      summary: Loại (REJECTED), học viên không thấy
+      responses:
+        '200': { description: Đã loại }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 components:
   securitySchemes:
     cookieAuth: { type: apiKey, in: cookie, name: access_token }
@@ -390,6 +466,15 @@ components:
     Part: { type: string, enum: [PART_5, PART_6, PART_7] }
     Difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
     OptionKey: { type: string, enum: [A, B, C, D] }
+    ExplanationStatus: { type: string, enum: [PENDING, APPROVED, REJECTED] }
+    ExplanationContent:
+      type: object
+      required: [whyCorrect, whyWrong, keyPoint, similarExample]
+      properties:
+        whyCorrect: { type: string }
+        whyWrong: { type: string }
+        keyPoint: { type: string }
+        similarExample: { type: string }
     RegisterRequest:
       type: object
       required: [email, password, fullName]

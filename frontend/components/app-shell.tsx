@@ -16,6 +16,7 @@ const NAV: Record<Role, { href: string; label: string; icon: string }[]> = {
   TEACHER: [
     { href: "/teacher/questions", label: "Ngân hàng câu hỏi", icon: "quiz" },
     { href: "/teacher/exams", label: "Tạo đề & Đề thi", icon: "assignment_add" },
+    { href: "/teacher/ai-explanations", label: "Duyệt giải thích AI", icon: "auto_awesome" },
     { href: "/teacher/stats", label: "Thống kê kết quả", icon: "monitoring" },
   ],
 };

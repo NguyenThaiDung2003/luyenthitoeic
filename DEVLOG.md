@@ -1,5 +1,32 @@
 # Nhật ký phát triển
 
+## 2026-12-10: P1.3. Sinh sẵn lời giải thích AI, giáo viên duyệt trước
+
+**Đã làm**
+- Migration `ai_explanation_review`: enum `ExplanationStatus` (PENDING, APPROVED, REJECTED); `ai_explanations` thêm `status` (bản cũ nhận PENDING), `input_tokens`, `output_tokens`, `reviewed_by_id`, `reviewed_at`, `updated_at`; bảng mới `ai_batch_jobs` lưu job Batch đã gửi.
+- Prompt `backend/prompts/explain-answer.md`: đầu vào gồm đoạn văn, câu hỏi, 4 lựa chọn, đáp án đúng, lựa chọn sai, chủ đề, giải thích soạn sẵn; đầu ra JSON `vi_sao_dung`, `vi_sao_sai`, `diem_kien_thuc`, `vi_du_tuong_tu`, khoảng 150 từ, không bịa quy tắc ngữ pháp. `parseExplainAnswer` kiểm tra rồi đổi sang dạng lưu chung `whyCorrect`, `whyWrong`, `keyPoint`, `similarExample`.
+- Script `npm run generate:explanations -- [--sync] [--limit N] [--dry-run]`, logic ở `backend/src/ai/explanation-generation.ts`. Mặc định Batch API: mỗi lần chạy thu kết quả job cũ rồi gửi job mới cho cặp còn thiếu. `--sync` gọi từng cặp, giãn cách `EXPLANATION_GEN_DELAY_MS`, dừng khi 429.
+- `GeminiClient.createBatch`, `getBatch` và hàm thuần `readBatchResult` đọc được các dạng kết quả mà tài liệu Batch ghi không thống nhất.
+- API giáo viên `teacher/ai-explanations`: liệt kê (lọc trạng thái, chủ đề, phân trang), xem, sửa, duyệt, loại.
+- API học viên đổi thành `GET /attempts/{id}/questions/{questionId}/explanation`: chỉ trả bản APPROVED, chỉ sau khi nộp; chưa có bản duyệt thì `explanation: null` kèm giải thích soạn sẵn. Phản hồi Hữu ích/Chưa hữu ích chỉ nhận cho bản đã duyệt.
+- Frontend: trang `/teacher/ai-explanations` (mục "Duyệt giải thích AI"), panel giải thích trên trang kết quả hiện giải thích soạn sẵn kèm "Chưa có giải thích AI cho lựa chọn này" khi chưa có bản duyệt.
+- Bỏ việc học viên gọi Gemini trực tiếp, bỏ giới hạn lượt và biến `AI_DAILY_LIMIT`; bảng `ai_usage` giữ lại, không còn dùng.
+
+**Quyết định**
+- "Câu đã xuất bản" là câu chưa lưu trữ, vì ngân hàng không có trạng thái nháp và bộ ôn tập lấy câu từ toàn bộ ngân hàng.
+- Cặp đã có lời giải thích ở bất kỳ trạng thái hay phiên bản prompt nào thì không sinh lại; bản bị loại thì giáo viên sửa thay vì sinh lại.
+- Chống trùng ba lớp: bỏ cặp đã có, bỏ cặp đang nằm trong job chưa xong, và ràng buộc unique (câu, đáp án, phiên bản prompt) với `createMany({ skipDuplicates: true })`.
+- `output_tokens` gồm cả token suy nghĩ vì Gemini tính phí như token ra.
+- Lưu nội dung theo khóa cũ để bản cũ, bản mới, frontend và bộ đánh giá `ai-eval` dùng chung một dạng.
+- Giáo viên sửa nội dung không đổi trạng thái; nội dung sửa phải qua cùng luật với đầu ra mô hình (đủ 4 trường, không quá 200 từ).
+
+**Kiểm tra**
+- Backend 303/303 test đạt (e2e viết lại cho luồng duyệt, thêm test script chạy hai lần không trùng ở cả hai chế độ, unit test cho parser, `readBatchResult`, `findMissing`, client Batch); bảng quyền trong `security.e2e-spec.ts` thêm 5 endpoint giáo viên. Lint không có cảnh báo mới, typecheck và build đạt.
+- Frontend 29/29 test đạt, lint sạch. `next build` biên dịch và kiểm tra kiểu xong (có route `/teacher/ai-explanations`) nhưng lệnh kết thúc mã lỗi vì Next.js 16.4.3 báo có lỗ hổng bảo mật đã công bố; chưa nâng cấp.
+- Chạy test frontend phải đứng ở `D:\...` (chữ hoa): từ `d:\...` vitest nạp hai bản module và mọi file test báo lỗi "reading 'config'".
+- Chạy thật: Batch API trả `HTTP 400: Precondition check failed.` với khóa gói miễn phí, không tạo job nào. `--sync --limit 4` trên CSDL dev: 4 bản PENDING, 0 lỗi, token vào 2.628, ra 3.945 (gồm suy nghĩ); một lần gọi hết 60 giây và lần thử lại thành công. Còn 26 cặp chưa sinh.
+- Chưa thử tay trên giao diện.
+
 ## 2026-12-10: P1.2. Rà soát mẫu câu sinh và tỷ lệ lỗi
 
 **Đã làm**

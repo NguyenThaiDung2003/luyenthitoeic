@@ -48,21 +48,29 @@ enum AttemptStatus {
   SUBMITTED
 }
 
-model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  email        String    @unique
-  passwordHash String    @map("password_hash")
-  fullName     String    @map("full_name")
-  role         Role      @default(STUDENT)
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+// Lời giải thích AI sinh sẵn, giáo viên duyệt trước khi học viên được xem
+enum ExplanationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
 
-  passages  Passage[]
-  questions Question[]
-  exams     Exam[]
-  attempts  Attempt[]
-  aiUsage   AiUsage[]
-  aiFeedback AiExplanationFeedback[]
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  role         Role     @default(STUDENT)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  passages             Passage[]
+  questions            Question[]
+  exams                Exam[]
+  attempts             Attempt[]
+  aiUsage              AiUsage[]
+  aiFeedback           AiExplanationFeedback[]
+  reviewedExplanations AiExplanation[]
 
   @@map("users")
 }
@@ -201,24 +209,50 @@ model Answer {
 }
 
 model AiExplanation {
-  id              String    @id @default(uuid()) @db.Uuid
-  questionId      String    @map("question_id") @db.Uuid
-  selectedOption  OptionKey @map("selected_option")
+  id              String            @id @default(uuid()) @db.Uuid
+  questionId      String            @map("question_id") @db.Uuid
+  selectedOption  OptionKey         @map("selected_option")
   content         Json
   model           String
-  promptVersion   String    @map("prompt_version")
-  helpfulCount    Int       @default(0) @map("helpful_count")
-  notHelpfulCount Int       @default(0) @map("not_helpful_count")
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  promptVersion   String            @map("prompt_version")
+  helpfulCount    Int               @default(0) @map("helpful_count")
+  notHelpfulCount Int               @default(0) @map("not_helpful_count")
+  status          ExplanationStatus @default(PENDING)
+  // Token của lần sinh; null với các bản sinh trước khi có cột này
+  inputTokens     Int?              @map("input_tokens")
+  // Gồm cả token suy nghĩ vì Gemini tính phí như token ra
+  outputTokens    Int?              @map("output_tokens")
+  reviewedById    String?           @map("reviewed_by_id") @db.Uuid
+  reviewedAt      DateTime?         @map("reviewed_at") @db.Timestamptz
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-  question Question                @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  feedback AiExplanationFeedback[]
+  question   Question                @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  reviewedBy User?                   @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+  feedback   AiExplanationFeedback[]
 
   @@unique([questionId, selectedOption, promptVersion])
+  @@index([status])
   @@map("ai_explanations")
 }
 
-// Số lượt gọi AI mỗi ngày của từng người dùng
+// Job Batch API đã gửi; giữ lại để chạy script lần sau thu kết quả và không gửi trùng
+model AiBatchJob {
+  id            String    @id @default(uuid()) @db.Uuid
+  name          String    @unique
+  model         String
+  promptVersion String    @map("prompt_version")
+  state         String
+  // Danh sách { key, questionId, selectedOption } của từng yêu cầu trong job
+  items         Json
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  finishedAt    DateTime? @map("finished_at") @db.Timestamptz
+
+  @@map("ai_batch_jobs")
+}
+
+// Số lượt gọi AI mỗi ngày của từng người dùng.
+// Không còn dùng từ P1.3 (học viên không gọi AI trực tiếp); giữ bảng để không mất dữ liệu cũ
 model AiUsage {
   userId String   @map("user_id") @db.Uuid
   date   DateTime @db.Date

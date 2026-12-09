@@ -43,8 +43,9 @@ erDiagram
 | `exam_questions` | Liên kết đề và câu | Khóa chính (`exam_id`, `question_id`), `position` duy nhất trong đề |
 | `attempts` | Một lượt làm bài | `status`, `started_at`, `expires_at`, `submitted_at`, `auto_submitted`, `correct_count`, `total_questions`, `estimated_score` |
 | `answers` | Câu trả lời trong một lượt | Khóa chính (`attempt_id`, `question_id`), `selected_option`, `is_flagged`, `is_correct` |
-| `ai_explanations` | Cache lời giải thích AI | Duy nhất theo (`question_id`, `selected_option`, `prompt_version`), `content`, `model`, `helpful_count`, `not_helpful_count` |
-| `ai_usage` | Số lượt gọi AI mỗi ngày | Khóa chính (`user_id`, `date`), `count`; ngày theo giờ Việt Nam |
+| `ai_explanations` | Lời giải thích AI sinh sẵn | Duy nhất theo (`question_id`, `selected_option`, `prompt_version`), `content`, `model`, `status` (PENDING, APPROVED, REJECTED), `input_tokens`, `output_tokens`, `reviewed_by_id`, `reviewed_at`, `helpful_count`, `not_helpful_count` |
+| `ai_batch_jobs` | Job Batch API đã gửi | `name` duy nhất (`batches/...`), `state`, `items` (các cặp câu–đáp án trong job), `finished_at` |
+| `ai_usage` | Số lượt gọi AI mỗi ngày (không còn dùng từ P1.3) | Khóa chính (`user_id`, `date`), `count`; giữ bảng để không mất dữ liệu cũ |
 | `ai_explanation_feedback` | Phản hồi hữu ích hay không | Khóa chính (`explanation_id`, `user_id`), `helpful` |
 
 ## 5. Quan hệ
@@ -65,7 +66,7 @@ erDiagram
 - **Phiên làm bài:** phòng thi gọi `POST /auth/refresh` định kỳ, vì đề có thể dài hơn thời hạn token.
 - **Điểm ước lượng:** `max(5, round(495 × đúng / tổng ÷ 5) × 5)`. Đây là quy đổi tuyến tính, không phải bảng điểm chính thức của ETS.
 
-- **Giải thích bằng AI:** gọi REST của Gemini bằng `fetch`, prompt nằm ở `backend/prompts`. Đầu ra luôn được kiểm tra lại. Lỗi 500, 503 được thử lại tối đa 2 lần; lỗi 429 dừng ngay vì là hết hạn mức; đầu ra sai định dạng thử lại 1 lần. Lượt trong ngày tăng bằng một câu SQL nguyên tử và được hoàn khi gọi thất bại.
+- **Giải thích bằng AI (sinh sẵn, duyệt trước):** `npm run generate:explanations` tạo lời giải thích cho mọi cặp (câu chưa lưu trữ, đáp án sai) chưa có bản nào, bằng prompt `backend/prompts/explain-answer.md`; mặc định gửi một job Batch API (chạy lại lần sau để thu kết quả), cờ `--sync` gọi từng cặp khi khóa không dùng được Batch. Kết quả lưu PENDING kèm model, phiên bản prompt, token vào/ra; chạy lại không trùng nhờ bỏ cặp đã có, bỏ cặp trong job chưa xong và ràng buộc unique. Giáo viên sửa, duyệt hoặc loại ở trang Duyệt giải thích AI. Học viên chỉ đọc bản APPROVED và chỉ sau khi nộp bài; chưa có bản duyệt thì thấy giải thích soạn sẵn. Backend không gọi AI khi phục vụ học viên, nên chi phí AI cố định theo ngân hàng câu. Lời gọi Gemini dùng REST bằng `fetch`, đầu ra luôn được kiểm tra lại; lỗi 500, 503 thử lại tối đa 2 lần, 429 dừng ngay.
 - **Sinh câu hỏi:** script `npm run generate:questions -- <cấu-hình>` gọi Gemini bằng model riêng `GEMINI_GENERATION_MODEL`, prompt `backend/prompts/generate-question.md`, văn bản nguồn mở ở `data/corpus/`. Kết quả qua validator import, các luật riêng theo part, luật chống chép (không được chép liền 8 từ từ văn bản nguồn) và bước loại câu gần giống (Jaccard trên 3-gram ký tự, ngưỡng 0,7) so với CSDL, câu mẫu và các file đã sinh. Script chỉ đọc CSDL và ghi `data/generated/<ngày>.json`; trước khi nạp, `npm run review:sample -- <file-json> [phần-trăm]` lấy ngẫu nhiên 25% số câu ra `data/review/<ngày>.csv` để người dùng chấm tay ba tiêu chí Y/N (đáp án, ngữ pháp, chủ đề), `npm run review:score -- <file-csv>` tính tỷ lệ lỗi theo tiêu chí và theo part rồi ghi vào `docs/data-quality.md`; sau đó giáo viên sửa hoặc loại câu lỗi và nạp bằng `npm run import:questions`.
 
 ## 7. Module backend
@@ -78,7 +79,7 @@ erDiagram
 | `stats` | Thống kê học viên |
 | `recommendations` | Gợi ý ôn tập |
 | `teacher-stats` | Thống kê giáo viên |
-| `ai` | Gọi Gemini, cache, giới hạn lượt, phản hồi |
+| `ai` | Học viên đọc lời giải thích đã duyệt, phản hồi; giáo viên duyệt; client Gemini và logic sinh sẵn cho script |
 
 ## 8. API theo màn hình
 Tiền tố `/api`. Đặc tả đầy đủ trong [`openapi.yaml`](openapi.yaml).
@@ -89,9 +90,10 @@ Tiền tố `/api`. Đặc tả đầy đủ trong [`openapi.yaml`](openapi.yaml
 | Trang chủ học viên | `GET /stats/me/overview`, `GET /stats/me/topics`, `GET /attempts` |
 | Danh sách đề | `GET /exams`, `POST /exams/{id}/attempts` |
 | Phòng thi | `GET /attempts/{id}`, `PUT /attempts/{id}/answers`, `POST /attempts/{id}/submit` |
-| Kết quả | `GET /attempts/{id}/result`, `POST /attempts/{id}/questions/{questionId}/explanation`, `POST /ai-explanations/{id}/feedback` |
+| Kết quả | `GET /attempts/{id}/result`, `GET /attempts/{id}/questions/{questionId}/explanation`, `POST /ai-explanations/{id}/feedback` |
 | Điểm yếu và gợi ý | `GET /stats/me/topics`, `GET /stats/me/trend`, `GET /recommendations`, `POST /recommendations/review-sets` |
 | Ngân hàng câu hỏi | `GET, POST /questions`, `GET, PATCH, DELETE /questions/{id}`, tương tự `/passages`, `GET, POST /topics` |
 | Tạo đề | `POST /exams`, `POST /exams/random`, `GET, PATCH, DELETE /exams/{id}`, `POST /exams/{id}/publish` |
 | Thống kê giáo viên | `GET /teacher/stats/overview`, `/topics`, `/hardest-questions`, `/students-at-risk` |
+| Duyệt giải thích AI | `GET /teacher/ai-explanations?status&topicId&page&pageSize`, `GET, PATCH /teacher/ai-explanations/{id}`, `POST /teacher/ai-explanations/{id}/approve`, `POST /teacher/ai-explanations/{id}/reject` |
 | Hệ thống | `GET /health` |

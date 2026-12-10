@@ -19,14 +19,14 @@ Tệp này chỉ ánh xạ, không viết lại nội dung.
 | 1.4 Phạm vi | Trong và ngoài phạm vi | C1 §1.2 | |
 | 1.5 Phương pháp thực hiện | Quy trình theo bước, nhánh git, DEVLOG | C1 §1.3 Định hướng giải pháp | Template muốn §1.3 nêu hướng giải quyết, giải pháp tóm tắt và đóng góp chính; phần quy trình git chỉ là ý phụ |
 | 1.6 Cấu trúc báo cáo | Giới thiệu 6 chương cũ | C1 §1.4 Bố cục đồ án | Phải viết lại theo tên chương mới |
-| 2.1 Bài thi TOEIC Reading | Cấu trúc Part 5–7, thang điểm, quy đổi | C2 §2.1 Khảo sát hiện trạng (phần bối cảnh) hoặc C3 | Đề xuất: đặt ở C3 như kiến thức nền nghiệp vụ; C2 §2.1 dành cho khảo sát sản phẩm tương tự |
+| 2.1 Bài thi TOEIC Reading | Cấu trúc Part 5–7, thang điểm, quy đổi | C2 §2.1 Khảo sát hiện trạng (phần bối cảnh) hoặc C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.1 |
 | 2.2 Luyện tập có phản hồi | Chưa có nội dung, chỉ có nhãn trích dẫn | C3 | Cần nguồn trước khi viết |
-| 2.3 Mô hình ngôn ngữ lớn | LLM, thiết kế prompt, đầu ra có cấu trúc, rủi ro | C3 | Phần "hệ thống lưu phiên bản prompt" là thiết kế, nên tham chiếu sang C4/C5 |
+| 2.3 Mô hình ngôn ngữ lớn | LLM, thiết kế prompt, đầu ra có cấu trúc, rủi ro | C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.4 |
 | 2.4 Công nghệ sử dụng (bảng) | Bảng công nghệ và phiên bản | C4 §4.3.1 Thư viện và công cụ sử dụng | Template yêu cầu bảng có phiên bản ở §4.3.1. C3 chỉ phân tích lý do chọn và lựa chọn thay thế cho từng công nghệ |
 | 2.4 (đoạn lý do chọn phiên bản) | TS 6, Prisma 7 | C4 §4.3.1 | |
-| 2.4.1 JSON Web Token | JWT, cookie HttpOnly | C3 | |
-| 2.4.2 bcrypt | Hàm băm chậm có muối, chi phí 12 | C3 | |
-| 2.4.3 Khóa dòng PostgreSQL | `SELECT ... FOR UPDATE` | C3 | Ứng dụng cụ thể nằm ở C5 (chấm một lần) |
+| 2.4.1 JSON Web Token | JWT, cookie HttpOnly | C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.3.1 |
+| 2.4.2 bcrypt | Hàm băm chậm có muối, chi phí 12 | C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.3.2 |
+| 2.4.3 Khóa dòng PostgreSQL | `SELECT ... FOR UPDATE` | C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.2.3; ứng dụng cụ thể vẫn để cho C5 |
 | 3.1 Yêu cầu chức năng (F1–F10) | Bảng yêu cầu | C2 §2.2 Tổng quan chức năng; C2 §2.3 Đặc tả chức năng | Đã chuyển ngày 2026-12-10 (P1.5): use case ở C2 §2.2, đặc tả ở C2 §2.3, viết lại theo mã nguồn hiện tại |
 | 3.2 Yêu cầu phi chức năng | Bảo mật, tin cậy, công bằng, giao diện | C2 §2.4 Yêu cầu phi chức năng | Đã chuyển ngày 2026-12-10 (P1.5), thêm chi phí vận hành AI |
 | 3.3 Quy tắc nghiệp vụ | 6 quy tắc | C2 §2.2.3 Quy trình nghiệp vụ hoặc C2 §2.3 | Đã chuyển ngày 2026-12-10 (P1.5) vào luồng phát sinh và tiền điều kiện của các đặc tả ở C2 §2.3 |

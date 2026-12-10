@@ -1,5 +1,35 @@
 # Nhật ký phát triển
 
+## 2026-12-10: P2.4. Chương 3 "Nền tảng lý thuyết và công nghệ sử dụng"
+
+**Đã làm**
+- Viết `report/Chuong/3_Cong_nghe.tex`:
+  - đoạn tổng quan, kèm bảng tóm tắt `table:3.1`;
+  - 3.1 cấu trúc bài thi TOEIC Reading;
+  - 3.2 Next.js, NestJS, PostgreSQL, Prisma;
+  - 3.3 JWT trong cookie HttpOnly, bcrypt;
+  - 3.4 LLM qua API, sinh sẵn và duyệt;
+  - đoạn kết chương.
+- Mỗi lựa chọn nêu yêu cầu ở Chương 2 (có `\ref`), các lựa chọn thay thế và lý do chọn.
+- Chương 2: tách mục 2.4 thành năm mục con có nhãn `subsection:2.4.1`–`2.4.5` để Chương 3 trỏ tới được. Sửa đoạn chi phí AI cho đúng với P2.1 (nhận xét sau bài có gọi AI, có giới hạn).
+- `report/MAPPING.md`: đánh dấu các mục 2.1, 2.3, 2.4.1–2.4.3 của bản nháp đã chuyển sang C3.
+
+**Quyết định**
+- Viết vào `report/Chuong/3_Cong_nghe.tex` theo template, không tạo `chuong3.tex`.
+- Phiên bản đọc từ `node_modules/*/package.json` để có số chính xác: Next.js 16.4.3, React 19.3.1, NestJS 12.3.2, Prisma 7.10.1, bcrypt 6.0.0, class-validator 0.15.1. PostgreSQL 18 lấy theo `docker-compose.yml`.
+- Nêu đúng hiện trạng và các đánh đổi:
+  - hầu hết trang là client component, chưa tận dụng kết xuất phía máy chủ;
+  - JWT không thu hồi được trước khi hết hạn;
+  - OWASP ưu tiên Argon2id hơn bcrypt;
+  - CHECK và chỉ mục một phần viết bằng SQL trong migration, ngoài lược đồ Prisma.
+- Mục 2.2 "Luyện tập có phản hồi" của bản nháp chưa chuyển vì chưa có nguồn.
+- Có 13 `\todo{CẦN TRÍCH DẪN}`, chờ người dùng thêm nguồn vào `Danh_sach_tai_lieu_tham_khao.bib`.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex` chạy được, không có `\ref` chưa định nghĩa; chỉ còn cảnh báo tràn lề cũ ở Chương 1. Biên dịch riêng chương 3 cũng chạy được; ở chế độ này các nhãn của Chương 2 chưa định nghĩa là bình thường.
+- Chương 3 dài 6 trang (15–20), dưới giới hạn 10 trang.
+- Các cột của bảng 3.1 căn trái để không giãn chữ.
+
 ## 2026-12-10: P2.3. Sơ đồ thiết kế cho Chương 4
 
 **Đã làm**

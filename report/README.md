@@ -41,6 +41,12 @@ Trên Git Bash của Windows thêm `MSYS_NO_PATHCONV=1` trước lệnh và dùn
 | `usecase_quan_ly_cau_hoi_va_de_thi` | Phân rã "Quản lý câu hỏi và đề thi" |
 | `usecase_xem_ket_qua_va_on_tap` | Phân rã "Xem kết quả và ôn tập" |
 | `hoat_dong_luyen_de_on_tap` | Hoạt động: luyện đề, xem lỗi, nhận giải thích, ôn tập |
+| `goi_kien_truc_tang` | Gói theo tầng: giao diện, API, nghiệp vụ, truy cập dữ liệu, dịch vụ ngoài |
+| `lop_chi_tiet` | Lớp `AttemptsService`, `RecommendationsService`, `AiService`, `AuthService` |
+| `trinh_tu_nop_bai` | Trình tự nộp bài và chấm điểm, có khóa dòng `SELECT ... FOR UPDATE` |
+| `trinh_tu_xem_giai_thich` | Trình tự xem giải thích AI đã duyệt |
+| `trinh_tu_dang_nhap` | Trình tự đăng nhập, JWT trong cookie HttpOnly |
+| `erd` | ERD đủ 13 bảng, khóa, ràng buộc, hành vi khi xóa |
 
 ## Bản nháp Markdown cũ
 `bao-cao-do-an.md` là bản nháp viết trước khi có template. Nội dung sẽ được chuyển dần sang LaTeX theo `MAPPING.md`; số liệu trong đó đo ngày 2026-11-01 và cần đo lại.

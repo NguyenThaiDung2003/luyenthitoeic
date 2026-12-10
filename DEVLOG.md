@@ -1,5 +1,30 @@
 # Nhật ký phát triển
 
+## 2026-12-10: P2.3. Sơ đồ thiết kế cho Chương 4
+
+**Đã làm**
+- Sáu sơ đồ PlantUML trong `report/Hinhve/`, mỗi hình có `.puml` và `.png`, xuất bằng Docker `plantuml/plantuml` như P1.4:
+  - `goi_kien_truc_tang`: gói theo năm tầng;
+  - `lop_chi_tiet`: lớp `AttemptsService`, `RecommendationsService`, `AiService`, `AuthService`;
+  - `trinh_tu_nop_bai`, `trinh_tu_xem_giai_thich`, `trinh_tu_dang_nhap`;
+  - `erd`: đủ 13 bảng.
+- `report/README.md`: thêm sáu hình vào bảng.
+
+**Phụ thuộc lệch tầng có trong code (đã báo người dùng)**
+- `PassagesController`, `TopicsController`, `HealthController` gọi thẳng `PrismaService`, bỏ qua tầng nghiệp vụ. Vẽ thành mũi tên từ tầng API xuống tầng dữ liệu.
+- `ExamsService` có `import type { AuthUser } from '../auth/decorators.js'`, tức tầng nghiệp vụ tham chiếu file của tầng API. Import kiểu bị xóa khi biên dịch nên chỉ ghi chú, không vẽ mũi tên.
+- Không có phụ thuộc ngược tầng nào khác. Chỉ `AttemptFeedbackService` gọi Gemini, qua `GeminiClient`.
+
+**Quyết định**
+- "Dịch vụ giải thích AI" trong biểu đồ lớp là `AiService`, lớp học viên gọi để đọc giải thích. Lớp này không gọi Gemini, có ghi chú trên hình.
+- Biểu đồ trình tự xem giải thích không có bước gọi AI, đúng như code từ P1.3.
+- ERD lấy ràng buộc từ cả schema lẫn migration: CHECK 4 lựa chọn, CHECK thời gian > 0, chỉ mục duy nhất một phần `attempts_one_in_progress`. Nhãn quan hệ ghi hành vi ON DELETE.
+- Không vẽ các script dòng lệnh vì không thuộc ứng dụng.
+
+**Kiểm tra**
+- Mở từng PNG: dấu tiếng Việt đúng, nhãn không bị cắt.
+- Biên dịch thử sáu hình trong khung báo cáo ở `width=\linewidth`: không lỗi, không tràn lề. Biểu đồ trình tự đăng nhập và ERD rộng nên chữ nhỏ khi thu về 15 cm; khi chèn ở P2.5 cần cân nhắc xoay ngang trang hoặc tách hình.
+
 ## 2026-12-10: P2.2. Bộ đánh giá mù lời giải thích AI
 
 **Đã làm**

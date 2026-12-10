@@ -1,0 +1,57 @@
+' Biểu đồ gói theo tầng, vẽ theo import thực tế trong frontend/ và backend/src
+@startuml goi_kien_truc_tang
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam ranksep 55
+top to bottom direction
+
+package "Tầng giao diện (Next.js)" as UI {
+  rectangle "app/\ntrang học viên, giáo viên" as UI_APP
+  rectangle "components/" as UI_COMP
+  rectangle "lib/api.ts\ngọi /api cùng nguồn" as UI_API
+}
+
+package "Tầng API (NestJS)" as API {
+  rectangle "Guard\nJwtAuthGuard, RolesGuard,\nThrottlerGuard, LoginThrottleGuard" as API_GUARD
+  rectangle "Controller\nauth, questions, passages, topics, exams,\nattempts, stats, recommendations, teacher-stats,\nai, explanation-review, health" as API_CTRL
+  rectangle "DTO\nclass-validator" as API_DTO
+}
+
+package "Tầng nghiệp vụ (NestJS service)" as BIZ {
+  rectangle "Service\nAuth, Questions, Exams, Attempts, Stats,\nRecommendations, TeacherStats, Ai,\nAttemptFeedback, ExplanationReview" as BIZ_SVC
+  rectangle "Hàm thuần\nscoring, recommend,\nattempt-feedback" as BIZ_PURE
+  rectangle "GeminiClient" as BIZ_GEMINI
+}
+
+package "Tầng truy cập dữ liệu (Prisma)" as DATA {
+  rectangle "PrismaService\nPrisma Client, $queryRaw" as DATA_PRISMA
+  database "PostgreSQL" as DB
+}
+
+package "Dịch vụ ngoài" as EXT {
+  rectangle "API Google Gemini (REST)" as EXT_GEMINI
+}
+
+UI_APP ..> UI_COMP
+UI_COMP ..> UI_API
+UI_APP ..> UI_API
+UI_API ..> API_GUARD : HTTP /api/*, Next.js rewrites\nchuyển tiếp sang backend
+API_GUARD ..> API_CTRL
+API_CTRL ..> API_DTO
+API_CTRL ..> BIZ_SVC
+BIZ_SVC ..> BIZ_PURE
+BIZ_SVC ..> BIZ_GEMINI : chỉ AttemptFeedbackService
+BIZ_SVC ..> DATA_PRISMA
+DATA_PRISMA ..> DB
+BIZ_PURE -[hidden]down-> DATA_PRISMA
+BIZ_GEMINI -[hidden]down-> DATA_PRISMA
+BIZ_GEMINI ..> EXT_GEMINI : HTTPS
+API_CTRL ..> DATA_PRISMA : bỏ qua tầng nghiệp vụ:\nPassagesController, TopicsController,\nHealthController
+
+note "ExamsService import kiểu AuthUser\ntừ auth/decorators.ts (tầng API);\nimport kiểu bị xóa khi biên dịch." as N1
+N1 .. BIZ_SVC
+@enduml

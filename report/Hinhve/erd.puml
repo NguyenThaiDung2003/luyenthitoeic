@@ -1,0 +1,213 @@
+' ERD đầy đủ theo backend/prisma/schema.prisma và các migration
+' PK: khóa chính, FK: khóa ngoại, *: NOT NULL, U: UNIQUE
+@startuml erd
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 50
+hide circle
+hide empty members
+
+entity users {
+  * id : uuid <<PK>>
+  --
+  * email : text <<U>>
+  * password_hash : text
+  * full_name : text
+  * role : Role = STUDENT
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+
+entity topics {
+  * id : uuid <<PK>>
+  --
+  * name : text <<U>>
+  * created_at : timestamptz
+}
+
+entity passages {
+  * id : uuid <<PK>>
+  --
+  * title : text
+  * content : text
+  * source : text
+  * license : text
+  created_by_id : uuid <<FK>>
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+
+entity questions {
+  * id : uuid <<PK>>
+  --
+  * part : Part
+  * content : text
+  * options : text[]
+  * correct_option : OptionKey
+  * difficulty : Difficulty
+  explanation : text
+  * source : text
+  * license : text
+  audio_url : text
+  transcript : text
+  * topic_id : uuid <<FK>>
+  passage_id : uuid <<FK>>
+  created_by_id : uuid <<FK>>
+  archived_at : timestamptz
+  * created_at : timestamptz
+  * updated_at : timestamptz
+  ..
+  CHECK cardinality(options) = 4
+  INDEX (part, topic_id, difficulty)
+}
+
+entity exams {
+  * id : uuid <<PK>>
+  --
+  * title : text
+  description : text
+  * kind : ExamKind = STANDARD
+  * status : ExamStatus = DRAFT
+  * duration_minutes : int
+  * created_by_id : uuid <<FK>>
+  * created_at : timestamptz
+  * updated_at : timestamptz
+  ..
+  CHECK duration_minutes > 0
+}
+
+entity exam_questions {
+  * exam_id : uuid <<PK, FK>>
+  * question_id : uuid <<PK, FK>>
+  --
+  * position : int
+  ..
+  UNIQUE (exam_id, position)
+}
+
+entity attempts {
+  * id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK>>
+  * exam_id : uuid <<FK>>
+  * status : AttemptStatus = IN_PROGRESS
+  * started_at : timestamptz
+  * expires_at : timestamptz
+  submitted_at : timestamptz
+  * auto_submitted : boolean = false
+  correct_count : int
+  * total_questions : int
+  estimated_score : int
+  ..
+  UNIQUE (user_id, exam_id)
+  WHERE status = 'IN_PROGRESS'
+}
+
+entity answers {
+  * attempt_id : uuid <<PK, FK>>
+  * question_id : uuid <<PK, FK>>
+  --
+  selected_option : OptionKey
+  * is_flagged : boolean = false
+  is_correct : boolean
+  * updated_at : timestamptz
+}
+
+entity attempt_feedback {
+  * attempt_id : uuid <<PK, FK>>
+  --
+  * content : text
+  * model : text
+  * prompt_version : text
+  * input_tokens : int
+  * output_tokens : int
+  * created_at : timestamptz
+}
+
+entity ai_explanations {
+  * id : uuid <<PK>>
+  --
+  * question_id : uuid <<FK>>
+  * selected_option : OptionKey
+  * content : jsonb
+  * model : text
+  * prompt_version : text
+  * helpful_count : int = 0
+  * not_helpful_count : int = 0
+  * status : ExplanationStatus = PENDING
+  input_tokens : int
+  output_tokens : int
+  reviewed_by_id : uuid <<FK>>
+  reviewed_at : timestamptz
+  * created_at : timestamptz
+  * updated_at : timestamptz
+  ..
+  UNIQUE (question_id, selected_option,
+          prompt_version)
+}
+
+entity ai_explanation_feedback {
+  * explanation_id : uuid <<PK, FK>>
+  * user_id : uuid <<PK, FK>>
+  --
+  * helpful : boolean
+  * updated_at : timestamptz
+}
+
+entity ai_usage {
+  * user_id : uuid <<PK, FK>>
+  * date : date <<PK>>
+  --
+  * count : int = 0
+}
+
+entity ai_batch_jobs {
+  * id : uuid <<PK>>
+  --
+  * name : text <<U>>
+  * model : text
+  * prompt_version : text
+  * state : text
+  * items : jsonb
+  * created_at : timestamptz
+  finished_at : timestamptz
+}
+
+topics ||--o{ questions : "RESTRICT"
+passages |o--o{ questions : "RESTRICT"
+users |o--o{ passages : "SET NULL"
+users |o--o{ questions : "SET NULL"
+users ||--o{ exams : "RESTRICT"
+exams ||--o{ exam_questions : "CASCADE"
+questions ||--o{ exam_questions : "RESTRICT"
+users ||--o{ attempts : "CASCADE"
+exams ||--o{ attempts : "RESTRICT"
+attempts ||--o{ answers : "CASCADE"
+questions ||--o{ answers : "RESTRICT"
+attempts ||--o| attempt_feedback : "CASCADE"
+questions ||--o{ ai_explanations : "CASCADE"
+users |o--o{ ai_explanations : "duyệt, SET NULL"
+ai_explanations ||--o{ ai_explanation_feedback : "CASCADE"
+users ||--o{ ai_explanation_feedback : "CASCADE"
+users ||--o{ ai_usage : "CASCADE"
+
+legend right
+  Kiểu liệt kê (enum)
+  Role: STUDENT, TEACHER
+  Part: PART_5, PART_6, PART_7
+  Difficulty: EASY, MEDIUM, HARD
+  OptionKey: A, B, C, D
+  ExamKind: STANDARD, REVIEW
+  ExamStatus: DRAFT, PUBLISHED
+  AttemptStatus: IN_PROGRESS, SUBMITTED
+  ExplanationStatus: PENDING, APPROVED, REJECTED
+
+  * : NOT NULL; nhãn quan hệ: hành vi ON DELETE
+  ai_batch_jobs không có khóa ngoại
+end legend
+@enduml

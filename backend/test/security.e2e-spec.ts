@@ -38,6 +38,7 @@ const ROUTES: { method: 'get' | 'post' | 'put' | 'patch' | 'delete'; path: strin
   { method: 'get', path: '/api/stats/me/trend', role: Role.STUDENT },
   { method: 'get', path: '/api/recommendations', role: Role.STUDENT },
   { method: 'post', path: '/api/recommendations/review-sets', role: Role.STUDENT },
+  { method: 'get', path: `/api/attempts/${ID}/feedback`, role: Role.STUDENT },
   { method: 'get', path: `/api/attempts/${ID}/questions/${ID}/explanation`, role: Role.STUDENT },
   { method: 'post', path: `/api/ai-explanations/${ID}/feedback`, role: Role.STUDENT },
   { method: 'get', path: '/api/teacher/ai-explanations', role: Role.TEACHER },

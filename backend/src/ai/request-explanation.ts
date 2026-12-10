@@ -25,7 +25,7 @@ export function loadPrompt(version: string) {
   return readFileSync(join(process.cwd(), 'prompts', `${version}.md`), 'utf8');
 }
 
-export function buildPrompt(template: string, input: ExplanationInput) {
+export function buildPrompt(template: string, input: object) {
   return `${template.trim()}\n\nDữ liệu:\n\`\`\`json\n${JSON.stringify(input, null, 2)}\n\`\`\``;
 }
 

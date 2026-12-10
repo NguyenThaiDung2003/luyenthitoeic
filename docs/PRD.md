@@ -18,7 +18,7 @@ Giúp người học Việt Nam luyện TOEIC Reading (Part 5, 6, 7) trong đi�
 | `trang-chu-hoc-vien` | Học viên | Điểm ước lượng, số đề đã làm, độ chính xác, chủ đề cần ôn, đề gần đây |
 | `danh-sach-de-thi-toeic` | Học viên | Danh sách đề, lọc theo part và mức độ, trạng thái đã làm |
 | `phong-thi-truc-tuyen` | Học viên | Làm bài, đếm giờ phía máy chủ, tự lưu, đánh dấu câu, bảng câu hỏi, nộp bài |
-| `ket-qua-bai-thi-toeic` | Học viên | Điểm ước lượng, độ chính xác, kết quả theo part và chủ đề, xem lại từng câu |
+| `ket-qua-bai-thi-toeic` | Học viên | Điểm ước lượng, độ chính xác, kết quả theo part và chủ đề, nhận xét của AI (3–5 câu: điểm mạnh, 2 chủ đề cần ôn, lời khuyên), xem lại từng câu |
 | `thong-ke-diem-yeu-va-on-tap-goi-y` | Học viên | Độ chính xác theo chủ đề, xu hướng 5 lần gần nhất, bộ ôn tập gợi ý |
 | `giai-thich-ai-panel-phan-tich-cau-sai` | Học viên | **Hoãn**: hiện giải thích có sẵn của câu hỏi và trạng thái AI chưa khả dụng |
 | `ngan-hang-cau-hoi-giao-vien` | Giáo viên | Thêm, sửa, xóa, lọc câu hỏi và đoạn văn |
@@ -30,6 +30,7 @@ Giúp người học Việt Nam luyện TOEIC Reading (Part 5, 6, 7) trong đi�
 - Thời gian làm bài do máy chủ quyết định. Hết giờ thì bài được chấm theo các câu đã lưu.
 - Đáp án đúng và giải thích chỉ trả về sau khi bài đã nộp.
 - Mỗi lượt làm bài chỉ nộp được một lần; mỗi học viên chỉ có một lượt đang làm trên một đề.
+- Nhận xét của AI chỉ dựa trên số liệu thống kê, không gửi thông tin cá nhân. Mỗi học viên có tối đa 5 lần sinh nhận xét mới mỗi ngày; hết lượt hoặc AI lỗi thì hiện nhận xét dựng từ thống kê.
 - Điểm hiển thị là **điểm ước lượng** theo tỷ lệ đúng tuyến tính trên thang 495, không phải điểm TOEIC chính thức.
 
 ## 5. Ngoài phạm vi

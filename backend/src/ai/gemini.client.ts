@@ -114,6 +114,8 @@ export interface GenerateOptions {
   model?: string;
   timeoutMs?: number;
   temperature?: number;
+  // false: không thử lại khi 503, dùng cho lời gọi người dùng đang chờ để không vượt timeout
+  retry?: boolean;
 }
 
 function requestBody(prompt: string, schema: object, options: GenerateOptions) {
@@ -160,7 +162,7 @@ export class GeminiClient {
       // Hết hạn mức thì dừng ngay, thử lại chỉ tốn thêm lượt và không thành công
       if (response.status === 429) throw new GeminiError('quota_exceeded');
       // Thử lại lỗi tạm thời vì đo thực tế model hay trả 503 khi quá tải
-      const delay = RETRY_DELAYS_MS[attempt];
+      const delay = options.retry === false ? undefined : RETRY_DELAYS_MS[attempt];
       if (!TRANSIENT_STATUSES.has(response.status) || delay === undefined) {
         throw new GeminiError('unavailable');
       }

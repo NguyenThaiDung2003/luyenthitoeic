@@ -3,6 +3,7 @@ import { IsBoolean } from 'class-validator';
 import { type AuthUser, CurrentUser, Roles } from '../auth/decorators.js';
 import { Role } from '../generated/prisma/client.js';
 import { AiService } from './ai.service.js';
+import { AttemptFeedbackService } from './attempt-feedback.service.js';
 
 class FeedbackDto {
   @IsBoolean()
@@ -12,7 +13,16 @@ class FeedbackDto {
 @Roles(Role.STUDENT)
 @Controller()
 export class AiController {
-  constructor(private readonly ai: AiService) {}
+  constructor(
+    private readonly ai: AiService,
+    private readonly attemptFeedback: AttemptFeedbackService,
+  ) {}
+
+  // Tách khỏi API kết quả để trang kết quả không phải chờ AI
+  @Get('attempts/:id/feedback')
+  feedbackForAttempt(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser) {
+    return this.attemptFeedback.get(id, user.id);
+  }
 
   @Get('attempts/:id/questions/:questionId/explanation')
   explain(

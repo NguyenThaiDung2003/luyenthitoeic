@@ -28,6 +28,8 @@ erDiagram
   questions ||--o{ exam_questions : "thuộc"
   exams ||--o{ attempts : "được làm"
   attempts ||--o{ answers : "có"
+  attempts ||--o| attempt_feedback : "được nhận xét"
+  users ||--o{ ai_usage : "dùng AI"
   questions ||--o{ answers : "được trả lời"
   questions ||--o{ ai_explanations : "được giải thích"
 ```
@@ -45,7 +47,8 @@ erDiagram
 | `answers` | Câu trả lời trong một lượt | Khóa chính (`attempt_id`, `question_id`), `selected_option`, `is_flagged`, `is_correct` |
 | `ai_explanations` | Lời giải thích AI sinh sẵn | Duy nhất theo (`question_id`, `selected_option`, `prompt_version`), `content`, `model`, `status` (PENDING, APPROVED, REJECTED), `input_tokens`, `output_tokens`, `reviewed_by_id`, `reviewed_at`, `helpful_count`, `not_helpful_count` |
 | `ai_batch_jobs` | Job Batch API đã gửi | `name` duy nhất (`batches/...`), `state`, `items` (các cặp câu–đáp án trong job), `finished_at` |
-| `ai_usage` | Số lượt gọi AI mỗi ngày (không còn dùng từ P1.3) | Khóa chính (`user_id`, `date`), `count`; giữ bảng để không mất dữ liệu cũ |
+| `ai_usage` | Số lượt gọi AI mỗi ngày của từng người (ngày giờ Việt Nam) | Khóa chính (`user_id`, `date`), `count`; từ P2.1 dùng để giới hạn số lần sinh nhận xét sau bài |
+| `attempt_feedback` | Nhận xét của AI cho một lượt đã nộp, dùng làm cache | Khóa chính `attempt_id` (xóa theo lượt), `content`, `model`, `prompt_version`, `input_tokens`, `output_tokens` |
 | `ai_explanation_feedback` | Phản hồi hữu ích hay không | Khóa chính (`explanation_id`, `user_id`), `helpful` |
 
 ## 5. Quan hệ
@@ -67,6 +70,7 @@ erDiagram
 - **Điểm ước lượng:** `max(5, round(495 × đúng / tổng ÷ 5) × 5)`. Đây là quy đổi tuyến tính, không phải bảng điểm chính thức của ETS.
 
 - **Giải thích bằng AI (sinh sẵn, duyệt trước):** `npm run generate:explanations` tạo lời giải thích cho mọi cặp (câu chưa lưu trữ, đáp án sai) chưa có bản nào, bằng prompt `backend/prompts/explain-answer.md`; mặc định gửi một job Batch API (chạy lại lần sau để thu kết quả), cờ `--sync` gọi từng cặp khi khóa không dùng được Batch. Kết quả lưu PENDING kèm model, phiên bản prompt, token vào/ra; chạy lại không trùng nhờ bỏ cặp đã có, bỏ cặp trong job chưa xong và ràng buộc unique. Giáo viên sửa, duyệt hoặc loại ở trang Duyệt giải thích AI. Học viên chỉ đọc bản APPROVED và chỉ sau khi nộp bài; chưa có bản duyệt thì thấy giải thích soạn sẵn. Backend không gọi AI khi phục vụ học viên, nên chi phí AI cố định theo ngân hàng câu. Lời gọi Gemini dùng REST bằng `fetch`, đầu ra luôn được kiểm tra lại; lỗi 500, 503 thử lại tối đa 2 lần, 429 dừng ngay.
+- **Nhận xét sau bài (gọi AI trực tiếp, có giới hạn):** `GET /attempts/{id}/feedback` tách khỏi API kết quả để trang kết quả không chờ AI. Đầu vào chỉ là số liệu đã tính: điểm, tỷ lệ đúng theo chủ đề của lượt, xu hướng tối đa 5 lượt tính tới lượt này, chủ đề do thuật toán gợi ý chọn; không có tên, email hay id. Prompt `backend/prompts/attempt-feedback.md` (đổi bằng `AI_FEEDBACK_PROMPT_VERSION`). Lượt gọi được giữ chỗ trước bằng một câu `INSERT ... ON CONFLICT DO UPDATE ... RETURNING count` trên `ai_usage`, vượt `AI_FEEDBACK_DAILY_LIMIT` (mặc định 5) thì không gọi. Gọi với `AI_FEEDBACK_TIMEOUT_MS` (mặc định 15000) và không thử lại. Đầu ra bị loại nếu sai định dạng, quá 1200 ký tự hoặc chứa số không có trong dữ liệu đầu vào. Mọi trường hợp không có nhận xét của AI đều trả nhận xét dựng từ thống kê (`source = FALLBACK`) và không lưu, để lần mở sau còn thử lại. Lưu ở bảng riêng `attempt_feedback` thay vì `ai_explanations`, vì nhận xét thuộc một học viên và một lượt, không gắn câu hỏi, không qua duyệt; dùng chung bảng sẽ phải cho khóa câu hỏi nhận null và lọc thêm ở hàng đợi duyệt.
 - **Sinh câu hỏi:** script `npm run generate:questions -- <cấu-hình>` gọi Gemini bằng model riêng `GEMINI_GENERATION_MODEL`, prompt `backend/prompts/generate-question.md`, văn bản nguồn mở ở `data/corpus/`. Kết quả qua validator import, các luật riêng theo part, luật chống chép (không được chép liền 8 từ từ văn bản nguồn) và bước loại câu gần giống (Jaccard trên 3-gram ký tự, ngưỡng 0,7) so với CSDL, câu mẫu và các file đã sinh. Script chỉ đọc CSDL và ghi `data/generated/<ngày>.json`; trước khi nạp, `npm run review:sample -- <file-json> [phần-trăm]` lấy ngẫu nhiên 25% số câu ra `data/review/<ngày>.csv` để người dùng chấm tay ba tiêu chí Y/N (đáp án, ngữ pháp, chủ đề), `npm run review:score -- <file-csv>` tính tỷ lệ lỗi theo tiêu chí và theo part rồi ghi vào `docs/data-quality.md`; sau đó giáo viên sửa hoặc loại câu lỗi và nạp bằng `npm run import:questions`.
 
 ## 7. Module backend
@@ -79,7 +83,7 @@ erDiagram
 | `stats` | Thống kê học viên |
 | `recommendations` | Gợi ý ôn tập |
 | `teacher-stats` | Thống kê giáo viên |
-| `ai` | Học viên đọc lời giải thích đã duyệt, phản hồi; giáo viên duyệt; client Gemini và logic sinh sẵn cho script |
+| `ai` | Học viên đọc lời giải thích đã duyệt, phản hồi, nhận xét sau bài; giáo viên duyệt; client Gemini và logic sinh sẵn cho script |
 
 ## 8. API theo màn hình
 Tiền tố `/api`. Đặc tả đầy đủ trong [`openapi.yaml`](openapi.yaml).
@@ -90,7 +94,7 @@ Tiền tố `/api`. Đặc tả đầy đủ trong [`openapi.yaml`](openapi.yaml
 | Trang chủ học viên | `GET /stats/me/overview`, `GET /stats/me/topics`, `GET /attempts` |
 | Danh sách đề | `GET /exams`, `POST /exams/{id}/attempts` |
 | Phòng thi | `GET /attempts/{id}`, `PUT /attempts/{id}/answers`, `POST /attempts/{id}/submit` |
-| Kết quả | `GET /attempts/{id}/result`, `GET /attempts/{id}/questions/{questionId}/explanation`, `POST /ai-explanations/{id}/feedback` |
+| Kết quả | `GET /attempts/{id}/result`, `GET /attempts/{id}/feedback`, `GET /attempts/{id}/questions/{questionId}/explanation`, `POST /ai-explanations/{id}/feedback` |
 | Điểm yếu và gợi ý | `GET /stats/me/topics`, `GET /stats/me/trend`, `GET /recommendations`, `POST /recommendations/review-sets` |
 | Ngân hàng câu hỏi | `GET, POST /questions`, `GET, PATCH, DELETE /questions/{id}`, tương tự `/passages`, `GET, POST /topics` |
 | Tạo đề | `POST /exams`, `POST /exams/random`, `GET, PATCH, DELETE /exams/{id}`, `POST /exams/{id}/publish` |

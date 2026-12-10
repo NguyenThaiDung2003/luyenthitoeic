@@ -1,5 +1,29 @@
 # Nhật ký phát triển
 
+## 2026-12-10: P2.1. Nhận xét cá nhân hóa của AI sau bài
+
+**Đã làm**
+- Endpoint `GET /api/attempts/:id/feedback` (học viên): trả nhận xét 3–5 câu cho lượt đã nộp. Trang kết quả có thẻ "Nhận xét của AI" tải riêng (`frontend/components/attempt-feedback.tsx`).
+- Prompt `backend/prompts/attempt-feedback.md`. Hàm thuần trong `backend/src/ai/attempt-feedback.ts` (dựng dữ liệu, kiểm tra đầu ra, kiểm tra số, nhận xét dự phòng), luồng trong `attempt-feedback.service.ts`.
+- Bảng mới `attempt_feedback` (migration `20261210103149_attempt_feedback`). Dùng lại bảng `ai_usage` để đếm lượt gọi mỗi ngày.
+- `GeminiClient.generateJsonWithUsage` có thêm tùy chọn `retry: false`. Script giữ hành vi cũ.
+- Biến môi trường `AI_FEEDBACK_DAILY_LIMIT=5`, `AI_FEEDBACK_TIMEOUT_MS=15000`, `AI_FEEDBACK_PROMPT_VERSION=attempt-feedback`.
+- Cập nhật `docs/openapi.yaml`, `docs/ARCHITECTURE.md`, `docs/PRD.md`, bảng quyền trong `test/security.e2e-spec.ts`.
+
+**Quyết định**
+- Lưu ở bảng riêng thay vì `ai_explanations`: nhận xét thuộc một lượt của một học viên, không gắn câu hỏi, không qua duyệt. `attempt_id` là khóa chính nên CSDL bảo đảm mỗi lượt một bản; xóa lượt thì nhận xét xóa theo.
+- Dữ liệu gửi AI chỉ gồm số liệu: điểm, tỷ lệ đúng theo chủ đề của lượt, xu hướng tối đa 5 lượt tính tới lượt này (để kết quả không phụ thuộc thời điểm mở), chủ đề do `selectWeakTopics` chọn.
+- Giữ chỗ lượt gọi trước khi gọi bằng một câu `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`, nên nhiều tab mở cùng lúc không vượt giới hạn. Lượt gọi lỗi vẫn bị tính.
+- Nhận xét dự phòng không lưu, để lần mở sau còn thử gọi AI.
+- Chốt chặn "không bịa số": mọi số trong nhận xét phải có trong dữ liệu đầu vào (cho phép làm tròn) hoặc là số đếm nhỏ, thang 495, 10, 100; trượt thì dùng nhận xét dự phòng.
+- Hai yêu cầu đầu tiên đến cùng lúc có thể tốn hai lượt gọi; bản ghi trước được giữ nhờ `skipDuplicates`. Chấp nhận rủi ro này thay vì giữ khóa dòng trong 15 giây chờ AI.
+
+**Kiểm tra**
+- `npm test`: backend và frontend đều qua (thêm 9 test đơn vị, 8 test e2e, 3 test component; backend 322 test, frontend 32 test).
+- `npm run lint`: chỉ còn 3 cảnh báo cũ.
+- `npm run build`: backend build được; frontend biên dịch xong nhưng `next build` dừng ở bước kiểm tra bảo mật vì Next.js 16.4.3 có cảnh báo lỗ hổng, không liên quan tới thay đổi này.
+- Chưa chạy thử với khóa Gemini thật.
+
 ## 2026-12-10: P1.5. Chương 2 "Khảo sát và phân tích yêu cầu"
 
 **Đã làm**

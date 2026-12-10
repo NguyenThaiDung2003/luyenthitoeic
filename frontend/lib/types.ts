@@ -242,3 +242,9 @@ export interface ReviewExplanation {
     passage: { title: string; content: string } | null;
   };
 }
+
+// Nhận xét sau bài: AI là bản do mô hình viết, FALLBACK là bản dựng từ thống kê khi không gọi được AI
+export interface AttemptFeedback {
+  content: string;
+  source: "AI" | "FALLBACK";
+}

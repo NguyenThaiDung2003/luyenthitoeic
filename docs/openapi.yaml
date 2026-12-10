@@ -279,6 +279,30 @@ paths:
         '200': { description: Kết quả }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { description: Bài chưa nộp }
+  /attempts/{id}/feedback:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [attempts]
+      summary: Nhận xét cá nhân hóa của AI cho bài đã nộp
+      description: >-
+        Có bản lưu thì trả ngay. Chưa có thì gọi AI một lần với số liệu đã tính sẵn (không gửi tên, email).
+        Hết lượt trong ngày (AI_FEEDBACK_DAILY_LIMIT, mặc định 5), AI lỗi, quá AI_FEEDBACK_TIMEOUT_MS
+        hoặc đầu ra có số không có trong dữ liệu thì trả nhận xét dựng từ thống kê (source = FALLBACK), không lưu.
+      responses:
+        '200':
+          description: Nhận xét
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [content, source]
+                properties:
+                  content: { type: string }
+                  source: { type: string, enum: [AI, FALLBACK] }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Bài chưa nộp }
   /attempts/{id}/questions/{questionId}/explanation:
     parameters:
       - { $ref: '#/components/parameters/Id' }

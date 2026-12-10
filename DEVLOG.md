@@ -1,5 +1,42 @@
 # Nhật ký phát triển
 
+## 2026-12-10: P2.2. Bộ đánh giá mù lời giải thích AI
+
+**Đã làm**
+- `npm run eval:export -- [số-cặp=60] [--model <tên>]` (`backend/scripts/eval-export.ts`):
+  - chọn cặp (câu, đáp án sai) cân bằng theo part và chủ đề;
+  - sinh lời giải thích bằng cấu hình A (`explain-answer`) và B (`explain-answer-short`, prompt mới);
+  - xuất `data/eval/<ngày>.csv` đã xáo trộn, ẩn cấu hình, kèm file khóa `<ngày>.key.json`.
+- `npm run eval:report -- <file-csv> [file-khóa]` (`backend/scripts/eval-report.ts`): tính trung bình, độ lệch chuẩn, tỷ lệ lỗi nội dung, token và chi phí theo cấu hình; ghi `report/tables/eval.tex` và `docs/eval-results.md`.
+- Hàm thuần ở `backend/src/ai/eval-ab.ts`, vòng sinh có lưu tiến độ ở `eval-ab.runner.ts`.
+- Bảng giá để trống ở `data/eval/pricing.json` cho người dùng nhập.
+- Xóa bộ đánh giá cũ `ai-eval:generate/export/score` cùng hàm `scoreEvaluation`. Giữ `toCsv`, `parseCsv`.
+- Bỏ biến `AI_PROMPT_VERSION` và hàm `defaultPromptVersion` vì không còn nơi dùng. Thêm `AI_EVAL_DELAY_MS` vào `.env.example`.
+- Sửa `docs/DEPLOYMENT.md`: bỏ câu "Backend production không gọi AI" (sai từ P2.1), thêm các biến `AI_FEEDBACK_*`.
+
+**Quyết định**
+- Prompt B chép từ A, chỉ bỏ phần mô tả `topic`, `preparedExplanation` và hai quy tắc nhắc tới giải thích soạn sẵn; dữ liệu JSON cũng bỏ hai trường này. Hai cấu hình dùng cùng model và cùng schema đầu ra, nên khác biệt chỉ nằm ở hai thông tin được so sánh.
+- Bộ cũ bị thay vì nó ghi lời giải thích đánh giá vào `ai_explanations` ở trạng thái PENDING, làm lẫn vào hàng đợi duyệt của giáo viên. Bộ mới không ghi gì vào CSDL.
+- 120 lời gọi vượt hạn mức một ngày của gói miễn phí, nên tiến độ được ghi sau mỗi lượt. Chạy lại thì đi tiếp; gặp 429 thì dừng.
+- Số token chỉ để trong file khóa: prompt B ngắn hơn, đưa token vào CSV sẽ làm lộ cấu hình. Sau khi xuất, file tiến độ bị xóa vì ghi rõ cấu hình của từng lời giải thích.
+- Độ lệch chuẩn là độ lệch chuẩn mẫu, chia n−1. Lỗi nội dung là `dung_noi_dung` ≤ 2.
+- LaTeX đổi `±`, `≤` sang `$\pm$`, `$\le$` vì pdflatex không có sẵn ký tự `≤`.
+- Kế hoạch có một test tích hợp với CSDL test. Vì vòng sinh nhận câu hỏi đã nạp sẵn và không đụng tới CSDL, phần này được kiểm tra bằng test đơn vị với client giả.
+
+**Kiểm tra**
+- Test đơn vị `eval-ab.spec.ts`:
+  - chia cặp theo part và chủ đề;
+  - prompt B không có chủ đề và giải thích soạn sẵn;
+  - chạy tiếp sau 429;
+  - CSV không lộ cấu hình;
+  - số liệu thống kê khớp tính tay;
+  - dòng lỗi bị loại;
+  - thoát ký tự LaTeX.
+- Chạy thử trọn quy trình bằng kết quả giả, không gọi Gemini: chọn 30 cặp từ CSDL dev (chỉ có 10 câu), xuất CSV, điền điểm ngẫu nhiên lưu bằng dấu `;`, chạy `eval:report`, biên dịch `eval.tex` trong khung báo cáo. Không lỗi, không tràn lề. Đã xóa mọi file có số liệu giả.
+- Chưa chạy `eval:export` với khóa Gemini thật.
+- `npm test`: backend 332 test, frontend 32 test đều qua. Bỏ dòng `import { describe, expect, it } from 'vitest'` trong `attempt-feedback.spec.ts` (P2.1): chạy chung cả bộ thì file này lỗi khi nạp, các file test khác đều dùng globals.
+- `npm run lint`: chỉ còn 3 cảnh báo cũ.
+
 ## 2026-12-10: P2.1. Nhận xét cá nhân hóa của AI sau bài
 
 **Đã làm**

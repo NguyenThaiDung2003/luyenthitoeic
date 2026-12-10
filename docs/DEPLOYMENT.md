@@ -60,11 +60,14 @@ Trình duyệt chỉ gọi tên miền Vercel, nên cookie đăng nhập là coo
 | `AUTH_RATE_LIMIT` | Không | Mặc định 10 lần mỗi phút |
 | `GLOBAL_RATE_LIMIT` | Không | Mặc định 300 lần mỗi phút |
 | `SEED_TEACHER_EMAIL`, `SEED_TEACHER_PASSWORD` | Khi seed | Mật khẩu ít nhất 12 ký tự |
-| `GEMINI_API_KEY` | Cho script sinh dữ liệu | Tạo ở Google AI Studio. Backend production không gọi AI; lời giải thích được sinh sẵn bằng `npm run generate:explanations` |
-| `GEMINI_MODEL` | Cho script | Model mặc định khi không có `GEMINI_GENERATION_MODEL` |
-| `AI_PROMPT_VERSION` | Không | Chỉ dùng cho script đánh giá `ai-eval`, mặc định `explanation-v1` |
+| `GEMINI_API_KEY` | Không | Tạo ở Google AI Studio. Backend chỉ gọi AI để sinh nhận xét sau bài; thiếu khóa thì học viên nhận nhận xét dựng từ thống kê. Lời giải thích đáp án được sinh sẵn bằng `npm run generate:explanations` |
+| `GEMINI_MODEL` | Không | Model của nhận xét sau bài và của các script khi không có `GEMINI_GENERATION_MODEL` |
+| `AI_FEEDBACK_DAILY_LIMIT` | Không | Số lần sinh nhận xét mới mỗi học viên mỗi ngày, mặc định 5 |
+| `AI_FEEDBACK_TIMEOUT_MS` | Không | Thời gian chờ AI khi sinh nhận xét, mặc định 15000 |
+| `AI_FEEDBACK_PROMPT_VERSION` | Không | Tên tệp prompt nhận xét trong `backend/prompts`, mặc định `attempt-feedback` |
+| `AI_EVAL_DELAY_MS` | Không | Chỉ dùng cho `npm run eval:export`, khoảng nghỉ giữa các lần gọi, mặc định 5000 |
 
-**Chọn model:** ngày 2026-11-01, `gemini-3.8-flash` và `gemini-flash-latest` không phản hồi sau 40 đến 75 giây, `gemini-3.7-flash` và `gemini-3.6-flash` trả 503. `gemini-3.5-flash` phản hồi trong vài giây nhưng có lúc trả 503, và gói miễn phí chỉ cho 20 lượt mỗi ngày trên model này. `gemini-3.5-flash-lite` có hạn mức riêng, phản hồi khoảng 2 giây; hạn mức của nó chưa được đo. Từ P1.3 học viên không gọi AI trực tiếp nên hết hạn mức chỉ làm script sinh sẵn dừng lại; học viên vẫn đọc được các lời giải thích đã duyệt. Đo lại trước khi đổi model.
+**Chọn model:** ngày 2026-11-01, `gemini-3.8-flash` và `gemini-flash-latest` không phản hồi sau 40 đến 75 giây, `gemini-3.7-flash` và `gemini-3.6-flash` trả 503. `gemini-3.5-flash` phản hồi trong vài giây nhưng có lúc trả 503, và gói miễn phí chỉ cho 20 lượt mỗi ngày trên model này. `gemini-3.5-flash-lite` có hạn mức riêng, phản hồi khoảng 2 giây; hạn mức của nó chưa được đo. Học viên không gọi AI để đọc lời giải thích, nên hết hạn mức chỉ làm script sinh sẵn dừng lại và nhận xét sau bài chuyển sang bản dựng từ thống kê; học viên vẫn đọc được các lời giải thích đã duyệt. Đo lại trước khi đổi model.
 
 **`TRUST_PROXY_HOPS`** là số proxy đứng trước backend, dùng để lấy đúng IP cho giới hạn tốc độ:
 - VPS: `2` (reverse proxy, Next.js).

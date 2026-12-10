@@ -1,4 +1,4 @@
-import { CRITERIA, EVAL_COLUMNS, parseCsv, scoreEvaluation, toCsv } from './evaluation.js';
+import { parseCsv, toCsv } from './evaluation.js';
 import { MAX_EXPLANATION_WORDS, parseExplanation } from './explanation.schema.js';
 import { GeminiClient, GeminiError } from './gemini.client.js';
 import { buildPrompt, loadPrompt, requestExplanation } from './request-explanation.js';
@@ -208,10 +208,10 @@ describe('requestExplanation', () => {
   });
 });
 
-describe('đánh giá', () => {
+describe('CSV', () => {
   it('CSV giữ nguyên dấu phẩy, ngoặc kép và xuống dòng', () => {
     const cell = 'Vì sao "đúng", vì\nxuống dòng';
-    const csv = toCsv([{ cau_hoi: cell }], EVAL_COLUMNS);
+    const csv = toCsv([{ cau_hoi: cell }], ['ma_dong', 'cau_hoi']);
 
     const [header, row] = parseCsv(csv);
 
@@ -219,45 +219,10 @@ describe('đánh giá', () => {
     expect(row[header.indexOf('cau_hoi')]).toBe(cell);
   });
 
-  const sheet = (rows: string[][]) =>
-    [['prompt_version', ...CRITERIA].join(','), ...rows.map((row) => row.join(','))].join('\n');
-
-  it('tính trung bình theo từng cấu hình', () => {
-    const { summaries, errors } = scoreEvaluation(
-      sheet([
-        ['v1', '5', '4', '3'],
-        ['v1', '3', '4', '5'],
-        ['v2', '2', '2', '2'],
-      ]),
-    );
-
-    expect(errors).toEqual([]);
-    expect(summaries).toEqual([
-      { promptVersion: 'v1', count: 2, overall: 4, averages: { dung_noi_dung: 4, de_hieu: 4, huu_ich: 4 } },
-      { promptVersion: 'v2', count: 1, overall: 2, averages: { dung_noi_dung: 2, de_hieu: 2, huu_ich: 2 } },
-    ]);
-  });
-
   it('đọc được file Excel lưu bằng dấu chấm phẩy', () => {
-    const text = `prompt_version;${CRITERIA.join(';')}\nv1;5;5;5\n`;
-    expect(scoreEvaluation(text).summaries[0].overall).toBe(5);
-  });
-
-  it('loại và báo dòng chấm thiếu hoặc ngoài thang', () => {
-    const { summaries, errors } = scoreEvaluation(
-      sheet([
-        ['v1', '5', '', '3'],
-        ['v1', '6', '4', '3'],
-        ['v1', '1.5', '4', '3'],
-        ['v1', '4', '4', '4'],
-      ]),
-    );
-
-    expect(summaries[0].count).toBe(1);
-    expect(errors).toHaveLength(3);
-  });
-
-  it('báo thiếu cột', () => {
-    expect(scoreEvaluation('prompt_version,de_hieu\nv1,5\n').errors[0]).toContain('Thiếu cột');
+    expect(parseCsv('a;b\n1;"x;y"\n')).toEqual([
+      ['a', 'b'],
+      ['1', 'x;y'],
+    ]);
   });
 });

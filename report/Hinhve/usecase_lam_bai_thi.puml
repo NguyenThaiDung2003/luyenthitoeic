@@ -1,0 +1,45 @@
+' Phân rã use case "Làm bài thi" (trang /exams và /attempts/[id])
+@startuml usecase_lam_bai_thi
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+left to right direction
+
+actor "Học viên" as HV
+
+rectangle "Làm bài thi" {
+  usecase "Xem danh sách đề\n(lọc theo Part, trạng thái đã làm)" as UC_DS
+  usecase "Bắt đầu hoặc tiếp tục lượt làm" as UC_BD
+  usecase "Chọn đáp án" as UC_CHON
+  usecase "Tự động lưu bài" as UC_LUU
+  usecase "Đánh dấu câu" as UC_DD
+  usecase "Chuyển câu bằng bảng câu hỏi" as UC_CHUYEN
+  usecase "Nộp bài" as UC_NOP
+  usecase "Chấm điểm" as UC_CHAM
+  usecase "Tự nộp khi hết giờ" as UC_HETGIO
+}
+
+HV --> UC_DS
+HV --> UC_BD
+HV --> UC_CHON
+HV --> UC_DD
+HV --> UC_CHUYEN
+HV --> UC_NOP
+
+UC_CHON ..> UC_LUU : <<include>>
+UC_DD ..> UC_LUU : <<include>>
+UC_NOP ..> UC_CHAM : <<include>>
+UC_NOP <.. UC_HETGIO : <<extend>>
+
+note bottom of UC_BD
+  Mỗi đề chỉ có một lượt đang làm;
+  bấm lại thì mở lượt cũ.
+end note
+note right of UC_HETGIO
+  Thời gian do máy chủ tính;
+  hết giờ thì chấm theo các câu đã lưu.
+end note
+@enduml

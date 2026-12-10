@@ -1,5 +1,23 @@
 # Nhật ký phát triển
 
+## 2026-12-10: P1.4. Sơ đồ use case và hoạt động cho Chương 2
+
+**Đã làm**
+- Năm sơ đồ PlantUML trong `report/Hinhve/`, mỗi hình có `.puml` và `.png`: use case tổng quát; ba phân rã "Làm bài thi", "Quản lý câu hỏi và đề thi", "Xem kết quả và ôn tập"; biểu đồ hoạt động "luyện đề – xem lỗi – nhận giải thích – ôn tập" với hai làn Học viên và Hệ thống.
+- Xuất PNG bằng image Docker `plantuml/plantuml`, không cài thêm gì lên máy và không thêm gói vào repo. Lệnh ghi ở `report/README.md`.
+- Xóa `report/Hinhve/.gitkeep` vì thư mục đã có nội dung.
+
+**Quyết định**
+- Nội dung lấy theo controller và trang frontend hiện tại, không theo `docs/PRD.md` vì PRD còn ghi giải thích AI là "Hoãn".
+- Chỉ vẽ chức năng dùng được trên giao diện. Không vẽ: `PATCH /exams/:id` và `POST /topics` (có API nhưng giao diện không gọi); các script dòng lệnh (sinh câu hỏi, nạp câu hỏi, sinh giải thích, lấy mẫu rà soát) vì đó là việc của người vận hành, không thuộc hai tác nhân; `/health`, `/auth/refresh` vì là endpoint kỹ thuật.
+- Tên ba use case trong biểu đồ tổng quát trùng với tiêu đề ba biểu đồ phân rã.
+- Hình đen trắng, `dpi 150` cho bản in.
+
+**Kiểm tra**
+- Đã xem từng PNG: dấu tiếng Việt đúng, không có hình báo lỗi cú pháp; đã chỉnh chiều mũi tên extend và vị trí ghi chú để đường nối không cắt ngang hình.
+- Chèn thử hai PNG vào một file `.tex` nháp ngoài repo, pdflatex (MiKTeX) biên dịch được.
+- Chưa chèn hình vào Chương 2; việc này làm ở P1.5.
+
 ## 2026-12-10: P1.3. Sinh sẵn lời giải thích AI, giáo viên duyệt trước
 
 **Đã làm**

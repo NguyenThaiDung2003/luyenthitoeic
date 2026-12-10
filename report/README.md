@@ -25,5 +25,22 @@ latexmk -pdf DoAn.tex
 ```
 Mỗi file trong `Chuong/` cũng biên dịch riêng được. Trang đầu bản PDF in số `\todo` còn lại và danh sách của chúng. Trang này phải xóa trước khi nộp.
 
+## Hình vẽ
+Các sơ đồ UML viết bằng PlantUML, mỗi hình có file `.puml` (để sửa) và `.png` (để chèn) cùng tên trong `Hinhve/`. Sau khi sửa `.puml`, xuất lại PNG bằng Docker (image chính thức đã kèm Graphviz), chạy từ thư mục gốc repo:
+
+```bash
+docker run --rm -v "$(pwd)/report/Hinhve:/data" plantuml/plantuml -tpng -charset UTF-8 "/data/*.puml"
+```
+
+Trên Git Bash của Windows thêm `MSYS_NO_PATHCONV=1` trước lệnh và dùng `$(pwd -W)` thay cho `$(pwd)`.
+
+| File | Nội dung |
+|---|---|
+| `usecase_tong_quat` | Use case tổng quát, hai tác nhân Học viên và Giáo viên |
+| `usecase_lam_bai_thi` | Phân rã "Làm bài thi" |
+| `usecase_quan_ly_cau_hoi_va_de_thi` | Phân rã "Quản lý câu hỏi và đề thi" |
+| `usecase_xem_ket_qua_va_on_tap` | Phân rã "Xem kết quả và ôn tập" |
+| `hoat_dong_luyen_de_on_tap` | Hoạt động: luyện đề, xem lỗi, nhận giải thích, ôn tập |
+
 ## Bản nháp Markdown cũ
 `bao-cao-do-an.md` là bản nháp viết trước khi có template. Nội dung sẽ được chuyển dần sang LaTeX theo `MAPPING.md`; số liệu trong đó đo ngày 2026-11-01 và cần đo lại.

@@ -1,5 +1,21 @@
 # Nhật ký phát triển
 
+## 2026-12-10: P1.5. Chương 2 "Khảo sát và phân tích yêu cầu"
+
+**Đã làm**
+- Viết `report/Chuong/2_Khao_sat.tex`: đoạn tổng quan, mục 2.2 (use case tổng quát, ba phân rã, quy trình nghiệp vụ, chèn 5 hình của P1.4), mục 2.3 (đặc tả 5 use case: Làm bài thi, Nộp bài và chấm điểm, Xem giải thích đáp án, Nhận bộ ôn tập gợi ý, Tạo đề thi), mục 2.4 (bảo mật, độ tin cậy, công bằng thời gian, giao diện, chi phí vận hành AI) và đoạn kết chương.
+- Mục 2.1 chỉ có khung: bảng so sánh với cột Prep, Duolingo, Azota, web luyện TOEIC để trống, cột hệ thống điền theo code; các `\todo{CẦN SỐ LIỆU}` chờ `docs/survey-notes.md`.
+- `report/MAPPING.md`: đánh dấu mục 3.1–3.3 của bản nháp đã chuyển sang C2.
+
+**Quyết định**
+- Viết vào `report/Chuong/2_Khao_sat.tex` theo template, không tạo `report/chapters/chuong2.tex` như đề bài ghi.
+- Luồng sự kiện và các con số (5 giây, 15 phút, 495, bước 5, 10 câu, 3 chủ đề, ngưỡng 50%/75%, 1,5 phút/câu, 120/1000 ký tự, 1–300 phút, 1–200 câu, bcrypt 12, giới hạn 10 và 300 lần/phút) lấy từ mã nguồn, không lấy từ PRD vì PRD đã cũ.
+- Hình và bảng dùng `[htbp]` thay cho `[H]` để không để trống nửa trang.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex` và biên dịch riêng chương 2 đều chạy được, không có lỗi, không có `\ref` chưa định nghĩa (khi biên dịch riêng thì `section:1.2` chưa định nghĩa là bình thường), không có bảng tràn lề trong chương 2.
+- Chương 2 dài 13 trang (trang 2–14), vượt mức 9–11 trang của template dù mục 2.1 chưa có nội dung; cần rút gọn khi viết xong 2.1.
+
 ## 2026-12-10: P1.4. Sơ đồ use case và hoạt động cho Chương 2
 
 **Đã làm**

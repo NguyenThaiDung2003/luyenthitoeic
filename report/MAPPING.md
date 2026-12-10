@@ -27,9 +27,9 @@ Tệp này chỉ ánh xạ, không viết lại nội dung.
 | 2.4.1 JSON Web Token | JWT, cookie HttpOnly | C3 | |
 | 2.4.2 bcrypt | Hàm băm chậm có muối, chi phí 12 | C3 | |
 | 2.4.3 Khóa dòng PostgreSQL | `SELECT ... FOR UPDATE` | C3 | Ứng dụng cụ thể nằm ở C5 (chấm một lần) |
-| 3.1 Yêu cầu chức năng (F1–F10) | Bảng yêu cầu | C2 §2.2 Tổng quan chức năng; C2 §2.3 Đặc tả chức năng | Cần chuyển thành biểu đồ use case tổng quát và phân rã; bảng F1–F10 là đầu vào |
-| 3.2 Yêu cầu phi chức năng | Bảo mật, tin cậy, công bằng, giao diện | C2 §2.4 Yêu cầu phi chức năng | |
-| 3.3 Quy tắc nghiệp vụ | 6 quy tắc | C2 §2.2.3 Quy trình nghiệp vụ hoặc C2 §2.3 | Đặt trong đặc tả use case tương ứng (luồng phụ, điều kiện) |
+| 3.1 Yêu cầu chức năng (F1–F10) | Bảng yêu cầu | C2 §2.2 Tổng quan chức năng; C2 §2.3 Đặc tả chức năng | Đã chuyển ngày 2026-12-10 (P1.5): use case ở C2 §2.2, đặc tả ở C2 §2.3, viết lại theo mã nguồn hiện tại |
+| 3.2 Yêu cầu phi chức năng | Bảo mật, tin cậy, công bằng, giao diện | C2 §2.4 Yêu cầu phi chức năng | Đã chuyển ngày 2026-12-10 (P1.5), thêm chi phí vận hành AI |
+| 3.3 Quy tắc nghiệp vụ | 6 quy tắc | C2 §2.2.3 Quy trình nghiệp vụ hoặc C2 §2.3 | Đã chuyển ngày 2026-12-10 (P1.5) vào luồng phát sinh và tiền điều kiện của các đặc tả ở C2 §2.3 |
 | 3.4 Kiến trúc tổng thể (sơ đồ + đoạn) | Trình duyệt → Next.js → NestJS → PostgreSQL | C4 §4.1.1 Lựa chọn kiến trúc phần mềm | Sơ đồ Mermaid phải vẽ lại thành hình trong `Hinhve/` |
 | 3.4 Bảng module backend | 8 module | C4 §4.1.2 Thiết kế tổng quan; C4 §4.1.3 Thiết kế chi tiết gói | Template yêu cầu biểu đồ gói UML |
 | 3.5 Thiết kế cơ sở dữ liệu | ERD, 11 bảng, ràng buộc CHECK và chỉ mục một phần | C4 §4.2.3 Thiết kế cơ sở dữ liệu | Chỉ mục duy nhất một phần là ứng viên cho C5 |

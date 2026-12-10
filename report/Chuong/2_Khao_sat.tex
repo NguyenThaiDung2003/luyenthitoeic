@@ -1,30 +1,339 @@
 \documentclass[../DoAn.tex]{subfiles}
 \begin{document}
+% Template: 9--11 trang. Hành vi mô tả trong chương lấy từ mã nguồn tại thời điểm viết (2026-12-10).
 
-\todo[inline]{CẦN VIẾT: đoạn tổng quan đầu chương, liên kết với Chương 1}
+Chương 1 đã nêu mục tiêu và phạm vi của đề tài tại mục \ref{section:1.2}. Chương này chuyển các mục tiêu đó thành yêu cầu cụ thể cho phần mềm. Nội dung gồm bốn phần: (i) khảo sát hiện trạng các sản phẩm luyện thi tương tự để xác định tính năng cần có, (ii) tổng quan chức năng qua biểu đồ use case và biểu đồ hoạt động, (iii) đặc tả chi tiết năm use case quan trọng nhất, và (iv) các yêu cầu phi chức năng về bảo mật, độ tin cậy, công bằng thời gian, giao diện và chi phí vận hành AI.
 
 \section{Khảo sát hiện trạng}
 \label{section:2.1}
 
+Khảo sát hiện trạng dựa trên ba nguồn: (i) người dùng, (ii) các hệ thống đã có, và (iii) các ứng dụng tương tự. Các sản phẩm được chọn để so sánh gồm Prep, Duolingo, Azota và một trang web luyện TOEIC. Bảng \ref{table:2.1} so sánh các tính năng chính của những sản phẩm này với hệ thống của đồ án. Cột của hệ thống đồ án được điền theo các chức năng đã cài đặt; các cột còn lại được điền theo ghi chú khảo sát.
+
+\todo[inline]{CẦN SỐ LIỆU: điền các ô của Prep, Duolingo, Azota và trang web luyện TOEIC trong Bảng 2.1 theo ghi chú khảo sát ở docs/survey-notes.md; ghi tên trang web luyện TOEIC đã dùng thử.}
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh tính năng của các sản phẩm luyện thi}
+\label{table:2.1}
+\begin{tabular}{|p{3.4cm}|p{1.6cm}|p{1.6cm}|p{1.6cm}|p{1.9cm}|p{2.2cm}|}
+\hline
+\textbf{Tính năng} & \textbf{Prep} & \textbf{Duolingo} & \textbf{Azota} & \textbf{Web luyện TOEIC} & \textbf{Hệ thống đồ án} \\
+\hline
+Luyện đề theo Part 5, 6, 7 & & & & & Có \\
+\hline
+Bấm giờ khi làm bài & & & & & Có \\
+\hline
+Giải thích đáp án & & & & & Có \\
+\hline
+Giải thích bằng AI & & & & & Có, giáo viên duyệt trước \\
+\hline
+Thống kê điểm yếu theo chủ đề & & & & & Có \\
+\hline
+Gợi ý bộ câu ôn tập & & & & & Có \\
+\hline
+Công cụ cho giáo viên (ngân hàng câu, tạo đề, thống kê lớp) & & & & & Có \\
+\hline
+\end{tabular}
+\end{table}
+
+\todo[inline]{CẦN SỐ LIỆU: phân tích ưu điểm và nhược điểm của từng sản phẩm theo ghi chú khảo sát.}
+
+\todo[inline]{CẦN SỐ LIỆU: kết quả khảo sát người dùng bằng Google Form (số người trả lời, các câu hỏi, tỷ lệ), nếu có.}
+
+\todo[inline]{CẦN VIẾT: rút ra các tính năng hệ thống cần có từ bảng so sánh và khảo sát người dùng, dẫn sang mục 2.2.}
+
 \section{Tổng quan chức năng}
 \label{section:2.2}
+
+Mục này tóm tắt các chức năng của hệ thống ở mức cao. Các chức năng được trình bày chỉ gồm những chức năng người dùng thực hiện được trên giao diện. Các công việc vận hành chạy bằng dòng lệnh, như sinh câu hỏi, nạp câu hỏi vào ngân hàng và sinh sẵn lời giải thích AI, không thuộc về hai tác nhân của hệ thống nên không xuất hiện trong biểu đồ. Đặc tả chi tiết của các use case quan trọng được trình bày ở mục \ref{section:2.3}.
 
 \subsection{Biểu đồ use case tổng quát}
 \label{subsection:2.2.1}
 
+Hình \ref{fig:usecase_tong_quat} là biểu đồ use case tổng quát của hệ thống. Hệ thống có hai tác nhân. Tác nhân thứ nhất là Học viên, người luyện thi TOEIC Reading. Học viên tự đăng ký tài khoản, làm bài thi, xem kết quả và ôn tập theo gợi ý. Tác nhân thứ hai là Giáo viên, người xây dựng nội dung luyện thi và theo dõi kết quả học tập. Tài khoản giáo viên do hệ thống cấp; chức năng đăng ký công khai chỉ tạo tài khoản học viên, nhằm tránh việc người dùng tự cấp quyền giáo viên cho mình.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\linewidth]{Hinhve/usecase_tong_quat.png}
+\caption{Biểu đồ use case tổng quát}
+\label{fig:usecase_tong_quat}
+\end{figure}
+
+Hai use case Đăng nhập và Đăng xuất dùng chung cho cả hai tác nhân. Sau khi đăng nhập, mỗi tác nhân chỉ truy cập được các chức năng thuộc vai trò của mình. Đối với học viên, use case Làm bài thi bao gồm việc chọn đề, làm bài trong thời gian giới hạn và nộp bài; use case Xem kết quả và ôn tập bao gồm việc xem điểm, xem lại từng câu, xem giải thích đáp án, theo dõi điểm yếu và nhận bộ câu ôn tập. Đối với giáo viên, use case Quản lý câu hỏi và đề thi bao gồm việc duy trì ngân hàng câu hỏi, đoạn văn và đề thi; use case Duyệt giải thích AI cho phép giáo viên xem, sửa, duyệt hoặc loại các lời giải thích do AI sinh sẵn trước khi học viên được xem; use case Xem thống kê lớp học cung cấp điểm trung bình theo chủ đề, các câu bị làm sai nhiều nhất và danh sách học viên cần hỗ trợ. Ba use case Làm bài thi, Quản lý câu hỏi và đề thi, Xem kết quả và ôn tập được phân rã ở mục \ref{subsection:2.2.2}.
+
 \subsection{Biểu đồ use case phân rã}
 \label{subsection:2.2.2}
-% Template: mỗi use case mức cao có một mục phân rã riêng, tên mục khớp tên use case trong biểu đồ tổng quát.
+
+\subsubsection{Làm bài thi}
+\label{subsubsection:2.2.2.1}
+
+Hình \ref{fig:usecase_lam_bai_thi} phân rã use case Làm bài thi. Học viên xem danh sách đề đã xuất bản, có thể lọc theo Part và theo trạng thái đã làm hay chưa, rồi bắt đầu một lượt làm bài. Mỗi đề chỉ có một lượt đang làm cho mỗi học viên; nếu học viên mở lại đề khi lượt cũ chưa kết thúc, hệ thống trả về lượt cũ thay vì tạo lượt mới. Trong khi làm bài, học viên chọn đáp án, đánh dấu câu cần xem lại và chuyển câu bằng bảng câu hỏi. Hai use case Chọn đáp án và Đánh dấu câu đều bao gồm (quan hệ include) use case Tự động lưu bài, vì mọi thay đổi đều được gửi về máy chủ. Use case Nộp bài bao gồm use case Chấm điểm. Use case Tự nộp khi hết giờ mở rộng (quan hệ extend) use case Nộp bài: khi thời gian do máy chủ quản lý kết thúc, bài được chấm theo các câu đã lưu.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{Hinhve/usecase_lam_bai_thi.png}
+\caption{Biểu đồ use case phân rã Làm bài thi}
+\label{fig:usecase_lam_bai_thi}
+\end{figure}
+
+\subsubsection{Quản lý câu hỏi và đề thi}
+\label{subsubsection:2.2.2.2}
+
+Hình \ref{fig:usecase_quan_ly_cau_hoi_va_de_thi} phân rã use case Quản lý câu hỏi và đề thi. Use case Quản lý câu hỏi được mở rộng bởi bốn use case: lọc, thêm, sửa và xóa câu hỏi. Thao tác xóa câu hỏi không xóa hẳn dữ liệu mà chuyển câu sang trạng thái lưu trữ, để các bài đã làm có chứa câu đó vẫn giữ nguyên kết quả. Giáo viên cũng quản lý các đoạn văn dùng chung cho nhiều câu của Part 6 và Part 7. Use case Tạo đề thi có hai dạng cụ thể, biểu diễn bằng quan hệ tổng quát hóa: tạo đề bằng cách chọn tay từng câu và tạo đề ngẫu nhiên theo tiêu chí. Đề mới tạo ở trạng thái nháp; giáo viên xem chi tiết đề rồi xuất bản để học viên nhìn thấy, hoặc xóa đề khi đề chưa có lượt làm nào.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{Hinhve/usecase_quan_ly_cau_hoi_va_de_thi.png}
+\caption{Biểu đồ use case phân rã Quản lý câu hỏi và đề thi}
+\label{fig:usecase_quan_ly_cau_hoi_va_de_thi}
+\end{figure}
+
+\subsubsection{Xem kết quả và ôn tập}
+\label{subsubsection:2.2.2.3}
+
+Hình \ref{fig:usecase_xem_ket_qua_va_on_tap} phân rã use case Xem kết quả và ôn tập. Học viên xem danh sách các lượt đã làm, xem kết quả của một bài thi gồm điểm ước lượng và tỷ lệ đúng theo Part và theo chủ đề, và xem lại từng câu với đáp án đúng. Use case Xem giải thích đáp án chỉ khả dụng sau khi bài đã nộp và với câu học viên đã chọn sai. Use case này luôn bao gồm việc xem giải thích soạn sẵn của câu hỏi, và được mở rộng bởi use case Xem giải thích AI đã duyệt khi có lời giải thích AI đã được giáo viên duyệt cho đúng lựa chọn sai đó. Use case Đánh giá giải thích AI mở rộng tiếp use case này, cho phép học viên đánh dấu lời giải thích là hữu ích hoặc chưa hữu ích. Ngoài ra, học viên xem thống kê điểm yếu gồm số liệu tổng quan, độ chính xác theo chủ đề và xu hướng điểm qua các lần làm gần nhất. Use case Nhận bộ ôn tập gợi ý bao gồm use case Làm bài thi, vì bộ ôn tập được làm như một đề thi.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Hinhve/usecase_xem_ket_qua_va_on_tap.png}
+\caption{Biểu đồ use case phân rã Xem kết quả và ôn tập}
+\label{fig:usecase_xem_ket_qua_va_on_tap}
+\end{figure}
 
 \subsection{Quy trình nghiệp vụ}
 \label{subsection:2.2.3}
 
+Quy trình nghiệp vụ chính của hệ thống là vòng lặp luyện đề, xem lỗi, nhận giải thích và ôn tập. Quy trình này kết hợp các use case Làm bài thi và Xem kết quả và ôn tập, được minh họa trong Hình \ref{fig:hoat_dong_luyen_de_on_tap}.
+
+Quy trình bắt đầu khi học viên chọn một đề trong danh sách. Hệ thống tạo lượt làm mới hoặc trả về lượt đang làm. Trong khi học viên làm bài, hệ thống tự động lưu các câu đã thay đổi; vòng lặp này kết thúc khi học viên nộp bài hoặc khi hết giờ. Hệ thống chấm điểm theo các câu đã lưu và trả kết quả gồm điểm ước lượng cùng tỷ lệ đúng theo Part và chủ đề. Học viên xem lại các câu làm sai và yêu cầu giải thích cho một câu. Nếu đã có lời giải thích AI được giáo viên duyệt cho lựa chọn sai đó, hệ thống hiển thị lời giải thích và học viên có thể đánh giá mức độ hữu ích; nếu chưa có, hệ thống hiển thị giải thích soạn sẵn kèm thông báo chưa có giải thích AI cho lựa chọn này. Điều kiện để nhánh thứ nhất xảy ra là giáo viên đã thực hiện use case Duyệt giải thích AI trước đó.
+
+Sau khi xem lỗi, học viên mở trang ôn tập gợi ý và yêu cầu tạo bộ ôn tập. Nếu còn một bộ ôn tập chưa làm xong, hệ thống mở lại bộ đó. Nếu không, hệ thống chọn các chủ đề yếu và các câu học viên chưa làm để tạo bộ mới; trường hợp không có chủ đề yếu hoặc ngân hàng không còn câu chưa làm, hệ thống báo lý do và quy trình kết thúc. Học viên làm bộ ôn tập như một đề thi, và kết quả của lần làm này lại trở thành dữ liệu đầu vào cho lần gợi ý tiếp theo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{Hinhve/hoat_dong_luyen_de_on_tap.png}
+\caption{Biểu đồ hoạt động của quy trình luyện đề, xem lỗi, nhận giải thích và ôn tập}
+\label{fig:hoat_dong_luyen_de_on_tap}
+\end{figure}
+
 \section{Đặc tả chức năng}
 \label{section:2.3}
+
+Mục này đặc tả năm use case có vai trò quan trọng nhất đối với mục tiêu của đề tài: Làm bài thi, Nộp bài và chấm điểm, Xem giải thích đáp án, Nhận bộ ôn tập gợi ý và Tạo đề thi. Use case Nộp bài và chấm điểm tương ứng với hai use case Nộp bài và Chấm điểm trong Hình \ref{fig:usecase_lam_bai_thi}, được tách thành một đặc tả riêng do có nhiều luồng phát sinh. Các luồng sự kiện mô tả đúng hành vi của hệ thống đã cài đặt.
+
+\subsection{Đặc tả use case Làm bài thi}
+\label{subsection:2.3.1}
+
+Bảng \ref{table:uc_lam_bai_thi} đặc tả use case Làm bài thi. Điểm cần lưu ý là thời gian làm bài do máy chủ quyết định: thời điểm hết giờ được tính và lưu khi tạo lượt làm, và máy chủ từ chối lưu bài sau thời điểm đó dù trình duyệt hiển thị thế nào.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Đặc tả use case Làm bài thi}
+\label{table:uc_lam_bai_thi}
+\begin{tabular}{|p{2.8cm}|p{11.2cm}|}
+\hline
+\textbf{Tên use case} & Làm bài thi \\
+\hline
+\textbf{Tác nhân} & Học viên \\
+\hline
+\textbf{Tiền điều kiện} & Học viên đã đăng nhập. Đề thi đã được xuất bản; nếu là bộ ôn tập thì bộ đó do chính học viên tạo. \\
+\hline
+\textbf{Luồng chính} &
+1. Học viên chọn một đề trong danh sách đề.\newline
+2. Hệ thống tạo lượt làm bài, ghi thời điểm bắt đầu và thời điểm hết giờ bằng thời điểm bắt đầu cộng thời gian làm bài của đề.\newline
+3. Hệ thống trả về nội dung đề gồm câu hỏi, đoạn văn, các lựa chọn và số giây còn lại; đáp án đúng và giải thích không được gửi về.\newline
+4. Học viên chọn đáp án và đánh dấu các câu cần xem lại.\newline
+5. Trình duyệt gửi các câu đã thay đổi về máy chủ sau mỗi 5 giây và ngay khi học viên chuyển sang tab khác.\newline
+6. Máy chủ khóa bản ghi lượt làm, kiểm tra lượt còn đang làm, chưa hết giờ và các câu thuộc đề, rồi lưu câu trả lời và trả về số giây còn lại.\newline
+7. Các bước 4 đến 6 lặp lại cho đến khi học viên nộp bài hoặc hết giờ. \\
+\hline
+\textbf{Luồng phát sinh} &
+2a. Học viên đã có lượt đang làm trên đề này: hệ thống trả về lượt đó thay vì tạo lượt mới. Khi hai yêu cầu bắt đầu đến cùng lúc, ràng buộc duy nhất trong cơ sở dữ liệu chỉ giữ lại một lượt và yêu cầu còn lại dùng lượt đó.\newline
+2b. Đề không tồn tại hoặc chưa xuất bản: hệ thống báo không tìm thấy đề thi.\newline
+2c. Học viên mở bộ ôn tập của người khác: hệ thống từ chối vì không có quyền.\newline
+5a. Mất kết nối mạng: các câu chưa lưu được giữ lại trên trình duyệt và gửi ở chu kỳ sau; giao diện hiển thị trạng thái lưu.\newline
+6a. Đã hết giờ hoặc bài đã nộp: máy chủ từ chối lưu và trình duyệt chuyển sang nộp bài.\newline
+6b. Có câu không thuộc đề: máy chủ từ chối toàn bộ yêu cầu lưu.\newline
+7a. Đề có thời gian dài hơn thời hạn của phiên đăng nhập: trình duyệt gia hạn phiên sau mỗi 15 phút để việc lưu bài không bị gián đoạn. \\
+\hline
+\textbf{Hậu điều kiện} & Lượt làm bài ở trạng thái đang làm, các câu trả lời và đánh dấu đã thay đổi được lưu trên máy chủ. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Đặc tả use case Nộp bài và chấm điểm}
+\label{subsection:2.3.2}
+
+Bảng \ref{table:uc_nop_bai} đặc tả use case Nộp bài và chấm điểm. Yêu cầu quan trọng của use case này là mỗi lượt chỉ được chấm đúng một lần, kể cả khi yêu cầu nộp bài được gửi nhiều lần hoặc trùng với lúc hệ thống tự chấm bài hết giờ. Hệ thống đáp ứng yêu cầu này bằng cách khóa bản ghi lượt làm trong suốt quá trình chấm. Điểm hiển thị là điểm ước lượng theo tỷ lệ đúng tuyến tính trên thang 495, không phải điểm TOEIC chính thức.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Đặc tả use case Nộp bài và chấm điểm}
+\label{table:uc_nop_bai}
+\begin{tabular}{|p{2.8cm}|p{11.2cm}|}
+\hline
+\textbf{Tên use case} & Nộp bài và chấm điểm \\
+\hline
+\textbf{Tác nhân} & Học viên \\
+\hline
+\textbf{Tiền điều kiện} & Học viên có một lượt làm bài đang ở trạng thái đang làm. \\
+\hline
+\textbf{Luồng chính} &
+1. Học viên chọn nộp bài và xác nhận.\newline
+2. Trình duyệt gửi nốt các câu đã thay đổi nhưng chưa lưu.\newline
+3. Trình duyệt gửi yêu cầu nộp bài.\newline
+4. Máy chủ khóa bản ghi lượt làm và kiểm tra lượt còn đang làm.\newline
+5. Máy chủ chấm từng câu: câu đúng khi lựa chọn trùng đáp án đúng, câu bỏ trống tính là sai.\newline
+6. Máy chủ tính điểm ước lượng bằng $495 \times \text{số câu đúng} / \text{tổng số câu}$, làm tròn theo bước 5 và không thấp hơn 5.\newline
+7. Máy chủ chuyển lượt sang trạng thái đã nộp, lưu thời điểm nộp, số câu đúng và điểm ước lượng.\newline
+8. Trình duyệt chuyển sang trang kết quả. \\
+\hline
+\textbf{Luồng phát sinh} &
+1a. Đồng hồ trên trình duyệt về 0: trình duyệt tự thực hiện từ bước 2 mà không cần học viên xác nhận; nếu máy chủ từ chối lưu vì đã hết giờ, bài được chấm theo các câu đã lưu trước đó.\newline
+1b. Học viên đóng trình duyệt khi chưa nộp: lượt hết hạn được hệ thống chấm khi học viên mở lại lượt đó, xem danh sách kết quả hoặc bắt đầu đề mới; thời điểm nộp được ghi bằng thời điểm hết giờ và lượt được đánh dấu là tự nộp.\newline
+3a. Lỗi mạng khi nộp: giao diện báo chưa nộp được bài, bài làm vẫn được giữ và học viên có thể nộp lại.\newline
+4a. Lượt đã được nộp trước đó: máy chủ báo bài đã được nộp và không chấm lại; trình duyệt vẫn chuyển sang trang kết quả. \\
+\hline
+\textbf{Hậu điều kiện} & Lượt làm bài ở trạng thái đã nộp và có điểm. Đáp án đúng và giải thích của các câu trong đề được trả về cho học viên ở trang kết quả. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Đặc tả use case Xem giải thích đáp án}
+\label{subsection:2.3.3}
+
+Bảng \ref{table:uc_xem_giai_thich} đặc tả use case Xem giải thích đáp án. Lời giải thích AI không được sinh khi học viên yêu cầu mà được sinh sẵn cho từng cặp câu hỏi và lựa chọn sai, sau đó được giáo viên duyệt. Do đó học viên chỉ nhận được nội dung đã qua kiểm duyệt, và thao tác xem giải thích không phát sinh lời gọi tới dịch vụ AI.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Đặc tả use case Xem giải thích đáp án}
+\label{table:uc_xem_giai_thich}
+\begin{tabular}{|p{2.8cm}|p{11.2cm}|}
+\hline
+\textbf{Tên use case} & Xem giải thích đáp án \\
+\hline
+\textbf{Tác nhân} & Học viên \\
+\hline
+\textbf{Tiền điều kiện} & Lượt làm bài của học viên đã được nộp. Học viên đã chọn một đáp án sai ở câu cần xem; nút giải thích chỉ hiển thị với những câu như vậy. \\
+\hline
+\textbf{Luồng chính} &
+1. Học viên mở trang kết quả và chọn Giải thích bằng AI ở một câu làm sai.\newline
+2. Hệ thống kiểm tra lượt làm thuộc về học viên, lượt đã nộp và học viên đã chọn sai ở câu này.\newline
+3. Hệ thống tìm lời giải thích ở trạng thái đã duyệt cho đúng cặp câu hỏi và lựa chọn sai; nếu có nhiều bản, lấy bản được duyệt gần nhất.\newline
+4. Hệ thống hiển thị lời giải thích gồm bốn phần: vì sao đáp án đúng, vì sao lựa chọn đã chọn sai, điểm kiến thức và ví dụ tương tự, kèm ghi chú nội dung đã được giáo viên duyệt.\newline
+5. Học viên đánh giá lời giải thích là hữu ích hoặc chưa hữu ích.\newline
+6. Hệ thống lưu đánh giá; nếu học viên đã đánh giá trước đó thì đánh giá mới thay thế đánh giá cũ, và số lượt hữu ích, chưa hữu ích được đếm lại. \\
+\hline
+\textbf{Luồng phát sinh} &
+2a. Lượt làm chưa nộp: hệ thống báo bài chưa nộp; nếu lượt đã hết giờ, hệ thống chấm bài trước rồi tiếp tục.\newline
+2b. Lượt làm thuộc về người khác: hệ thống từ chối.\newline
+2c. Câu bị bỏ trống hoặc được chọn đúng: hệ thống báo không có lựa chọn sai để giải thích.\newline
+3a. Chưa có lời giải thích đã duyệt (chưa sinh, đang chờ duyệt hoặc đã bị loại): hệ thống hiển thị giải thích soạn sẵn của câu hỏi kèm thông báo chưa có giải thích AI cho lựa chọn này; học viên không đánh giá được.\newline
+3b. Câu hỏi cũng không có giải thích soạn sẵn: hệ thống chỉ hiển thị thông báo.\newline
+5a. Đánh giá một lời giải thích chưa được duyệt hoặc không phải của lựa chọn học viên đã chọn: hệ thống từ chối. \\
+\hline
+\textbf{Hậu điều kiện} & Học viên đã xem lời giải thích. Nếu học viên đánh giá, đánh giá được lưu và số lượt hữu ích, chưa hữu ích của lời giải thích được cập nhật. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Đặc tả use case Nhận bộ ôn tập gợi ý}
+\label{subsection:2.3.4}
+
+Bảng \ref{table:uc_on_tap} đặc tả use case Nhận bộ ôn tập gợi ý. Bộ ôn tập gồm 10 câu, được chọn theo các chủ đề học viên làm sai nhiều nhất và ở mức độ phù hợp với độ chính xác hiện tại của học viên trong chủ đề đó.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Đặc tả use case Nhận bộ ôn tập gợi ý}
+\label{table:uc_on_tap}
+\begin{tabular}{|p{2.8cm}|p{11.2cm}|}
+\hline
+\textbf{Tên use case} & Nhận bộ ôn tập gợi ý \\
+\hline
+\textbf{Tác nhân} & Học viên \\
+\hline
+\textbf{Tiền điều kiện} & Học viên đã đăng nhập và đã nộp ít nhất một bài. \\
+\hline
+\textbf{Luồng chính} &
+1. Học viên mở trang ôn tập gợi ý; hệ thống hiển thị các chủ đề yếu, độ chính xác, mức độ đề xuất và số câu dự kiến cho từng chủ đề.\newline
+2. Học viên chọn tạo bộ ôn tập.\newline
+3. Hệ thống tính độ chính xác của học viên theo từng chủ đề và chọn tối đa 3 chủ đề có độ chính xác thấp nhất trong số các chủ đề còn câu làm sai; khi bằng nhau, chủ đề có nhiều câu đã làm hơn được ưu tiên.\newline
+4. Hệ thống chia 10 câu cho các chủ đề theo tỷ lệ sai bằng phương pháp phần dư lớn nhất.\newline
+5. Với mỗi chủ đề, hệ thống chọn các câu học viên chưa làm, ưu tiên mức độ Dễ nếu độ chính xác dưới 50\%, Trung bình nếu dưới 75\%, và Khó trong trường hợp còn lại; nếu thiếu câu ở mức ưu tiên thì lấy ở các mức khác.\newline
+6. Nếu vẫn chưa đủ 10 câu, hệ thống lấy thêm từ các chủ đề yếu khác, sau đó từ các chủ đề còn lại.\newline
+7. Hệ thống sắp xếp câu theo Part, gom các câu cùng đoạn văn, tạo bộ ôn tập với thời gian làm bài bằng số câu nhân 1,5 phút làm tròn lên, và mở lượt làm bài.\newline
+8. Học viên được chuyển vào phòng thi và thực hiện use case Làm bài thi. \\
+\hline
+\textbf{Luồng phát sinh} &
+3a. Học viên còn một bộ ôn tập chưa làm xong: hệ thống mở lại bộ đó và không tạo bộ mới.\newline
+3b. Học viên chưa có dữ liệu làm bài: hệ thống yêu cầu làm ít nhất một đề.\newline
+3c. Không có chủ đề nào còn câu làm sai: hệ thống báo học viên chưa có chủ đề yếu và đề nghị làm thêm đề mới.\newline
+5a. Học viên đã làm hết các câu trong ngân hàng: hệ thống báo không còn câu để tạo bộ ôn tập. \\
+\hline
+\textbf{Hậu điều kiện} & Một bộ ôn tập riêng của học viên được tạo và một lượt làm bài đang làm được mở cho bộ đó. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Đặc tả use case Tạo đề thi}
+\label{subsection:2.3.5}
+
+Bảng \ref{table:uc_tao_de} đặc tả use case Tạo đề thi của giáo viên. Use case có hai dạng là chọn tay và ngẫu nhiên như trong Hình \ref{fig:usecase_quan_ly_cau_hoi_va_de_thi}; luồng chính mô tả dạng chọn tay, dạng ngẫu nhiên được mô tả trong luồng phát sinh.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Đặc tả use case Tạo đề thi}
+\label{table:uc_tao_de}
+\begin{tabular}{|p{2.8cm}|p{11.2cm}|}
+\hline
+\textbf{Tên use case} & Tạo đề thi \\
+\hline
+\textbf{Tác nhân} & Giáo viên \\
+\hline
+\textbf{Tiền điều kiện} & Giáo viên đã đăng nhập. Ngân hàng có câu hỏi chưa lưu trữ. \\
+\hline
+\textbf{Luồng chính} &
+1. Giáo viên mở trang tạo đề và chọn cách chọn tay.\newline
+2. Giáo viên nhập tiêu đề (tối đa 120 ký tự), mô tả không bắt buộc (tối đa 1000 ký tự) và thời gian làm bài (từ 1 đến 300 phút).\newline
+3. Giáo viên chọn từ 1 đến 200 câu hỏi khác nhau trong ngân hàng.\newline
+4. Hệ thống kiểm tra các câu tồn tại và chưa bị lưu trữ.\newline
+5. Hệ thống sắp xếp các câu theo thứ tự Part 5, 6, 7 và gom các câu cùng đoạn văn cạnh nhau.\newline
+6. Hệ thống lưu đề ở trạng thái nháp và chuyển giáo viên sang trang chi tiết đề.\newline
+7. Giáo viên xem lại đề và chọn xuất bản.\newline
+8. Hệ thống kiểm tra đề có ít nhất một câu và chuyển đề sang trạng thái đã xuất bản. \\
+\hline
+\textbf{Luồng phát sinh} &
+1a. Giáo viên chọn cách ngẫu nhiên: giáo viên nhập một hoặc nhiều tiêu chí, mỗi tiêu chí gồm Part, chủ đề, mức độ (đều không bắt buộc) và số câu từ 1 đến 200; hệ thống chọn ngẫu nhiên các câu thỏa từng tiêu chí, không lặp lại câu đã chọn cho tiêu chí trước, rồi tiếp tục từ bước 5.\newline
+1b. Không đủ câu cho một tiêu chí: hệ thống báo số câu cần và số câu hiện có, đề không được tạo.\newline
+2a. Dữ liệu nhập không hợp lệ: hệ thống báo lỗi và đề không được tạo.\newline
+4a. Có câu không tồn tại hoặc đã lưu trữ: hệ thống từ chối tạo đề.\newline
+7a. Giáo viên không xuất bản: đề giữ trạng thái nháp, giáo viên có thể xóa đề khi đề chưa có lượt làm nào. \\
+\hline
+\textbf{Hậu điều kiện} & Đề được lưu ở trạng thái nháp và học viên chưa nhìn thấy. Sau khi xuất bản, đề xuất hiện trong danh sách đề của học viên. \\
+\hline
+\end{tabular}
+\end{table}
 
 \section{Yêu cầu phi chức năng}
 \label{section:2.4}
 
-\todo[inline]{CẦN VIẾT: đoạn kết chương, dẫn sang Chương 3}
+Ngoài các chức năng đã đặc tả, hệ thống phải đáp ứng năm nhóm yêu cầu phi chức năng: bảo mật, độ tin cậy, công bằng thời gian, giao diện và chi phí vận hành AI. Các giá trị cụ thể nêu trong mục này là giá trị mặc định của hệ thống; những giá trị liên quan đến thời hạn phiên và giới hạn số lần gọi có thể thay đổi bằng biến môi trường mà không cần sửa mã nguồn.
+
+Về bảo mật, hệ thống phải (i) không lưu mật khẩu ở dạng rõ mà băm bằng bcrypt với hệ số chi phí 12, (ii) lưu mã thông báo JWT trong cookie có thuộc tính HttpOnly và SameSite=Lax với thời hạn mặc định 2 giờ, để mã JavaScript trên trang không đọc được mã thông báo, (iii) kiểm tra quyền ở backend trên từng endpoint, theo nguyên tắc mọi endpoint đều yêu cầu đăng nhập trừ các endpoint được đánh dấu công khai, và (iv) giới hạn số lần gọi: đăng ký và đăng nhập tối đa 10 lần mỗi phút, toàn hệ thống tối đa 300 lần mỗi phút; riêng đăng nhập được đếm theo email để hạn chế dò mật khẩu cho một tài khoản. Các khóa bí mật như khóa ký JWT và khóa API của dịch vụ AI chỉ được cung cấp qua biến môi trường, không nằm trong mã nguồn. Đáp án đúng và giải thích không được trả về trước khi bài được nộp; truy vấn đề thi cho học viên chỉ đọc các trường được phép, nên đáp án không rời khỏi cơ sở dữ liệu trong lúc làm bài.
+
+Về độ tin cậy, sự cố mạng tạm thời không được làm mất bài làm. Hệ thống đáp ứng yêu cầu này bằng cách tự động lưu sau mỗi 5 giây và lưu ngay khi học viên chuyển tab, nên trong trường hợp xấu nhất học viên chỉ mất các thay đổi trong vài giây gần nhất. Mỗi lượt làm bài chỉ được chấm một lần, kể cả khi nhiều yêu cầu nộp bài đến cùng lúc, nhờ khóa bản ghi lượt làm trong cơ sở dữ liệu; việc lưu bài cũng khóa cùng bản ghi nên không thể xen vào giữa quá trình chấm. Câu hỏi đã dùng không bị xóa mà được lưu trữ, để kết quả của các bài đã làm không thay đổi.
+
+Về công bằng thời gian, thời điểm hết giờ do máy chủ quyết định và được lưu khi bắt đầu lượt làm. Trình duyệt chỉ nhận số giây còn lại để hiển thị; việc chỉnh đồng hồ trên máy người dùng hay can thiệp vào trình duyệt không kéo dài được thời gian làm bài, vì máy chủ từ chối lưu sau thời điểm hết giờ và chấm bài theo các câu đã lưu trước đó.
+
+Về giao diện, toàn bộ giao diện sử dụng tiếng Việt, tuân theo hệ thống thiết kế của đồ án và phải dùng được trên màn hình điện thoại.
+
+Về chi phí vận hành AI, chi phí gọi dịch vụ AI không được tăng theo số học viên. Học viên không gọi dịch vụ AI trực tiếp; lời giải thích được sinh sẵn một lần cho mỗi cặp câu hỏi và lựa chọn sai, nên tổng chi phí phụ thuộc vào kích thước ngân hàng câu hỏi. Công cụ sinh giải thích mặc định dùng Batch API của Gemini, có mức giá thấp hơn gọi trực tiếp\todo{CẦN TRÍCH DẪN: tài liệu giá Batch API của Google Gemini}, và có chế độ gọi tuần tự dự phòng giới hạn 15 cặp mỗi lần chạy để nằm trong hạn mức hằng ngày của gói miễn phí. Công cụ không sinh lại cặp đã có lời giải thích và ghi số token đầu vào, đầu ra của từng lời giải thích để theo dõi chi phí. \todo{CẦN SỐ LIỆU: chi phí ước tính để sinh giải thích cho toàn bộ ngân hàng câu hỏi, dựa trên số token đo được.}
+
+Chương này đã phân tích yêu cầu của hệ thống luyện thi TOEIC Reading theo bốn phần. Phần khảo sát hiện trạng so sánh hệ thống với các sản phẩm tương tự. Phần tổng quan chức năng xác định hai tác nhân Học viên và Giáo viên, các use case chính và quy trình nghiệp vụ luyện đề, xem lỗi, nhận giải thích và ôn tập. Phần đặc tả trình bày luồng sự kiện của năm use case quan trọng, bao gồm các tình huống hết giờ, nộp trùng và chưa có giải thích đã duyệt. Phần cuối nêu các yêu cầu phi chức năng mà hệ thống phải đáp ứng. Để hiện thực các yêu cầu này, Chương 3 trình bày các công nghệ được sử dụng và lý do lựa chọn.
 
 \end{document}

@@ -1,5 +1,24 @@
 # Nhật ký phát triển
 
+## 2026-12-11: P3.4. Bộ tài liệu người dùng thử và script tính SUS
+
+**Đã làm**
+- `docs/user-test/`: `README.md` (chuẩn bị, tổ chức, tính kết quả, xóa tài khoản thử bằng SQL trong một giao dịch), `huong-dan-nguoi-tham-gia.md`, `kich-ban-nhiem-vu.md` (5 nhiệm vụ dùng đúng nhãn trên giao diện, kèm bước dự kiến và phiếu quan sát), `bang-hoi.md` (10 câu SUS tiếng Việt giữ thứ tự và chiều câu của bản gốc, 4 câu về AI, 2 câu mở, cách cài Google Form).
+- `src/user-test/user-test-report.ts` và `scripts/user-test-report.ts` (`npm run user-test:report -- <csv>`): nhận cột theo mã đầu tiêu đề (`S1.`...`M2.`), tính SUS từng phiếu, thống kê trung bình, độ lệch chuẩn mẫu, trung vị, khoảng tin cậy 95% theo t, tỷ lệ chọn 4–5; ghi `docs/user-test/ket-qua.md` và `report/tables/user-test.tex` (`table:user_test_sus`, `table:user_test_ai`). Dùng lại `parseCsv` và `escapeLatex` có sẵn.
+- 13 test cho `user-test-report.spec.ts` (điểm SUS 0, 50, 100 và một bộ tính tay, S1 không nhầm S10, loại phiếu thiếu câu SUS, CSV có BOM và ngoặc kép, khoảng tin cậy, xuất Markdown/LaTeX).
+- `.gitignore` bỏ qua `docs/user-test/*.csv`.
+
+**Quyết định**
+- Dữ liệu cá nhân duy nhất là email đăng ký tài khoản thử; người tham gia điền tên tự đặt, form tắt thu email, phiếu không ghép với tài khoản, phiếu quan sát chỉ ghi mã P01...
+- Chỉ phiếu đủ 10 câu SUS được tính, cho cả điểm tổng và điểm từng câu SUS, để hai phần cùng một mẫu; câu AI tính trên mọi phiếu có trả lời câu đó.
+- Bậc tự do không có trong bảng t dùng mốc nhỏ hơn gần nhất (khoảng tin cậy rộng hơn một chút, thận trọng).
+- Script không gán nhãn xếp loại SUS; mốc so sánh cần trích dẫn nên để ở báo cáo.
+- Câu trả lời mở chỉ có trong `ket-qua.md`, không đưa vào bảng LaTeX.
+
+**Kiểm tra**
+- Chạy script trên CSV giả 12 phiếu ở thư mục tạm, biên dịch hai bảng với preamble của báo cáo: không lỗi, không tràn lề; đã xóa kết quả giả. `ket-qua.md` và `user-test.tex` chỉ sinh khi có dữ liệu thật.
+- `npm test`: backend 381, frontend 32. `npm run lint`: 3 cảnh báo cũ.
+
 ## 2026-12-11: P3.3. Kịch bản đo hiệu năng
 
 **Đã làm**

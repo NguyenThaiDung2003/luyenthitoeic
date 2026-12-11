@@ -4,4 +4,11 @@
 
 \todo[inline]{CẦN VIẾT: đặc tả các use case phụ không đủ chỗ ở Chương 2}
 
+\chapter{DANH SÁCH CA KIỂM THỬ}
+\label{appendix:test_cases}
+
+Bảng \ref{table:test_cases} liệt kê các ca kiểm thử tự động không được trình bày trong mục \ref{section:4.4}, nhóm theo tệp test. Bảng được sinh tự động từ kết quả chạy Vitest bằng lệnh \texttt{npm run report:tests}; cột Nhóm là chuỗi các khối \texttt{describe} chứa ca kiểm thử, cột Kết quả là kết quả của lần chạy ngày 12/12/2026. Các tệp có đuôi \path{.spec.ts} là test đơn vị, \path{.e2e-spec.ts} là test tích hợp qua API, \path{.test.ts} và \path{.test.tsx} là test của frontend.
+
+\input{tables/test-cases.tex}
+
 \end{document}

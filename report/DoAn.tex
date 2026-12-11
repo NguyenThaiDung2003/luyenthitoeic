@@ -70,6 +70,15 @@
 % \demtodo in ra tổng số \todo đã đếm ở lần biên dịch trước (cần biên dịch hai lần).
 \newcommand{\demtodo}{\ifdefined\tongsotodo\tongsotodo\else ??\fi}
 
+% Ảnh chụp màn hình ở Hinhve/screens/: có file thì chèn ảnh, chưa có thì hiện khung báo thiếu
+% và tính là một mục todo. Cách dùng: \anhmanhinh{ten_file_khong_duoi}{do rong}
+\newcommand{\anhmanhinh}[2]{%
+  \IfFileExists{Hinhve/screens/#1.png}%
+    {\includegraphics[width=#2]{Hinhve/screens/#1.png}}%
+    {\stepcounter{sotodo}\fcolorbox{red}{red!10}{\parbox[c][4cm][c]{\dimexpr#2-2\fboxsep-2\fboxrule\relax}{\centering\textbf{CẦN ẢNH CHỤP}\\\texttt{\detokenize{Hinhve/screens/#1.png}}}}}}
+
+\usepackage{longtable} % Bảng dài nhiều trang cho danh sách ca kiểm thử ở phụ lục
+
 
 % ===================================================
 

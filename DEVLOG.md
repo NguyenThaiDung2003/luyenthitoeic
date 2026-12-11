@@ -1,5 +1,32 @@
 # Nhật ký phát triển
 
+## 2026-12-12: P3.5. Viết mục 4.3, 4.4, 4.5 của Chương 4
+
+**Đã làm**
+- `report/Chuong/4_Ket_qua_thuc_nghiem.tex`:
+  - 4.3.1 bảng công cụ (`table:4.4`) với phiên bản đã cài thật;
+  - 4.3.2 số liệu sản phẩm (`table:4.5`);
+  - 4.3.3 bảy hình giao diện (`fig:man_hinh_*`), mỗi hình một đoạn mô tả theo code;
+  - 4.4 chiến lược kiểm thử, ba bảng ca kiểm thử (`table:4.6`–`4.8`, 134 ca, tên lấy từ test thật), công thức điểm `eq:diem_uoc_luong`, bảng tổng kết và độ phủ (`table:4.9`);
+  - 4.5 hình triển khai (`fig:trien_khai`), cấu hình máy chủ (`table:4.10`, để trống chờ VPS), quy trình triển khai và sao lưu, đo hiệu năng và người dùng thử nạp `tables/perf.tex`, `tables/user-test.tex` bằng `\IfFileExists` (chưa có file thì in todo);
+  - đoạn kết chương. Sửa Bảng 4.2 và ERD lên 14 bảng (thêm `login_failures`).
+- `report/DoAn.tex`: macro `\anhmanhinh` (có ảnh thì chèn, chưa có thì khung "CẦN ẢNH CHỤP" và tăng bộ đếm todo), `\usepackage{longtable}`.
+- Phụ lục B "Danh sách ca kiểm thử" trong `Phu_luc_B.tex`, bảng `tables/test-cases.tex` (285 ca) sinh bằng `npm run report:tests` từ JSON của Vitest. `backend/src/report/test-catalog.ts` (6 test) loại các ca đã trình bày ở 4.4 theo `SECTION_4_4_CASES` và báo lỗi nếu một ca trong danh sách không còn khớp test nào.
+- Độ phủ: cấu hình `coverage` ở `backend/vitest.config.ts` và `frontend/vitest.config.mts`; frontend thêm `@vitest/coverage-v8@5.0.5` (devDependency, đã duyệt) và lệnh `test:cov`.
+- `report/Hinhve/trien_khai.puml`, `report/Hinhve/screens/README.md` (bảy ảnh cần chụp), cập nhật `report/README.md`, `report/MAPPING.md`.
+- Script `user-test:report` và `report:tests` ghi ngày theo giờ máy thay vì UTC.
+
+**Lệnh thu số liệu (ngày 2026-12-12)**
+- Phiên bản: `npm ls --depth=0` ở `backend/`, `frontend/`; `node --version`; `docker run --rm <image> ... version` cho k6 2.4.0, PlantUML 1.2026.10, Caddy 2.11.9, PostgreSQL 18.7.
+- Quy mô mã: `git ls-files` + `wc -l`. Backend 77 tệp, 6 802 dòng; frontend 35 tệp, 3 278 dòng; test backend 28 tệp, 4 236 dòng; test frontend 7 tệp, 537 dòng. 10 module, 48 endpoint (`docs/openapi.yaml`), 14 trang, 5 migration, 6 prompt.
+- Image: `docker compose -f docker-compose.prod.yml build backend frontend` rồi `docker image ls`: backend 1,24 GB, frontend 410 MB (đã xóa image sau khi đo); postgres 449 MB, caddy 92 MB.
+- Test: `npx vitest run --coverage --reporter=default --reporter=json --outputFile.json=<file>`. Backend 27 tệp, 387/387 ca, 177 giây, độ phủ câu lệnh 95,16%, nhánh 82,05%, hàm 95,74%, dòng 96,18%. Frontend 7 tệp, 32/32 ca, 23 giây, 39,58%, 29,47%, 32,09%, 40,02% (`components` 63,7%, `lib` 88,9%, `app` 0%).
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex`: không lỗi, không tham chiếu treo, 82 trang, 56 todo; còn một dòng tràn lề cũ ở Chương 2. Đã xem ảnh các trang mới.
+- `npm run lint`: 3 cảnh báo cũ.
+- Lúc làm, ổ C: hết chỗ; người dùng tự dọn. Docker Desktop đã đặt dữ liệu ở `D:\DockerDesktopWSL`.
+
 ## 2026-12-11: P3.4. Bộ tài liệu người dùng thử và script tính SUS
 
 **Đã làm**

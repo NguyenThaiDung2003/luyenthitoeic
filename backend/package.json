@@ -29,6 +29,7 @@
     "perf:cleanup": "tsx scripts/perf-data.ts cleanup",
     "perf:report": "tsx scripts/perf-report.ts",
     "user-test:report": "tsx scripts/user-test-report.ts",
+    "report:tests": "tsx scripts/test-catalog.ts",
     "eval:export": "tsx scripts/eval-export.ts",
     "eval:report": "tsx scripts/eval-report.ts",
     "generate:questions": "tsx scripts/generate-questions.ts",

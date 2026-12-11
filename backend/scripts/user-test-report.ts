@@ -32,7 +32,7 @@ if (parsed.responses.length === 0) {
 }
 
 const summary = summarize(parsed.responses);
-const meta = { source: basename(csvFile), date: new Date().toISOString().slice(0, 10) };
+const meta = { source: basename(csvFile), date: new Date().toLocaleDateString('sv-SE') };
 mkdirSync(join(outRoot, 'docs', 'user-test'), { recursive: true });
 mkdirSync(join(outRoot, 'report', 'tables'), { recursive: true });
 writeFileSync(join(outRoot, 'docs', 'user-test', 'ket-qua.md'), renderUserTestMarkdown(summary, meta));

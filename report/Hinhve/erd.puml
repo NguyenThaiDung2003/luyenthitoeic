@@ -178,6 +178,14 @@ entity ai_batch_jobs {
   finished_at : timestamptz
 }
 
+entity login_failures {
+  * email : text <<PK>>
+  --
+  * fail_count : integer
+  * window_start : timestamptz
+  locked_until : timestamptz
+}
+
 topics ||--o{ questions : "RESTRICT"
 passages |o--o{ questions : "RESTRICT"
 users |o--o{ passages : "SET NULL"
@@ -208,6 +216,7 @@ legend right
   ExplanationStatus: PENDING, APPROVED, REJECTED
 
   * : NOT NULL; nhãn quan hệ: hành vi ON DELETE
-  ai_batch_jobs không có khóa ngoại
+  ai_batch_jobs, login_failures không có khóa ngoại
+  (login_failures ghi cả email chưa đăng ký)
 end legend
 @enduml

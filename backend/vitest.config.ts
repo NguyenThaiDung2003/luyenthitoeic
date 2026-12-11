@@ -14,5 +14,12 @@ export default defineConfig({
     // Lần đầu nạp app và kết nối CSDL có thể vượt mức mặc định 10 giây
     hookTimeout: 60_000,
     testTimeout: 30_000,
+    // Độ phủ chỉ tính mã ứng dụng: bỏ mã Prisma sinh tự động, file test và điểm khởi động
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: ['src/generated/**', 'src/**/*.spec.ts', 'src/main.ts'],
+      reporter: ['text-summary', 'json-summary'],
+    },
   },
 });

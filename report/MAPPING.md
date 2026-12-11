@@ -22,8 +22,8 @@ Tệp này chỉ ánh xạ, không viết lại nội dung.
 | 2.1 Bài thi TOEIC Reading | Cấu trúc Part 5–7, thang điểm, quy đổi | C2 §2.1 Khảo sát hiện trạng (phần bối cảnh) hoặc C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.1 |
 | 2.2 Luyện tập có phản hồi | Chưa có nội dung, chỉ có nhãn trích dẫn | C3 | Cần nguồn trước khi viết |
 | 2.3 Mô hình ngôn ngữ lớn | LLM, thiết kế prompt, đầu ra có cấu trúc, rủi ro | C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.4 |
-| 2.4 Công nghệ sử dụng (bảng) | Bảng công nghệ và phiên bản | C4 §4.3.1 Thư viện và công cụ sử dụng | Template yêu cầu bảng có phiên bản ở §4.3.1. C3 chỉ phân tích lý do chọn và lựa chọn thay thế cho từng công nghệ |
-| 2.4 (đoạn lý do chọn phiên bản) | TS 6, Prisma 7 | C4 §4.3.1 | |
+| 2.4 Công nghệ sử dụng (bảng) | Bảng công nghệ và phiên bản | C4 §4.3.1 Thư viện và công cụ sử dụng | Đã viết ngày 2026-12-12 (P3.5): Bảng 4.4 với phiên bản đã cài thật |
+| 2.4 (đoạn lý do chọn phiên bản) | TS 6, Prisma 7 | C4 §4.3.1 | Chưa đưa vào; lý do chọn TS 6, Prisma 7 vẫn chỉ có trong CLAUDE.md |
 | 2.4.1 JSON Web Token | JWT, cookie HttpOnly | C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.3.1 |
 | 2.4.2 bcrypt | Hàm băm chậm có muối, chi phí 12 | C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.3.2 |
 | 2.4.3 Khóa dòng PostgreSQL | `SELECT ... FOR UPDATE` | C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.2.3; ứng dụng cụ thể vẫn để cho C5 |
@@ -34,24 +34,24 @@ Tệp này chỉ ánh xạ, không viết lại nội dung.
 | 3.4 Bảng module backend | 8 module | C4 §4.1.2 Thiết kế tổng quan; C4 §4.1.3 Thiết kế chi tiết gói | Đã chuyển ngày 2026-12-10 (P2.5) vào C4 §4.1.2–4.1.3 (biểu đồ gói, bảng 4.1) |
 | 3.5 Thiết kế cơ sở dữ liệu | ERD, 11 bảng, ràng buộc CHECK và chỉ mục một phần | C4 §4.2.3 Thiết kế cơ sở dữ liệu | Đã chuyển ngày 2026-12-10 (P2.5) vào C4 §4.2.3, cập nhật thành 13 bảng |
 | 3.6 Thiết kế API | 42 endpoint theo nhóm | C4 §4.2 (thêm mục con hoặc đưa vào §4.2.2) | Template không có mục API riêng; cần quyết định vị trí |
-| 3.7 Thiết kế giao diện | 11 màn hình, phần lược bỏ | C4 §4.2.1 Thiết kế giao diện | Đã chuyển ngày 2026-12-10 (P2.5) vào C4 §4.2.1 với ảnh thiết kế; ảnh giao diện thật còn chờ §4.3.3 |
-| 4.1 Tổ chức mã nguồn | Bảng quy mô mã; `npm run dev` | C4 §4.3.2 Kết quả đạt được | Template yêu cầu thống kê số dòng, số tệp ở §4.3.2 |
+| 3.7 Thiết kế giao diện | 11 màn hình, phần lược bỏ | C4 §4.2.1 Thiết kế giao diện | Đã chuyển ngày 2026-12-10 (P2.5) vào C4 §4.2.1; §4.3.3 đã viết ngày 2026-12-12 (P3.5), ảnh thật chờ chụp vào `Hinhve/screens/` |
+| 4.1 Tổ chức mã nguồn | Bảng quy mô mã; `npm run dev` | C4 §4.3.2 Kết quả đạt được | Đã viết ngày 2026-12-12 (P3.5): Bảng 4.5, số đo lại |
 | 4.2 Xác thực và phân quyền | Guard toàn cục, `@Public()`, chống dò email | C4 §4.3 (tóm lược) + C5 | Ứng viên C5: mặc định khóa mọi endpoint |
-| 4.3 Nạp dữ liệu câu hỏi | Kiểm tra toàn bộ, báo số dòng, giao dịch | C4 §4.3.3 Minh họa các chức năng chính | |
+| 4.3 Nạp dữ liệu câu hỏi | Kiểm tra toàn bộ, báo số dòng, giao dịch | C4 §4.3.3 Minh họa các chức năng chính | Chưa đưa vào §4.3.3 (§4.3.3 chọn bảy màn hình chính); quy trình nạp được tóm tắt ở §4.5.2 |
 | 4.4.1 Đếm giờ phía máy chủ | `expires_at`, `performance.now()` | C5 | Ứng viên chính của C5 (phòng thi chịu lỗi) |
 | 4.4.2 Tự lưu | Lưu mỗi 5 giây, giữ câu chưa lưu khi mất mạng | C5 | Gộp với 4.4.1 thành một giải pháp |
 | 4.4.3 Không lộ đáp án | `select` liệt kê trường | C5 | C4 §4.2.2 tóm lược và trỏ tới khung C5 §`section:chong_lo_dap_an` |
 | 4.4.4 Chấm một lần | Sơ đồ tuần tự, khóa dòng | C5 | Sơ đồ đã vẽ lại thành `trinh_tu_nop_bai` (C4 §4.2.2); C4 chỉ tóm lược và trỏ tới khung C5 §`section:chong_nop_trung` |
 | 4.4.5 Gia hạn phiên | Refresh mỗi 15 phút | C5 hoặc C4 §4.4 Kiểm thử | Là lỗi tìm được khi rà soát bảo mật |
-| 4.5 Chấm điểm | `gradeAnswers`, công thức điểm ước lượng | C4 §4.3.3 | Công thức phải viết bằng `equation` có `\label` |
-| 4.6 Thống kê | SQL `GROUP BY`, `FILTER`, CTE | C4 §4.3.3 | |
+| 4.5 Chấm điểm | `gradeAnswers`, công thức điểm ước lượng | C4 §4.3.3 | Đã viết ngày 2026-12-12 (P3.5): công thức `eq:diem_uoc_luong` ở §4.4.1 |
+| 4.6 Thống kê | SQL `GROUP BY`, `FILTER`, CTE | C4 §4.3.3 | Chỉ mô tả giao diện ở §4.3.3 (`fig:man_hinh_thong_ke`); chưa trình bày SQL |
 | 4.7 Thuật toán gợi ý ôn tập | 5 bước, ví dụ phần dư lớn nhất | C5 | Ứng viên chính của C5; có thể dùng `algorithm2e` có sẵn trong template |
 | 4.8 Giải thích bằng AI | Luồng 5 bước, cache, giới hạn lượt, chọn model | C5 | Ứng viên chính của C5; phần chọn model có thể để C4 §4.3.1 |
-| 4.9 Triển khai | Docker, Vercel, Render | C4 §4.5 Triển khai | |
-| 5 (đoạn mở đầu) | Ngày đo 2026-11-01 | C4 §4.4 Kiểm thử | |
-| 5.1 Phương pháp | Bảng loại test, công cụ | C4 §4.4 | |
-| 5.2 Kết quả tự động | Số test, độ phủ, `npm audit`, phân bổ test | C4 §4.4 | Số liệu cần đo lại (xem mục 3) |
-| 5.3 Ca kiểm thử nghiệp vụ | Bảng 14 ca | C4 §4.4 | Template: chỉ trình bày ca quan trọng, còn lại đưa phụ lục |
+| 4.9 Triển khai | Docker, Vercel, Render | C4 §4.5 Triển khai | Đã viết ngày 2026-12-12 (P3.5) theo VPS + Caddy; Vercel, Render là phương án cũ ở DEPLOYMENT.md mục 6, không đưa vào báo cáo |
+| 5 (đoạn mở đầu) | Ngày đo 2026-11-01 | C4 §4.4 Kiểm thử | Thay bằng số đo mới ngày 2026-12-12 (P3.5) |
+| 5.1 Phương pháp | Bảng loại test, công cụ | C4 §4.4 | Đã viết ngày 2026-12-12 (P3.5): đoạn ba lớp test và ba kỹ thuật ở đầu §4.4 |
+| 5.2 Kết quả tự động | Số test, độ phủ, `npm audit`, phân bổ test | C4 §4.4 | Đã viết ngày 2026-12-12 (P3.5): Bảng 4.9, số đo lại; chưa đưa `npm audit` |
+| 5.3 Ca kiểm thử nghiệp vụ | Bảng 14 ca | C4 §4.4 | Đã viết ngày 2026-12-12 (P3.5): Bảng 4.6–4.8 (134 ca), 285 ca còn lại ở phụ lục B sinh tự động |
 | 5.4 Kiểm thử toàn luồng | Luồng 6 bước, hai lỗi tìm được | C4 §4.4 | Xem mâu thuẫn ở mục 3 |
 | 5.5 Đánh giá bảo mật | Lỗi đã sửa và còn mở | C4 §4.4 | Lỗi giới hạn đăng nhập qua Vercel là ứng viên C5 |
 | 5.6 Đánh giá giải thích AI | Phương pháp, trạng thái 11/60 | C4 §4.4 hoặc phần kết quả của giải pháp AI ở C5 | Thiếu số liệu |

@@ -30,18 +30,18 @@ Tệp này chỉ ánh xạ, không viết lại nội dung.
 | 3.1 Yêu cầu chức năng (F1–F10) | Bảng yêu cầu | C2 §2.2 Tổng quan chức năng; C2 §2.3 Đặc tả chức năng | Đã chuyển ngày 2026-12-10 (P1.5): use case ở C2 §2.2, đặc tả ở C2 §2.3, viết lại theo mã nguồn hiện tại |
 | 3.2 Yêu cầu phi chức năng | Bảo mật, tin cậy, công bằng, giao diện | C2 §2.4 Yêu cầu phi chức năng | Đã chuyển ngày 2026-12-10 (P1.5), thêm chi phí vận hành AI |
 | 3.3 Quy tắc nghiệp vụ | 6 quy tắc | C2 §2.2.3 Quy trình nghiệp vụ hoặc C2 §2.3 | Đã chuyển ngày 2026-12-10 (P1.5) vào luồng phát sinh và tiền điều kiện của các đặc tả ở C2 §2.3 |
-| 3.4 Kiến trúc tổng thể (sơ đồ + đoạn) | Trình duyệt → Next.js → NestJS → PostgreSQL | C4 §4.1.1 Lựa chọn kiến trúc phần mềm | Sơ đồ Mermaid phải vẽ lại thành hình trong `Hinhve/` |
-| 3.4 Bảng module backend | 8 module | C4 §4.1.2 Thiết kế tổng quan; C4 §4.1.3 Thiết kế chi tiết gói | Template yêu cầu biểu đồ gói UML |
-| 3.5 Thiết kế cơ sở dữ liệu | ERD, 11 bảng, ràng buộc CHECK và chỉ mục một phần | C4 §4.2.3 Thiết kế cơ sở dữ liệu | Chỉ mục duy nhất một phần là ứng viên cho C5 |
+| 3.4 Kiến trúc tổng thể (sơ đồ + đoạn) | Trình duyệt → Next.js → NestJS → PostgreSQL | C4 §4.1.1 Lựa chọn kiến trúc phần mềm | Đã chuyển ngày 2026-12-10 (P2.5) vào C4 §4.1.1, sơ đồ vẽ lại thành `goi_kien_truc_tang` |
+| 3.4 Bảng module backend | 8 module | C4 §4.1.2 Thiết kế tổng quan; C4 §4.1.3 Thiết kế chi tiết gói | Đã chuyển ngày 2026-12-10 (P2.5) vào C4 §4.1.2–4.1.3 (biểu đồ gói, bảng 4.1) |
+| 3.5 Thiết kế cơ sở dữ liệu | ERD, 11 bảng, ràng buộc CHECK và chỉ mục một phần | C4 §4.2.3 Thiết kế cơ sở dữ liệu | Đã chuyển ngày 2026-12-10 (P2.5) vào C4 §4.2.3, cập nhật thành 13 bảng |
 | 3.6 Thiết kế API | 42 endpoint theo nhóm | C4 §4.2 (thêm mục con hoặc đưa vào §4.2.2) | Template không có mục API riêng; cần quyết định vị trí |
-| 3.7 Thiết kế giao diện | 11 màn hình, phần lược bỏ | C4 §4.2.1 Thiết kế giao diện | Cần ảnh chụp màn hình |
+| 3.7 Thiết kế giao diện | 11 màn hình, phần lược bỏ | C4 §4.2.1 Thiết kế giao diện | Đã chuyển ngày 2026-12-10 (P2.5) vào C4 §4.2.1 với ảnh thiết kế; ảnh giao diện thật còn chờ §4.3.3 |
 | 4.1 Tổ chức mã nguồn | Bảng quy mô mã; `npm run dev` | C4 §4.3.2 Kết quả đạt được | Template yêu cầu thống kê số dòng, số tệp ở §4.3.2 |
 | 4.2 Xác thực và phân quyền | Guard toàn cục, `@Public()`, chống dò email | C4 §4.3 (tóm lược) + C5 | Ứng viên C5: mặc định khóa mọi endpoint |
 | 4.3 Nạp dữ liệu câu hỏi | Kiểm tra toàn bộ, báo số dòng, giao dịch | C4 §4.3.3 Minh họa các chức năng chính | |
 | 4.4.1 Đếm giờ phía máy chủ | `expires_at`, `performance.now()` | C5 | Ứng viên chính của C5 (phòng thi chịu lỗi) |
 | 4.4.2 Tự lưu | Lưu mỗi 5 giây, giữ câu chưa lưu khi mất mạng | C5 | Gộp với 4.4.1 thành một giải pháp |
-| 4.4.3 Không lộ đáp án | `select` liệt kê trường | C5 | |
-| 4.4.4 Chấm một lần | Sơ đồ tuần tự, khóa dòng | C5 | Sơ đồ phải vẽ lại thành hình |
+| 4.4.3 Không lộ đáp án | `select` liệt kê trường | C5 | C4 §4.2.2 tóm lược và trỏ tới khung C5 §`section:chong_lo_dap_an` |
+| 4.4.4 Chấm một lần | Sơ đồ tuần tự, khóa dòng | C5 | Sơ đồ đã vẽ lại thành `trinh_tu_nop_bai` (C4 §4.2.2); C4 chỉ tóm lược và trỏ tới khung C5 §`section:chong_nop_trung` |
 | 4.4.5 Gia hạn phiên | Refresh mỗi 15 phút | C5 hoặc C4 §4.4 Kiểm thử | Là lỗi tìm được khi rà soát bảo mật |
 | 4.5 Chấm điểm | `gradeAnswers`, công thức điểm ước lượng | C4 §4.3.3 | Công thức phải viết bằng `equation` có `\label` |
 | 4.6 Thống kê | SQL `GROUP BY`, `FILTER`, CTE | C4 §4.3.3 | |

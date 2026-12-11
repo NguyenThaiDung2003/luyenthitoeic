@@ -48,5 +48,14 @@ Trên Git Bash của Windows thêm `MSYS_NO_PATHCONV=1` trước lệnh và dùn
 | `trinh_tu_dang_nhap` | Trình tự đăng nhập, JWT trong cookie HttpOnly |
 | `erd` | ERD đủ 13 bảng, khóa, ràng buộc, hành vi khi xóa |
 
+Ảnh thiết kế chép từ `design/<màn hình>/screen.png`, không có file nguồn `.puml` (dùng ở mục 4.2.1, ghi rõ là bản thiết kế):
+
+| File | Nguồn |
+|---|---|
+| `thiet_ke_phong_thi.png` | `design/phong-thi-truc-tuyen` |
+| `thiet_ke_ket_qua.png` | `design/ket-qua-bai-thi-toeic` |
+| `thiet_ke_giai_thich_ai.png` | `design/giai-thich-ai-panel-phan-tich-cau-sai` |
+| `thiet_ke_thong_ke.png` | `design/thong-ke-diem-yeu-va-on-tap-goi-y` |
+
 ## Bản nháp Markdown cũ
 `bao-cao-do-an.md` là bản nháp viết trước khi có template. Nội dung sẽ được chuyển dần sang LaTeX theo `MAPPING.md`; số liệu trong đó đo ngày 2026-11-01 và cần đo lại.

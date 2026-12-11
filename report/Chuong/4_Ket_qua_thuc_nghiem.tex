@@ -1,7 +1,7 @@
 \documentclass[../DoAn.tex]{subfiles}
 \begin{document}
 
-\todo[inline]{CẦN VIẾT: đoạn tổng quan đầu chương, liên kết với Chương 3}
+Chương \ref{chapter:Methodology} đã trình bày các công nghệ được chọn và lý do chọn từng công nghệ dựa trên yêu cầu ở Chương \ref{chapter:Related_works}. Chương này mô tả cách các công nghệ đó được ghép thành một hệ thống cụ thể. Mục \ref{section:4.1} trình bày kiến trúc tổng thể và cách tổ chức các gói. Mục \ref{section:4.2} đi vào thiết kế chi tiết gồm giao diện, lớp và cơ sở dữ liệu. Các mục tiếp theo trình bày quá trình xây dựng, kiểm thử và triển khai hệ thống.
 
 \section{Thiết kế kiến trúc}
 \label{section:4.1}
@@ -9,11 +9,76 @@
 \subsection{Lựa chọn kiến trúc phần mềm}
 \label{subsection:4.1.1}
 
+Hệ thống theo kiến trúc khách -- chủ (client--server) với ba thành phần chạy tách rời: (i) trình duyệt của người dùng, nơi chạy giao diện React; (ii) máy chủ Next.js, phục vụ các trang giao diện và chuyển tiếp mọi yêu cầu có đường dẫn bắt đầu bằng \path{/api} sang backend thông qua cấu hình \path{rewrites} trong \path{next.config.ts}, với địa chỉ đích lấy từ biến môi trường \path{BACKEND_URL}; (iii) máy chủ API NestJS cùng cơ sở dữ liệu PostgreSQL. Trình duyệt chỉ giao tiếp với một nguồn duy nhất là máy chủ Next.js, do đó cookie chứa JWT là cookie cùng nguồn và hệ thống không cần cấu hình CORS cho phép gửi kèm thông tin đăng nhập, như đã phân tích ở mục \ref{subsection:3.2.1}.
+
+Cách phân chia này đặt toàn bộ phần xử lý cần được tin cậy ở backend. Kiểm tra quyền truy cập, chấm điểm, tính thời gian còn lại của lượt làm bài và mọi lời gọi tới dịch vụ AI đều nằm trong NestJS. Giao diện chỉ hiển thị dữ liệu và gửi thao tác của người dùng, nên một người dùng sửa mã chạy trên trình duyệt cũng không thể tự chấm điểm, xem đáp án trước khi nộp hay gọi dịch vụ AI bằng khóa của hệ thống.
+
+Bên trong backend, mã nguồn được chia theo hai chiều. Theo chiều dọc, mỗi nhóm nghiệp vụ là một module NestJS riêng: \path{auth}, \path{questions}, \path{exams}, \path{attempts}, \path{stats}, \path{recommendations}, \path{teacher-stats} và \path{ai}, cùng module hạ tầng \path{prisma}. Theo chiều ngang, mỗi module tách thành các tầng: controller nhận yêu cầu HTTP và kiểm tra dữ liệu vào bằng DTO, service chứa logic nghiệp vụ, và tầng truy cập dữ liệu dùng Prisma Client. Những phép tính không phụ thuộc cơ sở dữ liệu, như chấm điểm hay chọn chủ đề cần ôn, được tách thành hàm thuần trong các tệp riêng để kiểm thử độc lập.
+
+Hai phương án khác đã được cân nhắc. Phương án thứ nhất là dùng các API route của chính Next.js làm backend để toàn hệ thống chỉ có một ứng dụng. Phương án này bỏ được bước chuyển tiếp, nhưng không có sẵn cơ chế module, dependency injection và guard toàn cục mà mục \ref{subsection:3.2.2} đã nêu là lý do chọn NestJS. Phương án thứ hai là tách thành nhiều dịch vụ nhỏ (microservice). Với quy mô của đồ án, các module chia sẻ chung một cơ sở dữ liệu và gọi nhau trực tiếp, ví dụ module \path{ai} cần \path{AttemptsService} để kiểm tra quyền sở hữu lượt làm bài, nên tách thành dịch vụ riêng chỉ thêm chi phí vận hành và độ trễ mạng giữa các dịch vụ mà không đem lại lợi ích tương ứng.
+
 \subsection{Thiết kế tổng quan}
 \label{subsection:4.1.2}
 
+Hình \ref{fig:goi_kien_truc_tang} trình bày biểu đồ gói của hệ thống theo năm tầng. Biểu đồ được vẽ theo các câu lệnh \path{import} thực tế trong mã nguồn, mũi tên nét đứt biểu diễn quan hệ phụ thuộc.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[height=0.82\textheight]{Hinhve/goi_kien_truc_tang.png}
+\caption{Biểu đồ gói theo tầng của hệ thống}
+\label{fig:goi_kien_truc_tang}
+\end{figure}
+
+Tầng giao diện gồm thư mục \path{app/} chứa các trang của học viên và giáo viên, thư mục \path{components/} chứa các thành phần dùng lại, và tệp \path{lib/api.ts} là điểm duy nhất gửi yêu cầu HTTP tới đường dẫn \path{/api} cùng nguồn. Tầng API gồm các guard đăng ký toàn cục (\path{JwtAuthGuard}, \path{RolesGuard}, \path{ThrottlerGuard}) cùng guard riêng cho đăng nhập (\path{LoginThrottleGuard}), các controller và các DTO dùng thư viện class-validator. Tầng nghiệp vụ gồm các service, các hàm thuần và lớp \path{GeminiClient} bọc lời gọi REST tới Gemini. Tầng truy cập dữ liệu gồm \path{PrismaService} và PostgreSQL. Dịch vụ ngoài duy nhất là API Google Gemini, chỉ được gọi từ tầng nghiệp vụ của backend.
+
+Chiều phụ thuộc đi từ trên xuống: tầng trên chỉ gọi tầng ngay dưới nó, và không có phụ thuộc nào đi ngược lên. Mã nguồn hiện có hai chỗ lệch khỏi nguyên tắc này và được ghi trên biểu đồ. Thứ nhất, \path{PassagesController}, \path{TopicsController} và \path{HealthController} gọi thẳng \path{PrismaService} mà không qua service, vì các controller này chỉ đọc hoặc ghi một bảng mà không có quy tắc nghiệp vụ. Thứ hai, \path{ExamsService} nhập kiểu \path{AuthUser} từ tệp \path{auth/decorators.ts} thuộc tầng API; đây là phụ thuộc về kiểu dữ liệu và bị xóa khi TypeScript biên dịch, nên không tạo phụ thuộc lúc chạy.
+
 \subsection{Thiết kế chi tiết gói}
 \label{subsection:4.1.3}
+
+Mục này đi vào hai gói có logic phức tạp nhất là gói \path{attempts}, phụ trách vòng đời của một lượt làm bài, và gói \path{ai}, phụ trách lời giải thích và nhận xét bằng AI. Bảng \ref{table:4.1} liệt kê các thành phần của hai gói, vai trò và phụ thuộc của từng thành phần.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Thành phần của gói \texttt{attempts} và gói \texttt{ai}}
+\label{table:4.1}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{5.7cm}|>{\raggedright\arraybackslash}p{3.85cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Vai trò} & \textbf{Phụ thuộc} \\
+\hline
+\multicolumn{3}{|l|}{\textit{Gói attempts}} \\
+\hline
+\texttt{Attempts\allowbreak{}Controller} & Sáu endpoint của học viên: bắt đầu lượt, danh sách lượt, đề đang làm, lưu nháp, nộp bài, kết quả & \texttt{Attempts\allowbreak{}Service}, DTO \\
+\hline
+\texttt{SaveAnswers\allowbreak{}Dto}, \texttt{AnswerDraft\allowbreak{}Dto} & Kiểm tra dữ liệu lưu nháp: mã câu hỏi, lựa chọn A--D hoặc bỏ trống, cờ đánh dấu & class-validator \\
+\hline
+\texttt{Attempts\allowbreak{}Service} & Tạo lượt, trả đề không kèm đáp án, lưu nháp, chấm điểm, tự nộp khi hết giờ, kiểm tra quyền sở hữu lượt & \texttt{Prisma\allowbreak{}Service}, \texttt{scoring.\allowbreak{}ts} \\
+\hline
+\texttt{scoring.\allowbreak{}ts} & Hàm thuần chấm từng câu và tính điểm ước lượng & Không \\
+\hline
+\multicolumn{3}{|l|}{\textit{Gói ai}} \\
+\hline
+\texttt{Ai\allowbreak{}Controller} & Endpoint của học viên: xem giải thích câu sai, gửi đánh giá hữu ích, xem nhận xét sau bài & \texttt{Ai\allowbreak{}Service}, \texttt{Attempt\allowbreak{}Feedback\allowbreak{}Service} \\
+\hline
+\texttt{Explanation\allowbreak{}Review\allowbreak{}Controller} & Endpoint của giáo viên: danh sách, xem, sửa, duyệt, từ chối lời giải thích & \texttt{Explanation\allowbreak{}Review\allowbreak{}Service} \\
+\hline
+\texttt{Ai\allowbreak{}Service} & Trả lời giải thích đã duyệt cho câu chọn sai, ghi phiếu đánh giá & \texttt{Prisma\allowbreak{}Service}, \texttt{Attempts\allowbreak{}Service} \\
+\hline
+\texttt{Attempt\allowbreak{}Feedback\allowbreak{}Service} & Sinh nhận xét sau bài, lưu làm cache, giới hạn lượt gọi mỗi ngày, trả bản dự phòng khi lỗi & \texttt{Prisma\allowbreak{}Service}, \texttt{Attempts\allowbreak{}Service}, \texttt{Stats\allowbreak{}Service}, \texttt{Gemini\allowbreak{}Client} \\
+\hline
+\texttt{Explanation\allowbreak{}Review\allowbreak{}Service} & Đổi trạng thái và sửa nội dung lời giải thích & \texttt{Prisma\allowbreak{}Service} \\
+\hline
+\texttt{Gemini\allowbreak{}Client} & Gọi REST tới Gemini, yêu cầu đầu ra JSON theo lược đồ, gửi và đọc job Batch API & API Gemini \\
+\hline
+\texttt{request-\allowbreak{}explanation.\allowbreak{}ts}, \texttt{attempt-\allowbreak{}feedback.\allowbreak{}ts}, \texttt{explanation-\allowbreak{}generation.\allowbreak{}ts} & Hàm thuần đọc prompt từ \texttt{backend/prompts/}, dựng dữ liệu vào và kiểm tra đầu ra của mô hình & Không \\
+\hline
+\end{tabular}
+\end{table}
+
+Gói \path{attempts} xuất (export) \path{AttemptsService} để các gói khác dùng lại hai phương thức \path{getOwned} và \path{finalizeIfExpired}. Nhờ vậy các gói \path{stats}, \path{recommendations} và \path{ai} không tự viết lại việc kiểm tra một lượt làm bài có thuộc về người dùng hay không và đã hết giờ hay chưa. Toàn bộ controller của gói được gắn \path{@Roles(Role.STUDENT)} ở mức lớp, nên giáo viên không gọi được các endpoint làm bài.
+
+Gói \path{ai} nhập hai module \path{AttemptsModule} và \path{StatsModule}. Trong gói này chỉ \path{AttemptFeedbackService} gọi Gemini trong lúc phục vụ yêu cầu của người dùng. Lời giải thích đáp án không được sinh trong lúc chạy mà do script \path{backend/scripts/generate-explanations.ts} sinh sẵn; script này nằm ngoài ứng dụng NestJS và dùng lại \path{GeminiClient} cùng các hàm thuần của gói. Mọi nội dung prompt nằm trong các tệp Markdown ở thư mục \path{backend/prompts/} và được đọc khi chạy, mã nguồn không chứa prompt viết cứng.
 
 \section{Thiết kế chi tiết}
 \label{section:4.2}
@@ -21,11 +86,235 @@
 \subsection{Thiết kế giao diện}
 \label{subsection:4.2.1}
 
+Giao diện được thiết kế trước khi lập trình và mô tả trong tệp \path{design/DESIGN.md}, kèm ảnh thiết kế của mười màn hình. Đối tượng mục tiêu là người học Việt Nam đọc văn bản tiếng Anh trong thời gian dài, nên thiết kế ưu tiên nền sáng ít chói, chữ có độ tương phản cao và bố cục ít chi tiết gây phân tán.
+
+Màn hình mục tiêu là máy tính có chiều rộng từ 1024 điểm ảnh trở lên, với vùng nội dung rộng tối đa 1280 điểm ảnh đặt giữa màn hình. Ở độ rộng này, phòng thi chia hai cột: cột trái chiếm khoảng 55\% chiều rộng hiển thị đoạn văn và cuộn độc lập, cột phải chiếm khoảng 45\% hiển thị câu hỏi và các lựa chọn. Thiết kế quy định thêm hai mức nhỏ hơn: máy tính bảng từ 768 đến 1023 điểm ảnh dùng bố cục chia đôi có thể thu gọn, kèm thanh điều hướng câu hỏi cố định ở cạnh dưới; điện thoại dưới 768 điểm ảnh chuyển về một cột, với hai thẻ ``Văn bản'' và ``Câu hỏi'' để chuyển qua lại giữa đoạn văn và câu hỏi.
+
+Về màu sắc, thiết kế dùng (i) xanh đậm \#1E3A8A làm màu chính cho nút thao tác chính, đồng hồ và lựa chọn đang chọn; (ii) vàng hổ phách \#F59E0B làm màu phụ cho mục tiêu điểm và câu được đánh dấu xem lại; (iii) xanh lục \#10B981 cho đáp án đúng; (iv) đỏ \#EF4444 trên nền \#FEF2F2 cho đáp án chọn sai và thông báo lỗi. Chữ dùng phông Be Vietnam Pro cho nội dung vì dấu tiếng Việt không bị cắt, và phông Inter cho con số, nhãn và đồng hồ. Đoạn văn TOEIC dùng cỡ 17 điểm ảnh với khoảng cách dòng 28 điểm ảnh để dễ đọc lâu.
+
+Nút bấm có ba loại. Nút chính, như ``Nộp bài'' hay ``Câu tiếp'', có nền xanh đậm và chữ trắng. Nút phụ, như ``Đánh dấu xem lại'', có nền trong suốt, viền xám và chữ xanh đậm. Nút nhấn mạnh có nền vàng hổ phách, dùng cho lời kêu gọi gắn với mục tiêu điểm. Mỗi ô lựa chọn A, B, C, D có bốn trạng thái phân biệt bằng màu viền và màu nền: chưa chọn, đang chọn, đúng và chọn sai; hai trạng thái sau chỉ xuất hiện khi xem lại bài đã nộp. Đồng hồ đếm ngược đặt trong thanh cố định ở đầu phòng thi để luôn nhìn thấy khi cuộn.
+
+Tệp thiết kế không quy định vị trí của thông báo. Trong bản cài đặt, thông báo lỗi được hiển thị thành một dải màu đỏ nhạt ở đầu vùng nội dung của trang (thành phần \path{ErrorBanner}, có thuộc tính \path{role="alert"} để trình đọc màn hình đọc ngay), còn trạng thái lưu bài của phòng thi hiển thị ngay dưới tên đề trong thanh cố định ở đầu trang, cùng thanh với đồng hồ.
+
+Hình \ref{fig:thiet_ke_phong_thi}, Hình \ref{fig:thiet_ke_ket_qua_thong_ke} và Hình \ref{fig:thiet_ke_giai_thich_ai} là ảnh thiết kế của bốn màn hình chính. Đây là bản thiết kế, không phải giao diện cuối cùng của hệ thống. Số liệu, tên đề và tên người dùng trong ảnh là dữ liệu minh họa. Một số thành phần trong thiết kế không được cài đặt vì nằm ngoài phạm vi đồ án, gồm ô tìm kiếm, chuỗi ngày học liên tiếp, nút xuất báo cáo PDF, khung hỏi đáp tự do với AI và nhãn tên mô hình AI trong khung giải thích. Giao diện thực tế được trình bày ở mục \ref{subsection:4.3.3}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{Hinhve/thiet_ke_phong_thi.png}
+\caption{Thiết kế màn hình phòng thi}
+\label{fig:thiet_ke_phong_thi}
+\end{figure}
+
+Thiết kế phòng thi ở Hình \ref{fig:thiet_ke_phong_thi} gồm thanh trên cùng chứa đồng hồ và nút nộp bài, dải chọn Part, cột đoạn văn bên trái, cột câu hỏi bên phải và bảng số câu cho phép nhảy nhanh tới một câu. Bảng số câu phân biệt câu đã làm, chưa làm và đã đánh dấu bằng màu.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.36\linewidth}
+\centering
+\includegraphics[height=15cm]{Hinhve/thiet_ke_ket_qua.png}
+\caption{Kết quả bài thi}
+\label{fig:thiet_ke_ket_qua}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.6\linewidth}
+\centering
+\includegraphics[height=15cm]{Hinhve/thiet_ke_thong_ke.png}
+\caption{Thống kê điểm yếu và ôn tập gợi ý}
+\label{fig:thiet_ke_thong_ke}
+\end{subfigure}
+\caption{Thiết kế màn hình kết quả và màn hình thống kê của học viên}
+\label{fig:thiet_ke_ket_qua_thong_ke}
+\end{figure}
+
+Thiết kế màn hình kết quả ở Hình \ref{fig:thiet_ke_ket_qua} đặt điểm ước lượng ở vị trí nổi bật nhất, tiếp theo là độ chính xác theo từng Part, theo chủ đề và danh sách câu kèm đáp án đã chọn, đáp án đúng. Thiết kế màn hình thống kê ở Hình \ref{fig:thiet_ke_thong_ke} gồm các thẻ số liệu tổng quan, độ chính xác theo chủ đề, biểu đồ xu hướng qua các đề gần nhất và các bộ câu ôn tập gợi ý theo chủ đề yếu.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{Hinhve/thiet_ke_giai_thich_ai.png}
+\caption{Thiết kế khung giải thích bằng AI cho câu chọn sai}
+\label{fig:thiet_ke_giai_thich_ai}
+\end{figure}
+
+Thiết kế ở Hình \ref{fig:thiet_ke_giai_thich_ai} hiển thị lời giải thích trong một khung trượt từ cạnh phải, phần còn lại của trang bị làm mờ. Khung nhắc lại câu hỏi, lựa chọn sai của học viên và đáp án đúng trước khi đi vào phần giải thích.
+
 \subsection{Thiết kế lớp}
 \label{subsection:4.2.2}
 
+Hình \ref{fig:lop_chi_tiet} là biểu đồ lớp của bốn service chính, vẽ theo hàm khởi tạo và các phương thức trong mã nguồn. Các lớp được gắn khuôn mẫu \path{<<Injectable>>} vì NestJS tạo và tiêm chúng qua dependency injection; quan hệ liên kết (mũi tên liền) biểu diễn phụ thuộc được tiêm qua hàm khởi tạo, quan hệ phụ thuộc \path{<<use>>} (mũi tên nét đứt) biểu diễn việc gọi các hàm thuần trong tệp khác.
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{Hinhve/lop_chi_tiet.png}
+\caption{Biểu đồ lớp của bốn service chính}
+\label{fig:lop_chi_tiet}
+\end{figure}
+\end{landscape}
+
+\path{AttemptsService} quản lý vòng đời của một lượt làm bài. Phương thức \path{start} tạo lượt mới với thời điểm hết hạn bằng thời điểm bắt đầu cộng thời lượng đề; \path{paper} trả đề đang làm kèm số giây còn lại; \path{saveAnswers} ghi nháp; \path{submit} chấm bài; \path{result} trả kết quả sau khi đã nộp. Phương thức riêng \path{finalize} là nơi duy nhất chấm điểm, được dùng chung cho nộp chủ động và tự nộp khi hết giờ; nó gọi hàm \path{gradeAnswers} trong \path{scoring.ts} để chấm từng câu, coi câu bỏ trống là sai, rồi tính điểm ước lượng.
+
+\path{RecommendationsService} tạo gợi ý ôn tập. Phương thức \path{list} lấy độ chính xác theo chủ đề từ \path{StatsService}, chọn các chủ đề yếu và chia số câu cho từng chủ đề bằng các hàm trong \path{recommend.ts}. Phương thức \path{createReviewSet} chọn câu học viên chưa làm trong các chủ đề đó, tạo một đề ôn tập riêng có thời lượng 1,5 phút cho mỗi câu, rồi gọi \path{AttemptsService.start} để mở lượt làm bài ngay. Nếu học viên còn một bộ ôn tập chưa làm xong, phương thức mở lại bộ đó thay vì tạo bộ mới.
+
+\path{AiService} phục vụ lời giải thích cho học viên. Phương thức \path{explain} kiểm tra lượt làm bài thuộc về học viên và đã nộp, kiểm tra câu đó được chọn sai, rồi tìm lời giải thích đã được giáo viên duyệt theo cặp câu hỏi và lựa chọn sai. Phương thức \path{feedback} ghi phiếu đánh giá hữu ích hoặc chưa hữu ích. Lớp này không phụ thuộc \path{GeminiClient}, nên việc học viên xem giải thích không phát sinh lời gọi tới dịch vụ AI.
+
+\path{AuthService} xử lý đăng ký, đăng nhập và gia hạn phiên. Mật khẩu được băm bằng bcrypt với chi phí 12; phương thức riêng \path{issueSession} ký JWT chứa mã người dùng và vai trò. Phương thức \path{refresh} cấp token mới cho người dùng đang đăng nhập, được phòng thi gọi mỗi 15 phút để phiên không hết hạn giữa lúc làm bài.
+
+Ba biểu đồ trình tự dưới đây mô tả ba luồng quan trọng nhất của hệ thống. Hình \ref{fig:trinh_tu_nop_bai} mô tả luồng nộp bài. Trước khi nộp, giao diện gửi các câu trả lời chưa kịp lưu; sau đó \path{AttemptsService} mở giao dịch, khóa dòng của lượt làm bài, kiểm tra trạng thái, chấm điểm và ghi kết quả trong cùng giao dịch. Chống nộp trùng: mọi yêu cầu nộp đều phải giành khóa dòng của lượt làm bài, nên yêu cầu đến sau chỉ thấy trạng thái đã nộp và nhận mã 409 thay vì chấm lại. Chi tiết được trình bày trong mục \ref{section:chong_nop_trung}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Hinhve/trinh_tu_nop_bai.png}
+\caption{Biểu đồ trình tự nộp bài và chấm điểm}
+\label{fig:trinh_tu_nop_bai}
+\end{figure}
+
+Hình \ref{fig:trinh_tu_xem_giai_thich} mô tả luồng học viên xem lời giải thích cho một câu chọn sai. \path{AiService} dùng \path{AttemptsService} để kiểm tra quyền sở hữu và trạng thái đã nộp, rồi trả lời giải thích đã duyệt nếu có; nếu chưa có bản đã duyệt, giao diện hiển thị lời giải thích soạn sẵn của câu hỏi. Chống lộ đáp án: truy vấn trả đề cho học viên chỉ liệt kê các trường được phép nên đáp án đúng và lời giải thích không được đọc ra khỏi cơ sở dữ liệu trước khi lượt làm bài được nộp. Chi tiết được trình bày trong mục \ref{section:chong_lo_dap_an}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Hinhve/trinh_tu_xem_giai_thich.png}
+\caption{Biểu đồ trình tự xem lời giải thích bằng AI}
+\label{fig:trinh_tu_xem_giai_thich}
+\end{figure}
+
+Hình \ref{fig:trinh_tu_dang_nhap} mô tả luồng đăng nhập. Yêu cầu đi qua Next.js tới backend, lần lượt qua giới hạn số lần thử theo địa chỉ IP và theo email trước khi tới controller. \path{AuthService} luôn thực hiện một phép so sánh bcrypt, với mã băm giả khi email không tồn tại, và trả cùng một thông báo cho sai email và sai mật khẩu, nhờ đó thời gian phản hồi và nội dung lỗi không cho biết email nào đã đăng ký. Khi đăng nhập đúng, controller đặt JWT vào cookie \path{HttpOnly}, \path{SameSite=Lax} và chỉ trả thông tin người dùng trong thân phản hồi.
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{Hinhve/trinh_tu_dang_nhap.png}
+\caption{Biểu đồ trình tự đăng nhập}
+\label{fig:trinh_tu_dang_nhap}
+\end{figure}
+\end{landscape}
+
 \subsection{Thiết kế cơ sở dữ liệu}
 \label{subsection:4.2.3}
+
+Cơ sở dữ liệu gồm 13 bảng, được khai báo trong tệp \path{backend/prisma/schema.prisma} và tạo bằng migration của Prisma. Hình \ref{fig:erd} là biểu đồ thực thể -- liên kết, có ghi các ràng buộc và hành vi khi xóa của từng khóa ngoại. Tên bảng và tên cột trong cơ sở dữ liệu theo kiểu \path{snake_case}, ánh xạ sang tên kiểu \path{camelCase} trong mã TypeScript.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Hinhve/erd.png}
+\caption{Biểu đồ thực thể -- liên kết}
+\label{fig:erd}
+\end{figure}
+
+Bảng \ref{table:4.2} mô tả vai trò của từng bảng. Các bảng chia thành ba nhóm: (i) nhóm tài khoản và nội dung gồm \path{users}, \path{topics}, \path{passages}, \path{questions}; (ii) nhóm đề thi và làm bài gồm \path{exams}, \path{exam_questions}, \path{attempts}, \path{answers}; (iii) nhóm AI gồm năm bảng còn lại.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Các bảng trong cơ sở dữ liệu}
+\label{table:4.2}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{6.2cm}|>{\raggedright\arraybackslash}p{3.45cm}|}
+\hline
+\textbf{Bảng} & \textbf{Vai trò} & \textbf{Khóa chính} \\
+\hline
+\texttt{users} & Tài khoản, vai trò học viên hoặc giáo viên, mật khẩu đã băm & \texttt{id} \\
+\hline
+\texttt{topics} & Chủ đề ngữ pháp, từ vựng dùng để lọc và thống kê & \texttt{id} \\
+\hline
+\texttt{passages} & Đoạn văn của Part 6 và Part 7, kèm nguồn và giấy phép & \texttt{id} \\
+\hline
+\texttt{questions} & Câu hỏi, bốn lựa chọn, đáp án, giải thích soạn sẵn, độ khó & \texttt{id} \\
+\hline
+\texttt{exams} & Đề chuẩn do giáo viên tạo hoặc bộ ôn tập của học viên & \texttt{id} \\
+\hline
+\texttt{exam\_\allowbreak{}questions} & Câu hỏi thuộc đề và thứ tự trong đề & \texttt{(exam\_\allowbreak{}id,} \texttt{question\_\allowbreak{}id)} \\
+\hline
+\texttt{attempts} & Một lượt làm bài: thời hạn, trạng thái, kết quả & \texttt{id} \\
+\hline
+\texttt{answers} & Câu trả lời của một câu trong một lượt & \texttt{(attempt\_\allowbreak{}id,} \texttt{question\_\allowbreak{}id)} \\
+\hline
+\texttt{ai\_\allowbreak{}explanations} & Lời giải thích AI sinh sẵn theo câu, lựa chọn sai và phiên bản prompt; trạng thái duyệt & \texttt{id} \\
+\hline
+\texttt{ai\_\allowbreak{}explanation\_\allowbreak{}feedback} & Phiếu đánh giá hữu ích, mỗi người một phiếu cho một lời giải thích & \texttt{(explanation\_\allowbreak{}id,} \texttt{user\_\allowbreak{}id)} \\
+\hline
+\texttt{ai\_\allowbreak{}batch\_\allowbreak{}jobs} & Các job Batch API đã gửi, để script thu kết quả ở lần chạy sau và không gửi trùng & \texttt{id} \\
+\hline
+\texttt{ai\_\allowbreak{}usage} & Số lượt gọi AI mỗi ngày của từng người dùng & \texttt{(user\_\allowbreak{}id,} \texttt{date)} \\
+\hline
+\texttt{attempt\_\allowbreak{}feedback} & Nhận xét AI cho một lượt đã nộp, dùng làm cache & \texttt{attempt\_\allowbreak{}id} \\
+\hline
+\end{tabular}
+\end{table}
+
+Bốn bảng giữ vai trò trung tâm được mô tả chi tiết theo cột trong Bảng \ref{table:4.3}. Các cột thời điểm tạo và cập nhật có ở hầu hết các bảng được lược bỏ khỏi bảng mô tả.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Các cột chính của bốn bảng trung tâm}
+\label{table:4.3}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{7.95cm}|}
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc và ý nghĩa} \\
+\hline
+\multicolumn{3}{|l|}{\textit{questions}} \\
+\hline
+\texttt{part} & enum & PART\_5, PART\_6 hoặc PART\_7 \\
+\hline
+\texttt{options} & \texttt{text[]} & Bốn lựa chọn theo thứ tự A, B, C, D; ràng buộc CHECK đúng 4 phần tử \\
+\hline
+\texttt{correct\_\allowbreak{}option} & enum & Đáp án đúng, một trong A, B, C, D \\
+\hline
+\texttt{difficulty} & enum & EASY, MEDIUM hoặc HARD \\
+\hline
+\texttt{topic\_\allowbreak{}id}, \texttt{passage\_\allowbreak{}id} & uuid & Khóa ngoại tới chủ đề (bắt buộc) và đoạn văn (có thể rỗng với Part 5) \\
+\hline
+\texttt{source}, \texttt{license} & text & Nguồn và giấy phép của câu hỏi \\
+\hline
+\texttt{audio\_\allowbreak{}url}, \texttt{transcript} & text, rỗng được & Để dành cho phần Listening, hiện chưa dùng \\
+\hline
+\texttt{archived\_\allowbreak{}at} & timestamptz & Thời điểm lưu trữ; câu đã lưu trữ không được chọn vào đề mới \\
+\hline
+\multicolumn{3}{|l|}{\textit{attempts}} \\
+\hline
+\texttt{user\_\allowbreak{}id}, \texttt{exam\_\allowbreak{}id} & uuid & Người làm và đề được làm \\
+\hline
+\texttt{status} & enum & IN\_PROGRESS hoặc SUBMITTED \\
+\hline
+\texttt{started\_\allowbreak{}at}, \texttt{expires\_\allowbreak{}at} & timestamptz & Thời điểm bắt đầu và hết hạn, do máy chủ tính \\
+\hline
+\texttt{submitted\_\allowbreak{}at}, \texttt{auto\_\allowbreak{}submitted} & timestamptz, boolean & Thời điểm nộp và cờ tự nộp do hết giờ \\
+\hline
+\texttt{correct\_\allowbreak{}count}, \texttt{total\_\allowbreak{}questions}, \texttt{estimated\_\allowbreak{}score} & integer & Số câu đúng, tổng số câu, điểm ước lượng; hai cột kết quả rỗng tới khi chấm \\
+\hline
+\multicolumn{3}{|l|}{\textit{answers}} \\
+\hline
+\texttt{selected\_\allowbreak{}option} & enum, rỗng được & Lựa chọn của học viên; rỗng nghĩa là bỏ trống \\
+\hline
+\texttt{is\_\allowbreak{}flagged} & boolean & Câu được đánh dấu để xem lại \\
+\hline
+\texttt{is\_\allowbreak{}correct} & boolean, rỗng được & Chỉ có giá trị sau khi chấm \\
+\hline
+\multicolumn{3}{|l|}{\textit{ai\_explanations}} \\
+\hline
+\texttt{question\_\allowbreak{}id}, \texttt{selected\_\allowbreak{}option} & uuid, enum & Câu hỏi và lựa chọn sai được giải thích \\
+\hline
+\texttt{content} & jsonb & Nội dung giải thích gồm bốn phần theo lược đồ JSON \\
+\hline
+\texttt{model}, \texttt{prompt\_\allowbreak{}version} & text & Mô hình và phiên bản prompt đã sinh nội dung \\
+\hline
+\texttt{status} & enum & PENDING, APPROVED hoặc REJECTED; học viên chỉ thấy APPROVED \\
+\hline
+\texttt{input\_\allowbreak{}tokens}, \texttt{output\_\allowbreak{}tokens} & integer, rỗng được & Số token của lần sinh, dùng ước tính chi phí \\
+\hline
+\texttt{helpful\_\allowbreak{}count}, \texttt{not\_\allowbreak{}helpful\_\allowbreak{}count} & integer & Tổng số phiếu đánh giá \\
+\hline
+\end{tabular}
+\end{table}
+
+Một số quy tắc nghiệp vụ được đặt thành ràng buộc ngay trong cơ sở dữ liệu thay vì chỉ kiểm tra ở ứng dụng. Lý do chung là ràng buộc ở cơ sở dữ liệu vẫn đúng khi có nhiều yêu cầu đồng thời, khi kiểm tra ở ứng dụng có lỗi, và khi dữ liệu được ghi bởi các script nạp câu hỏi hay sinh giải thích chạy ngoài ứng dụng. Các ràng buộc này chia thành bốn nhóm.
+
+Thứ nhất, hai ràng buộc CHECK được viết bằng SQL trong migration vì Prisma chưa biểu diễn được trong lược đồ: \path{questions_four_options} yêu cầu \texttt{cardinality(options) = 4}, bảo đảm mọi câu có đúng bốn lựa chọn để việc ánh xạ chỉ số sang A, B, C, D luôn hợp lệ; \path{exams_duration_positive} yêu cầu thời lượng đề lớn hơn 0, vì thời điểm hết hạn của lượt làm bài được tính từ thời lượng này.
+
+Thứ hai, chỉ mục duy nhất một phần \path{attempts_one_in_progress} trên cặp \path{(user_id,} \path{exam_id)}, chỉ áp dụng cho các dòng có \texttt{status = 'IN\_PROGRESS'}. Ràng buộc này cho phép một học viên làm lại một đề nhiều lần, nhưng tại mỗi thời điểm chỉ có một lượt đang làm. Khi hai yêu cầu bắt đầu làm bài đến cùng lúc, yêu cầu thứ hai vi phạm chỉ mục, Prisma báo mã lỗi P2002 và \path{AttemptsService.start} trả về lượt đang có thay vì tạo lượt thứ hai.
+
+Thứ ba, các khóa duy nhất ngăn dữ liệu trùng: \path{(exam_id,} \path{position)} để hai câu trong một đề không cùng vị trí; \path{(question_id,} \path{selected_option,} \path{prompt_version)} để mỗi cặp câu hỏi và lựa chọn sai chỉ có một lời giải thích cho mỗi phiên bản prompt, nhờ đó chạy lại script sinh giải thích không tạo bản trùng; khóa chính \path{(explanation_id,} \path{user_id)} để mỗi người chỉ có một phiếu đánh giá cho một lời giải thích; khóa chính \path{(user_id,} \path{date)} của \path{ai_usage} để việc tăng bộ đếm lượt gọi AI dùng được câu lệnh \texttt{INSERT ... ON CONFLICT DO UPDATE} một cách nguyên tử.
+
+Thứ tư, hành vi khi xóa của khóa ngoại được chọn theo ý nghĩa của từng quan hệ. Khóa ngoại tới \path{questions} từ \path{answers} và \path{exam_questions} dùng \path{RESTRICT}, vì xóa một câu hỏi đã được làm sẽ làm thay đổi kết quả cũ; thay vào đó giáo viên lưu trữ câu hỏi bằng cột \path{archived_at}. Các dữ liệu phụ thuộc hoàn toàn vào dòng cha dùng \path{CASCADE}, ví dụ câu trả lời và nhận xét AI bị xóa theo lượt làm bài. Khóa ngoại tới người tạo câu hỏi, đoạn văn và người duyệt giải thích dùng \texttt{SET NULL}, để nội dung vẫn còn khi tài khoản tạo ra nó bị xóa.
 
 \section{Xây dựng ứng dụng}
 \label{section:4.3}

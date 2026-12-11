@@ -1,5 +1,30 @@
 # Nhật ký phát triển
 
+## 2026-12-10: P2.5. Chương 4 mục 4.1 "Thiết kế kiến trúc" và 4.2 "Thiết kế chi tiết"
+
+**Đã làm**
+- Viết vào `report/Chuong/4_Ket_qua_thuc_nghiem.tex`:
+  - đoạn tổng quan đầu chương;
+  - 4.1.1 kiến trúc client–server, Next.js chuyển tiếp `/api`, backend chia module theo nghiệp vụ và tầng, hai phương án không chọn;
+  - 4.1.2 biểu đồ gói theo tầng, nêu hai chỗ lệch tầng;
+  - 4.1.3 bảng `table:4.1` cho gói `attempts` và `ai`;
+  - 4.2.1 quy ước giao diện từ `design/DESIGN.md`, bốn ảnh thiết kế, ghi rõ là bản thiết kế;
+  - 4.2.2 biểu đồ lớp, ba biểu đồ trình tự;
+  - 4.2.3 ERD, `table:4.2` (13 bảng), `table:4.3` (cột của `questions`, `attempts`, `answers`, `ai_explanations`), bốn nhóm ràng buộc đặt ở CSDL và lý do.
+- Chép bốn ảnh `design/*/screen.png` sang `report/Hinhve/thiet_ke_*.png`.
+- Chương 5: thêm khung hai mục `section:chong_nop_trung`, `section:chong_lo_dap_an` (mỗi mục ba mục con theo template, nội dung là `\todo`) để Chương 4 trỏ tới.
+- Cập nhật `report/README.md` và `report/MAPPING.md`.
+
+**Quyết định**
+- Tên mã trong văn bản dùng `\path` (gói `xurl`) để ngắt dòng được; trong bảng dùng `\texttt` với `\allowbreak` ở chỗ hợp lý để không ngắt giữa chữ.
+- `lop_chi_tiet` và `trinh_tu_dang_nhap` đặt trang ngang vì tỉ lệ 1,75; hai biểu đồ trình tự còn lại để trang dọc, xoay ngang chỉ rộng thêm khoảng 15%.
+- `DESIGN.md` không quy định vị trí thông báo; văn bản mô tả theo code (`ErrorBanner` ở đầu vùng nội dung, trạng thái lưu trong thanh đầu phòng thi).
+- Đoạn kết chương để `\todo` tới khi viết xong 4.3–4.5.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex` chạy được, không có `\ref` chưa định nghĩa, không còn tràn lề ở Chương 4.
+- Số trang: 4.1 khoảng 4 trang (21–25), 4.2.1 khoảng 3 (25–28), 4.2.2 khoảng 6 (28–34, gồm năm trang hình), 4.2.3 khoảng 3 (34–37).
+
 ## 2026-12-10: P2.4. Chương 3 "Nền tảng lý thuyết và công nghệ sử dụng"
 
 **Đã làm**

@@ -17,7 +17,8 @@ RUN npm ci --omit=dev && chown -R node:node /app
 COPY --from=build /app/dist ./dist
 COPY scripts ./scripts
 COPY prompts ./prompts
-COPY src/questions/import-validator.ts ./src/questions/import-validator.ts
+COPY src/questions/import-validator.ts src/questions/question-bank.ts ./src/questions/
+COPY src/ai/explanation.schema.ts ./src/ai/
 USER node
 EXPOSE 3001
 CMD ["node", "dist/main.js"]

@@ -1,5 +1,33 @@
 # Nhật ký phát triển
 
+## 2026-12-11: P3.2. Deploy lên VPS Ubuntu với Caddy
+
+**Đã làm**
+- `docker-compose.prod.yml`: thêm dịch vụ `caddy` (cổng 80, 443/tcp, 443/udp), frontend không còn mở cổng ra máy chủ; `FRONTEND_ORIGIN` lấy từ `https://${DOMAIN}` thay cho `PUBLIC_URL`; thêm biến AI, giới hạn tốc độ, khóa đăng nhập với giá trị mặc định.
+- `deploy/Caddyfile` (HTTPS tự động, HSTS, nén, ẩn header Server), `deploy/env.prod.example`.
+- `deploy/backup-db.sh` (pg_dump ra file tạm, kiểm tra bằng `pg_restore --list`, giữ 14 ngày), `deploy/restore-db.sh` (hỏi xác nhận, dừng backend trong lúc khôi phục, chờ health), `deploy/smoke-test.sh` (20 kiểm tra bằng curl).
+- Chuyển ngân hàng câu hỏi và lời giải thích đã duyệt:
+  - `src/questions/question-bank.ts`: `parseBankFile`, `importQuestions` (tách từ `import-questions.ts`), `importExplanations`;
+  - `scripts/export-bank.ts` (`npm run export:bank`), `scripts/import-bank.ts` (`npm run import:bank`);
+  - Dockerfile chép thêm `question-bank.ts`, `explanation.schema.ts` để chạy script trong container.
+- Test: `question-bank.spec.ts` (6 ca), `test/question-bank.e2e-spec.ts` (3 ca).
+- `.gitattributes`: `*.sh` và Caddyfile giữ LF.
+- Viết lại `docs/DEPLOYMENT.md`: kiến trúc, từng lệnh chạy trên máy chủ, nạp dữ liệu, cron sao lưu, checklist sau deploy, cập nhật bản mới, lỗi thường gặp; phương án Vercel/Render chuyển xuống mục "Bản demo cũ". Cập nhật dòng giới hạn theo IP trong `SECURITY_REVIEW.md`.
+
+**Quyết định**
+- Không chạy lệnh nào trên máy chủ thật; mọi thứ chạy thử trên máy phát triển với `DOMAIN=localhost` (Caddy dùng chứng chỉ nội bộ).
+- Lời giải thích gắn với câu theo nội dung câu và tiêu đề đoạn văn vì `uuid` khác nhau giữa hai CSDL; nạp với trạng thái APPROVED, `reviewed_by_id` rỗng.
+- Không đưa `data/bank/*.json` vào git: CSDL dev hiện chỉ có 10 câu và 0 lời giải thích đã duyệt, gói thật sẽ xuất khi ngân hàng hoàn chỉnh.
+- `CLAUDE.md` giữ địa chỉ Vercel cho tới khi có tên miền VPS thật.
+
+**Kiểm tra trên máy phát triển**
+- Stack production build và chạy được; `smoke-test.sh` 20 đạt, 0 lỗi (sau khi tạo một đề xuất bản qua API).
+- `import:bank` lần đầu nạp 10 câu, các lần sau bỏ qua 10 câu, không tạo bản trùng. Phần lời giải thích chỉ được kiểm bằng test e2e vì CSDL dev chưa có bản APPROVED.
+- `TRUST_PROXY_HOPS=2`: 10 yêu cầu đăng ký với `X-Forwarded-For` giả khác nhau vẫn bị đếm chung và nhận 429; yêu cầu từ một container khác (IP nguồn khác) không bị chặn. Nghĩa là backend đếm theo IP thật và không giả mạo được qua header.
+- Sao lưu 36 KB; xóa bảng câu hỏi rồi khôi phục trả lại đủ 10 câu và 1 lượt làm bài; backend phản hồi sau khôi phục.
+- Image: backend 1,24 GB, frontend 410 MB (số liệu cho mục 4.3.2).
+- `npm test`: backend 355, frontend 32. Lần chạy toàn bộ đầu tiên, 7 file frontend lại lỗi khi nạp (`reading 'config'`), chạy lại thì qua; lỗi chập chờn này đã gặp ở P3.1, chưa rõ nguyên nhân. `npm run lint`: 3 cảnh báo cũ.
+
 ## 2026-12-11: P3.1. Khóa tạm đăng nhập theo tài khoản khi sai nhiều lần
 
 **Đã làm**

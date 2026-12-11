@@ -1,52 +1,145 @@
 # Hướng dẫn triển khai
 
-Có hai phương án. Phương án 1 phù hợp để demo vì không phải quản trị máy chủ. Phương án 2 đã được chạy thử với image thật trên máy phát triển.
+Phương án chính là một VPS Ubuntu chạy Docker Compose, với Caddy làm reverse proxy HTTPS. Bản demo cũ trên Vercel và Render vẫn chạy cho tới khi chuyển xong, hướng dẫn giữ ở mục 6.
 
-## Bản đang chạy
-| Thành phần | Địa chỉ | Gói |
-|---|---|---|
-| Frontend | https://luyenthitoeic-delta.vercel.app | Vercel |
-| Backend | https://luyenthitoeic-backend.onrender.com | Render Free, Singapore |
-| CSDL | `luyenthitoeic-db` | Render Postgres Free, Singapore |
+Mọi lệnh ở mục 1 và 2 do người quản trị tự chạy trên máy chủ. Cấu hình và script đã được chạy thử với `DOMAIN=localhost` trên máy phát triển (mục 2.6).
 
-- Backend tự deploy khi push lên `master`.
-- Frontend tự deploy khi push lên `master`, mỗi PR có bản xem trước. Root Directory của dự án Vercel là `frontend`.
-- Tên `luyenthitoeic.vercel.app` thuộc về người khác. `FRONTEND_ORIGIN` phải là địa chỉ thật ở bảng trên.
-- Mật khẩu giáo viên xem ở biến `SEED_TEACHER_PASSWORD` trên trang Environment của service Render.
-- Khi đặt biến trên Vercel bằng PowerShell, dùng `vercel env add TEN production --value "giá trị"`. Không truyền qua pipe vì PowerShell làm sai giá trị.
-- Gói miễn phí của Render có giới hạn về ngủ dịch vụ và thời hạn CSDL. Kiểm tra điều khoản hiện tại trước ngày demo.
-- Workflow `keep-awake.yml` gọi `/api/health` mỗi 10 phút để backend không ngủ. Lịch của GitHub có thể trễ nên thỉnh thoảng vẫn có lần khởi động nguội; khi đó frontend tự thử lại và báo máy chủ đang khởi động. GitHub tắt lịch sau 60 ngày repo không có hoạt động. Chạy suốt tháng dùng khoảng 720–744 trong 750 giờ miễn phí, nên không đủ cho service thứ hai trong cùng workspace. Trước ngày demo, chạy tay workflow này và mở trang một lần.
+## 1. Kiến trúc triển khai
+```
+Internet ──443/80──▶ caddy ──▶ frontend (Next.js :3002) ──/api──▶ backend (NestJS :3001) ──▶ postgres (:5432)
+                                                                        └──HTTPS──▶ API Gemini
+```
+- Chỉ `caddy` mở cổng ra ngoài (80, 443/tcp, 443/udp cho HTTP/3). `frontend`, `backend`, `postgres` chỉ nằm trong mạng nội bộ của Compose.
+- Caddy tự xin và gia hạn chứng chỉ Let's Encrypt cho `DOMAIN`, tự chuyển HTTP sang HTTPS và thêm header `Strict-Transport-Security`. Cấu hình ở `deploy/Caddyfile`.
+- Dịch vụ `migrate` chạy `prisma migrate deploy` và seed; `backend` chỉ khởi động khi bước này thành công.
+- Dữ liệu nằm trong volume `postgres-data`; chứng chỉ nằm trong `caddy-data`, phải giữ lại giữa các lần khởi động để không vượt hạn mức cấp chứng chỉ của Let's Encrypt.
 
-## 1. Vercel và Render
+| Tệp | Vai trò |
+|---|---|
+| `docker-compose.prod.yml` | Năm dịch vụ: postgres, migrate, backend, frontend, caddy |
+| `deploy/Caddyfile` | Reverse proxy HTTPS |
+| `deploy/env.prod.example` | Mẫu `.env.prod` |
+| `deploy/backup-db.sh`, `deploy/restore-db.sh` | Sao lưu và khôi phục CSDL |
+| `deploy/smoke-test.sh` | Kiểm tra nhanh sau deploy |
+| `backend/scripts/export-bank.ts`, `import-bank.ts` | Chuyển ngân hàng câu hỏi và lời giải thích đã duyệt sang CSDL production |
 
-### Backend và CSDL trên Render
-1. Tạo PostgreSQL trên Render và lấy Internal Database URL.
-2. Tạo Web Service kiểu Docker, Root Directory là `backend`.
-3. Gói trả phí: Pre-Deploy Command là `npx prisma migrate deploy && npm run seed`. Gói miễn phí không có bước này, nên đặt Docker Command là `npm run start:render`.
-4. Health Check Path: `/api/health`.
-5. Đặt biến môi trường theo bảng ở mục 3.
+## 2. Các lệnh cần chạy trên máy chủ
+Yêu cầu: VPS Ubuntu 24.04 LTS, có tên miền. Dấu `<...>` là chỗ cần thay.
 
-### Frontend trên Vercel
-1. Import repo, Root Directory là `frontend`.
-2. Đặt `BACKEND_URL` là địa chỉ Render, ví dụ `https://ten-dich-vu.onrender.com`.
-3. Mỗi lần đổi `BACKEND_URL` phải build lại vì Next.js ghi rewrite vào bản build.
-
-Trình duyệt chỉ gọi tên miền Vercel, nên cookie đăng nhập là cookie cùng nguồn.
-
-## 2. VPS với Docker Compose
-1. Tạo `.env.prod` ở thư mục gốc, không đưa lên git:
+### 2.1. Tên miền và máy chủ
+1. Tạo bản ghi DNS loại A trỏ `<ten-mien>` về IP của VPS. Kiểm tra từ máy cá nhân: `nslookup <ten-mien>` trả đúng IP.
+2. Đăng nhập máy chủ bằng SSH. Nên tạo người dùng riêng có quyền sudo, đăng nhập bằng khóa SSH và tắt đăng nhập root bằng mật khẩu (`PermitRootLogin prohibit-password` trong `/etc/ssh/sshd_config`).
+3. Cập nhật hệ thống và bật tường lửa, chỉ mở SSH, HTTP, HTTPS:
    ```bash
-   POSTGRES_PASSWORD=<mật khẩu ngẫu nhiên>
-   JWT_SECRET=<ít nhất 32 ký tự, tạo bằng: openssl rand -hex 32>
-   PUBLIC_URL=https://ten-mien-cua-ban
-   SEED_TEACHER_EMAIL=<email giáo viên>
-   SEED_TEACHER_PASSWORD=<ít nhất 12 ký tự>
+   sudo apt update && sudo apt upgrade -y
+   sudo ufw allow OpenSSH
+   sudo ufw allow 80/tcp
+   sudo ufw allow 443/tcp
+   sudo ufw allow 443/udp
+   sudo ufw enable
    ```
-2. Chạy:
+   Lưu ý: cổng Docker mở ra ngoài không đi qua `ufw`. Vì vậy `docker-compose.prod.yml` chỉ mở cổng của Caddy.
+4. Cài Docker Engine và Compose plugin từ kho chính thức của Docker (không dùng gói `docker.io` của Ubuntu):
    ```bash
-   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+   sudo apt install -y ca-certificates curl git
+   sudo install -m 0755 -d /etc/apt/keyrings
+   sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" | sudo tee /etc/apt/sources.list.d/docker.list
+   sudo apt update
+   sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+   sudo usermod -aG docker $USER   # đăng xuất rồi đăng nhập lại để có hiệu lực
+   docker version && docker compose version
    ```
-3. Đặt reverse proxy HTTPS (Nginx hoặc Caddy) trỏ tới `127.0.0.1:8080`. Bắt buộc có HTTPS vì cookie đăng nhập dùng `Secure` khi chạy production.
+
+### 2.2. Lấy mã nguồn và cấu hình
+```bash
+sudo mkdir -p /opt/luyenthitoeic && sudo chown $USER: /opt/luyenthitoeic
+git clone --branch master <địa-chỉ-repo> /opt/luyenthitoeic
+cd /opt/luyenthitoeic
+cp deploy/env.prod.example .env.prod
+chmod 600 .env.prod
+openssl rand -hex 24   # dán vào POSTGRES_PASSWORD
+openssl rand -hex 32   # dán vào JWT_SECRET
+nano .env.prod         # điền DOMAIN, hai giá trị trên, SEED_TEACHER_EMAIL, SEED_TEACHER_PASSWORD (>= 12 ký tự), GEMINI_API_KEY nếu có
+```
+
+### 2.3. Khởi động
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+docker compose -f docker-compose.prod.yml --env-file .env.prod ps
+docker compose -f docker-compose.prod.yml --env-file .env.prod logs migrate     # phải kết thúc bằng seed thành công
+docker compose -f docker-compose.prod.yml --env-file .env.prod logs -f caddy    # chờ dòng "certificate obtained successfully"
+```
+Lần build đầu mất vài phút. Nếu Caddy không xin được chứng chỉ, kiểm tra bản ghi DNS và cổng 80, 443 đã mở.
+
+Để gõ ngắn hơn ở các lệnh sau: `alias dc='docker compose -f docker-compose.prod.yml --env-file .env.prod'`.
+
+### 2.4. Nạp ngân hàng câu hỏi và lời giải thích đã duyệt
+Trên máy phát triển (có CSDL nguồn), xuất gói rồi chép lên máy chủ:
+```bash
+cd backend && npm run export:bank          # ghi data/bank/<ngày>.json, chỉ gồm câu chưa lưu trữ và lời giải thích APPROVED
+scp ../data/bank/<ngày>.json <user>@<ten-mien>:/opt/luyenthitoeic/data/bank/
+```
+Trên máy chủ:
+```bash
+mkdir -p data/bank   # trước lệnh scp ở trên nếu thư mục chưa có
+dc run --rm -v "$PWD/data:/data:ro" backend npm run import:bank -- /data/bank/<ngày>.json
+```
+- Kiểm tra toàn bộ file trước khi nạp; có lỗi thì không nạp gì. Nạp trong một giao dịch.
+- Câu hỏi đã có (cùng nội dung và đoạn văn) và lời giải thích đã có (cùng câu, lựa chọn, phiên bản prompt) được bỏ qua, nên chạy lại không tạo bản trùng.
+- Lời giải thích gắn với câu theo nội dung câu và tiêu đề đoạn văn, vì mã `uuid` ở hai CSDL khác nhau. Được nạp với trạng thái APPROVED, giữ thời điểm duyệt; người duyệt để trống vì tài khoản đó không có ở CSDL đích.
+- Chỉ nạp câu hỏi từ file JSON theo định dạng của `data/sample-questions.json`: `dc run --rm -v "$PWD/data:/data:ro" backend npm run import:questions -- /data/<file>.json`.
+
+### 2.5. Sao lưu hằng ngày
+```bash
+sudo mkdir -p /var/backups/luyenthitoeic && sudo chown $USER: /var/backups/luyenthitoeic
+deploy/backup-db.sh                      # chạy thử một lần, in đường dẫn và dung lượng bản sao lưu
+crontab -e
+```
+Thêm dòng sau (02:30 mỗi ngày, giữ 14 ngày, ghi log):
+```
+30 2 * * * /opt/luyenthitoeic/deploy/backup-db.sh >> /var/backups/luyenthitoeic/backup.log 2>&1
+```
+- Script ghi ra file tạm, kiểm tra bằng `pg_restore --list`, rồi mới đổi tên. Lỗi thì thoát mã khác 0 và ghi vào log.
+- Đổi thư mục và số ngày giữ bằng `BACKUP_DIR`, `KEEP_DAYS`.
+- Bản sao lưu nằm trên cùng máy chủ chưa đủ an toàn. Chép ra nơi khác, ví dụ thêm dòng cron thứ hai: `0 3 * * * rsync -a /var/backups/luyenthitoeic/ <user>@<máy-khác>:backups/luyenthitoeic/`.
+- Khôi phục (ghi đè dữ liệu hiện tại, script hỏi xác nhận và dừng backend trong lúc khôi phục):
+  ```bash
+  deploy/restore-db.sh /var/backups/luyenthitoeic/toeic-<ngày>_<giờ>.dump
+  ```
+- Thử khôi phục định kỳ, vì bản sao lưu chưa từng khôi phục thì chưa thể tin cậy.
+
+### 2.6. Kiểm tra sau deploy
+Chạy smoke test từ máy chủ hoặc máy cá nhân:
+```bash
+BASE_URL=https://<ten-mien> TEACHER_EMAIL=<email> TEACHER_PASSWORD=<mật khẩu> deploy/smoke-test.sh
+```
+Script kiểm tra: HTTP chuyển sang HTTPS; header HSTS, `X-Frame-Options`, `X-Content-Type-Options`; `/api/health`; API giáo viên trả 401 khi chưa đăng nhập; cookie đăng nhập có `HttpOnly`, `Secure`, `SameSite=Lax`; đăng ký kèm `role: "TEACHER"` bị từ chối; học viên nhận 403 ở API giáo viên; nếu đã có đề xuất bản: làm bài, đề không chứa đáp án, lưu nháp, nộp, nộp lần hai bị từ chối, xem kết quả. Script tạo một học viên thử `smoke-<thời điểm>@example.com`.
+
+Kết quả chạy thử trên máy phát triển với `DOMAIN=localhost`: xem `DEVLOG.md`, mục P3.2.
+
+Checklist làm tay trên trình duyệt:
+- [ ] Mở `https://<ten-mien>`, trình duyệt không cảnh báo chứng chỉ.
+- [ ] `deploy/smoke-test.sh` báo 0 lỗi.
+- [ ] Đăng nhập giáo viên. Nếu mật khẩu seed đã từng dùng ở nơi khác thì đổi.
+- [ ] Trang giáo viên: ngân hàng câu hỏi hiện đủ số câu đã nạp; tạo đề, xuất bản; thống kê lớp mở được; hàng đợi duyệt giải thích mở được.
+- [ ] Đăng ký học viên mới, làm bài, tự lưu, tải lại trang vẫn còn bài đã chọn, nộp bài, xem kết quả.
+- [ ] Ở câu chọn sai, bấm giải thích: hiện lời giải thích đã duyệt, hoặc giải thích soạn sẵn kèm thông báo chưa có giải thích AI.
+- [ ] Nhận xét AI trên trang kết quả hiện ra. Có `GEMINI_API_KEY` thì nguồn là AI; không có thì là nhận xét dựng từ thống kê.
+- [ ] Mở công cụ nhà phát triển, cookie `access_token` có `HttpOnly`, `Secure`, `SameSite=Lax`.
+- [ ] Học viên mở `/teacher/stats` bị chuyển đi.
+- [ ] Đăng nhập sai 5 lần với cùng một email: lần thứ 6 nhận thông báo khóa 15 phút; email khác vẫn đăng nhập được.
+- [ ] `deploy/backup-db.sh` chạy được; khôi phục thử một lần (có thể trên một VPS khác hoặc máy phát triển).
+- [ ] `git ls-files` không có `.env.prod`.
+
+### 2.7. Cập nhật phiên bản mới
+```bash
+cd /opt/luyenthitoeic
+deploy/backup-db.sh          # sao lưu trước, nhất là khi có migration
+git pull
+dc up -d --build             # migrate chạy trước, backend khởi động lại sau khi migrate thành công
+dc image prune -f            # xóa image cũ
+```
 
 ## 3. Biến môi trường backend
 | Biến | Bắt buộc | Ghi chú |
@@ -71,40 +164,52 @@ Trình duyệt chỉ gọi tên miền Vercel, nên cookie đăng nhập là coo
 **Chọn model:** ngày 2026-11-01, `gemini-3.8-flash` và `gemini-flash-latest` không phản hồi sau 40 đến 75 giây, `gemini-3.7-flash` và `gemini-3.6-flash` trả 503. `gemini-3.5-flash` phản hồi trong vài giây nhưng có lúc trả 503, và gói miễn phí chỉ cho 20 lượt mỗi ngày trên model này. `gemini-3.5-flash-lite` có hạn mức riêng, phản hồi khoảng 2 giây; hạn mức của nó chưa được đo. Học viên không gọi AI để đọc lời giải thích, nên hết hạn mức chỉ làm script sinh sẵn dừng lại và nhận xét sau bài chuyển sang bản dựng từ thống kê; học viên vẫn đọc được các lời giải thích đã duyệt. Đo lại trước khi đổi model.
 
 **`TRUST_PROXY_HOPS`** là số proxy đứng trước backend, dùng để lấy đúng IP cho giới hạn tốc độ:
-- VPS: `2` (reverse proxy, Next.js).
-- Vercel và Render: `2` (Vercel, Render). Giá trị này chỉ ảnh hưởng tới giới hạn theo IP. Đăng nhập được giới hạn theo email nên không phụ thuộc vào nó.
+- VPS: `2`, đã đặt cố định trong `docker-compose.prod.yml`. Chuỗi là client → Caddy → Next.js → backend. Caddy ghi đè `X-Forwarded-For` bằng IP thật của client (không tin header client tự gửi), Next.js nối thêm IP của Caddy, nên backend tin 2 bước để lấy IP client. Kết quả kiểm chứng: xem mục 2.6.
+- Vercel và Render: `2` (Vercel, Render). Giá trị này chỉ ảnh hưởng tới giới hạn theo IP. Đăng nhập được giới hạn và khóa theo email nên không phụ thuộc vào nó.
 
 ## 4. Migration khi deploy
 - Chỉ dùng `npx prisma migrate deploy`. Không dùng `migrate dev` ở production.
-- Migration chạy trước khi bản mới nhận truy cập: Pre-Deploy Command trên Render, dịch vụ `migrate` trên VPS.
+- Migration chạy trước khi bản mới nhận truy cập: dịch vụ `migrate` trên VPS (backend chỉ khởi động khi `migrate` thành công), Pre-Deploy Command hoặc `start:render` trên Render.
 - Sao lưu CSDL trước migration có xóa hoặc đổi cột.
 - Thay đổi lớn nên chia hai đợt: thêm cột mới, deploy, rồi mới xóa cột cũ.
 
-## 5. Sao lưu CSDL
-Trên VPS, tạo bản sao lưu:
-```bash
-docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T postgres \
-  pg_dump -U toeic -d toeic --format=custom > backup-$(date +%F).dump
-```
+## 5. Lỗi thường gặp
+| Hiện tượng | Nguyên nhân thường gặp |
+|---|---|
+| Caddy báo không xin được chứng chỉ | Bản ghi DNS chưa trỏ đúng hoặc chưa lan truyền; cổng 80 hoặc 443 bị chặn ở tường lửa của nhà cung cấp VPS |
+| `migrate` thoát lỗi, backend không chạy | `SEED_TEACHER_PASSWORD` dưới 12 ký tự hoặc là giá trị mẫu; xem `dc logs migrate` |
+| Đăng nhập thành công nhưng tải lại trang bị đăng xuất | Truy cập bằng HTTP hoặc bằng IP thay vì tên miền, cookie `Secure` không được gửi |
+| Lỗi CORS khi gọi API | `DOMAIN` không khớp địa chỉ đang mở trên trình duyệt |
 
-Khôi phục:
-```bash
-docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T postgres \
-  pg_restore -U toeic -d toeic --clean --if-exists < backup-YYYY-MM-DD.dump
-```
+## 6. Bản demo cũ: Vercel và Render
+### Bản đang chạy
+| Thành phần | Địa chỉ | Gói |
+|---|---|---|
+| Frontend | https://luyenthitoeic-delta.vercel.app | Vercel |
+| Backend | https://luyenthitoeic-backend.onrender.com | Render Free, Singapore |
+| CSDL | `luyenthitoeic-db` | Render Postgres Free, Singapore |
 
-- Đặt lịch hằng ngày bằng cron và giữ bản sao ở nơi khác máy chủ.
-- Trên Render, bản sao lưu tự động phụ thuộc gói dịch vụ; kiểm tra trước khi dùng dữ liệu thật.
-- Thử khôi phục định kỳ, vì bản sao lưu chưa từng khôi phục thì chưa thể tin cậy.
+- Backend tự deploy khi push lên `master`.
+- Frontend tự deploy khi push lên `master`, mỗi PR có bản xem trước. Root Directory của dự án Vercel là `frontend`.
+- Tên `luyenthitoeic.vercel.app` thuộc về người khác. `FRONTEND_ORIGIN` phải là địa chỉ thật ở bảng trên.
+- Mật khẩu giáo viên xem ở biến `SEED_TEACHER_PASSWORD` trên trang Environment của service Render.
+- Khi đặt biến trên Vercel bằng PowerShell, dùng `vercel env add TEN production --value "giá trị"`. Không truyền qua pipe vì PowerShell làm sai giá trị.
+- Gói miễn phí của Render có giới hạn về ngủ dịch vụ và thời hạn CSDL. Kiểm tra điều khoản hiện tại trước ngày demo.
+- Workflow `keep-awake.yml` gọi `/api/health` mỗi 10 phút để backend không ngủ. Lịch của GitHub có thể trễ nên thỉnh thoảng vẫn có lần khởi động nguội; khi đó frontend tự thử lại và báo máy chủ đang khởi động. GitHub tắt lịch sau 60 ngày repo không có hoạt động. Chạy suốt tháng dùng khoảng 720–744 trong 750 giờ miễn phí, nên không đủ cho service thứ hai trong cùng workspace. Trước ngày demo, chạy tay workflow này và mở trang một lần.
 
-## 6. Checklist sau deploy
-- [ ] `GET /api/health` trả `{"status":"ok","database":"up"}`.
-- [ ] Mở trang bằng HTTPS, trình duyệt không cảnh báo.
-- [ ] Cookie `access_token` có `HttpOnly`, `Secure`, `SameSite=Lax`.
-- [ ] Đăng ký học viên mới, gửi thêm trường `role: "TEACHER"` phải bị từ chối.
-- [ ] Giáo viên đăng nhập được và đổi mật khẩu seed nếu đã từng dùng chung.
-- [ ] Tạo đề, xuất bản, học viên làm bài, tự lưu, tải lại trang vẫn còn bài, nộp bài, xem kết quả.
-- [ ] Học viên mở `/teacher/stats` bị chuyển đi; gọi API giáo viên nhận 403.
-- [ ] Đăng nhập sai 11 lần trong một phút với cùng một email nhận 429, còn email khác vẫn đăng nhập được.
-- [ ] `git ls-files` không có file `.env` thật.
-- [ ] Chạy thử một lần sao lưu và khôi phục.
+
+### Backend và CSDL trên Render
+1. Tạo PostgreSQL trên Render và lấy Internal Database URL.
+2. Tạo Web Service kiểu Docker, Root Directory là `backend`.
+3. Gói trả phí: Pre-Deploy Command là `npx prisma migrate deploy && npm run seed`. Gói miễn phí không có bước này, nên đặt Docker Command là `npm run start:render`.
+4. Health Check Path: `/api/health`.
+5. Đặt biến môi trường theo bảng ở mục 3.
+
+### Frontend trên Vercel
+1. Import repo, Root Directory là `frontend`.
+2. Đặt `BACKEND_URL` là địa chỉ Render, ví dụ `https://ten-dich-vu.onrender.com`.
+3. Mỗi lần đổi `BACKEND_URL` phải build lại vì Next.js ghi rewrite vào bản build.
+
+Trình duyệt chỉ gọi tên miền Vercel, nên cookie đăng nhập là cookie cùng nguồn.
+
+Sao lưu trên Render phụ thuộc gói dịch vụ; kiểm tra trước khi dùng dữ liệu thật.

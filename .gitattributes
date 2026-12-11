@@ -1,0 +1,3 @@
+# Script shell phải giữ LF để chạy được trên Ubuntu khi clone từ máy Windows
+*.sh text eol=lf
+deploy/Caddyfile text eol=lf

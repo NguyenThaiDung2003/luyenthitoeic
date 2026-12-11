@@ -23,6 +23,8 @@
     "seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate",
     "import:questions": "tsx scripts/import-questions.ts",
+    "export:bank": "tsx scripts/export-bank.ts",
+    "import:bank": "tsx scripts/import-bank.ts",
     "eval:export": "tsx scripts/eval-export.ts",
     "eval:report": "tsx scripts/eval-report.ts",
     "generate:questions": "tsx scripts/generate-questions.ts",

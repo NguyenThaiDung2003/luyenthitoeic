@@ -58,6 +58,7 @@ Trình duyệt chỉ gọi tên miền Vercel, nên cookie đăng nhập là coo
 | `FRONTEND_ORIGIN` | Có | Địa chỉ công khai của frontend |
 | `TRUST_PROXY_HOPS` | Có | Xem bên dưới |
 | `AUTH_RATE_LIMIT` | Không | Mặc định 10 lần mỗi phút |
+| `LOGIN_MAX_FAILURES`, `LOGIN_FAILURE_WINDOW_MINUTES`, `LOGIN_LOCK_MINUTES` | Không | Khóa tạm một email sau số lần đăng nhập sai trong cửa sổ; mặc định 5 lần, 15 phút, khóa 15 phút |
 | `GLOBAL_RATE_LIMIT` | Không | Mặc định 300 lần mỗi phút |
 | `SEED_TEACHER_EMAIL`, `SEED_TEACHER_PASSWORD` | Khi seed | Mật khẩu ít nhất 12 ký tự |
 | `GEMINI_API_KEY` | Không | Tạo ở Google AI Studio. Backend chỉ gọi AI để sinh nhận xét sau bài; thiếu khóa thì học viên nhận nhận xét dựng từ thống kê. Lời giải thích đáp án được sinh sẵn bằng `npm run generate:explanations` |

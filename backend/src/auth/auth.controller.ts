@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Post, Res, UseGuards } from '@nestjs/c
 import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Response } from 'express';
 import { LoginDto, RegisterDto } from './auth.dto.js';
-import { AuthService } from './auth.service.js';
+import { AuthService, LoginLockedException } from './auth.service.js';
 import { type AuthUser, CurrentUser, Public } from './decorators.js';
 import { ACCESS_TOKEN_COOKIE } from './guards.js';
 import { LoginThrottleGuard } from './login-throttle.guard.js';
@@ -46,9 +46,17 @@ export class AuthController {
   @HttpCode(200)
   @Post('login')
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
-    const { token, user } = await this.auth.login(dto);
-    setSessionCookie(response, token);
-    return { user };
+    try {
+      const { token, user } = await this.auth.login(dto);
+      setSessionCookie(response, token);
+      return { user };
+    } catch (error) {
+      // Báo cho trình duyệt và công cụ tự động biết khi nào được thử lại
+      if (error instanceof LoginLockedException) {
+        response.setHeader('Retry-After', String(error.retryAfterSeconds));
+      }
+      throw error;
+    }
   }
 
   @HttpCode(200)

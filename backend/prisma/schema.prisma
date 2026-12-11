@@ -295,3 +295,14 @@ model AttemptFeedback {
 
   @@map("attempt_feedback")
 }
+
+// Số lần đăng nhập sai theo email để khóa tạm tài khoản.
+// Gắn với chuỗi email, không gắn users.id, để email chưa đăng ký bị đếm và khóa y như email có thật
+model LoginFailure {
+  email       String    @id
+  failCount   Int       @map("fail_count")
+  windowStart DateTime  @map("window_start") @db.Timestamptz
+  lockedUntil DateTime? @map("locked_until") @db.Timestamptz
+
+  @@map("login_failures")
+}

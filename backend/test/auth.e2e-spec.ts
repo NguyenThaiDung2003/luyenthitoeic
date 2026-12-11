@@ -189,4 +189,105 @@ describe('Xác thực và phân quyền (e2e)', () => {
       await fresh.app.close();
     }
   });
+
+  describe('khóa tạm theo tài khoản khi đăng nhập sai nhiều lần', () => {
+    const login = (email: string, password: string) =>
+      context.http().post('/api/auth/login').send({ email, password });
+
+    // Lần sai thứ 1 đến 5 trả 401, lần thứ 6 bị khóa
+    async function failTimes(email: string, times: number) {
+      for (let i = 0; i < times; i += 1) await login(email, 'mat-khau-sai').expect(401);
+    }
+
+    it('khóa sau 5 lần sai, kể cả khi lần sau nhập đúng mật khẩu', async () => {
+      const user = await createUser(context);
+      await failTimes(user.email, 5);
+
+      const locked = await login(user.email, PASSWORD).expect(429);
+      expect(locked.body.message).toBe('Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.');
+      expect(Number(locked.headers['retry-after'])).toBeGreaterThan(14 * 60);
+      expect(Number(locked.headers['retry-after'])).toBeLessThanOrEqual(15 * 60);
+      expect(locked.headers['set-cookie']).toBeUndefined();
+    });
+
+    it('email không tồn tại cho cùng chuỗi phản hồi, không lộ email nào đã đăng ký', async () => {
+      const user = await createUser(context);
+      const unknown = 'chua-dang-ky@example.com';
+      const statuses = async (email: string) => {
+        const result: number[] = [];
+        for (let i = 0; i < 6; i += 1) result.push((await login(email, 'mat-khau-sai')).status);
+        return result;
+      };
+
+      expect(await statuses(user.email)).toEqual([401, 401, 401, 401, 401, 429]);
+      expect(await statuses(unknown)).toEqual([401, 401, 401, 401, 401, 429]);
+      const [existing, missing] = await Promise.all([login(user.email, PASSWORD), login(unknown, PASSWORD)]);
+      expect(existing.status).toBe(429);
+      expect(missing.body.message).toBe(existing.body.message);
+    });
+
+    it('đăng nhập đúng trước khi bị khóa thì đếm lại từ đầu', async () => {
+      const user = await createUser(context);
+      await failTimes(user.email, 4);
+      await login(user.email, PASSWORD).expect(200);
+
+      await failTimes(user.email, 4);
+      await login(user.email, PASSWORD).expect(200);
+    });
+
+    it('lần sai đã quá 15 phút không còn được tính', async () => {
+      const user = await createUser(context);
+      await failTimes(user.email, 4);
+      await context.prisma.loginFailure.update({
+        where: { email: user.email },
+        data: { windowStart: new Date(Date.now() - 16 * 60_000) },
+      });
+
+      await failTimes(user.email, 1);
+      const record = await context.prisma.loginFailure.findUniqueOrThrow({ where: { email: user.email } });
+      expect(record.failCount).toBe(1);
+      expect(record.lockedUntil).toBeNull();
+      await login(user.email, PASSWORD).expect(200);
+    });
+
+    it('hết thời gian khóa thì đăng nhập lại được', async () => {
+      const user = await createUser(context);
+      await failTimes(user.email, 5);
+      await login(user.email, PASSWORD).expect(429);
+
+      await context.prisma.loginFailure.update({
+        where: { email: user.email },
+        data: { lockedUntil: new Date(Date.now() - 1000) },
+      });
+      await login(user.email, PASSWORD).expect(200);
+      expect(await context.prisma.loginFailure.findUnique({ where: { email: user.email } })).toBeNull();
+    });
+
+    it('email viết hoa hoặc có khoảng trắng dùng chung bộ đếm', async () => {
+      const user = await createUser(context);
+      await failTimes(user.email.toUpperCase(), 3);
+      await failTimes(`  ${user.email}  `, 2);
+
+      await login(user.email, PASSWORD).expect(429);
+    });
+
+    it('nhiều lần sai gửi song song vẫn được đếm đủ', async () => {
+      const user = await createUser(context);
+      const responses = await Promise.all(
+        Array.from({ length: 8 }, () => login(user.email, 'mat-khau-sai')),
+      );
+      // Tùy thứ tự xử lý, yêu cầu đến sau khi khóa đã ghi sẽ nhận 429 thay vì 401
+      expect(responses.every((response) => [401, 429].includes(response.status))).toBe(true);
+
+      await login(user.email, PASSWORD).expect(429);
+    });
+
+    it('không ảnh hưởng tới tài khoản khác', async () => {
+      const victim = await createUser(context);
+      const other = await createUser(context);
+      await failTimes(victim.email, 5);
+
+      await login(other.email, PASSWORD).expect(200);
+    });
+  });
 });

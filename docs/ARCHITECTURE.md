@@ -13,6 +13,7 @@ Trình duyệt ──> Next.js (cổng 3002) ──/api/* (rewrite)──> NestJ
 ## 2. Xác thực
 - Đăng nhập trả JWT trong cookie `access_token` có `HttpOnly`, `SameSite=Lax`, và `Secure` khi chạy production. JavaScript trên trang không đọc được token.
 - Backend cũng nhận header `Authorization: Bearer`, dùng cho test và công cụ dòng lệnh.
+- Đăng nhập sai `LOGIN_MAX_FAILURES` lần (mặc định 5) trong 15 phút thì email bị khóa 15 phút, trả 429 kèm `Retry-After`, kể cả khi sau đó nhập đúng mật khẩu. Bộ đếm lưu ở bảng `login_failures` để còn sau khi khởi động lại; ghi một lần sai bằng một câu `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` nên yêu cầu đồng thời không đếm hụt. Kiểm tra khóa chạy trước khi tìm người dùng nên email có thật hay không cho cùng phản hồi.
 - `JwtAuthGuard` và `RolesGuard` đăng ký toàn cục: mọi endpoint mặc định cần đăng nhập, endpoint công khai phải khai báo `@Public()` rõ ràng.
 
 ## 3. ERD
@@ -50,6 +51,7 @@ erDiagram
 | `ai_usage` | Số lượt gọi AI mỗi ngày của từng người (ngày giờ Việt Nam) | Khóa chính (`user_id`, `date`), `count`; từ P2.1 dùng để giới hạn số lần sinh nhận xét sau bài |
 | `attempt_feedback` | Nhận xét của AI cho một lượt đã nộp, dùng làm cache | Khóa chính `attempt_id` (xóa theo lượt), `content`, `model`, `prompt_version`, `input_tokens`, `output_tokens` |
 | `ai_explanation_feedback` | Phản hồi hữu ích hay không | Khóa chính (`explanation_id`, `user_id`), `helpful` |
+| `login_failures` | Số lần đăng nhập sai theo email để khóa tạm | Khóa chính `email` (chuỗi đã chuẩn hóa, không là khóa ngoại tới `users` để email chưa đăng ký bị xử lý như email có thật), `fail_count`, `window_start`, `locked_until` |
 
 ## 5. Quan hệ
 - `topics` 1-n `questions`: mỗi câu có đúng một chủ đề, nhờ đó thống kê điểm yếu không bị đếm trùng.

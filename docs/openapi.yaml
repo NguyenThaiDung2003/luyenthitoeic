@@ -57,7 +57,15 @@ paths:
       responses:
         '200': { description: Thành công và đặt cookie }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '429': { description: Thử quá nhiều lần }
+        '429':
+          description: >-
+            Thử quá nhiều lần (giới hạn theo email, theo IP) hoặc email bị khóa tạm sau
+            LOGIN_MAX_FAILURES lần sai trong LOGIN_FAILURE_WINDOW_MINUTES phút. Email chưa đăng ký
+            bị khóa y như email có thật.
+          headers:
+            Retry-After:
+              description: Số giây còn bị khóa, chỉ có khi email bị khóa tạm
+              schema: { type: integer }
   /auth/refresh:
     post:
       tags: [auth]

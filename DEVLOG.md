@@ -1,5 +1,30 @@
 # Nhật ký phát triển
 
+## 2026-12-11: P3.1. Khóa tạm đăng nhập theo tài khoản khi sai nhiều lần
+
+**Đã làm**
+- Bảng mới `login_failures` (model `LoginFailure`, migration `20261211082937_login_failures`): `email` (khóa chính), `fail_count`, `window_start`, `locked_until`.
+- `AuthService.login`:
+  - kiểm tra khóa trước khi tìm người dùng;
+  - sai thì ghi một lần sai bằng `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`, đủ ngưỡng thì đặt `locked_until` và đếm lại từ 0;
+  - đúng thì xóa bộ đếm;
+  - dọn dòng quá 1 ngày đã hết khóa.
+- Email đang bị khóa trả 429 "Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau N phút." (`LoginLockedException`); controller đặt header `Retry-After`.
+- `src/auth/login-lockout.ts`: đọc `LOGIN_MAX_FAILURES`, `LOGIN_FAILURE_WINDOW_MINUTES`, `LOGIN_LOCK_MINUTES` (mặc định 5, 15, 15), tính số giây còn khóa, dựng thông báo.
+- Test: `login-lockout.spec.ts` (6 ca), `auth.e2e-spec.ts` thêm nhóm 8 ca; `resetDatabase` xóa thêm `login_failures`.
+- Tài liệu: `SECURITY_REVIEW.md` (lỗi đã sửa, đánh đổi khóa 15 phút, lý do chưa sửa hai vấn đề mức Trung bình còn lại), `ARCHITECTURE.md`, `openapi.yaml`, `DEPLOYMENT.md`, `.env.example`.
+
+**Quyết định**
+- Bộ đếm gắn với chuỗi email, không phải khóa ngoại tới `users`, để email chưa đăng ký đi đúng cùng đường và nhận cùng phản hồi.
+- Lưu trong PostgreSQL thay vì bộ nhớ vì backend trên Render khởi động lại khi deploy hoặc ngủ.
+- Giữ giới hạn 10 lần mỗi phút theo email và giới hạn theo IP; chúng chặn các yêu cầu song song cùng vượt bước kiểm tra khóa trước khi lần sai đầu được ghi.
+- Chương 4 vẫn ghi 13 bảng; ERD và Bảng 4.2 sẽ cập nhật thành 14 bảng ở P3.5.
+
+**Kiểm tra**
+- `npm test`: backend 346, frontend 32, đều qua.
+- Lần chạy toàn bộ đầu tiên, cả 7 file test frontend lỗi khi nạp (`Cannot read properties of undefined (reading 'config')`). Không sửa gì, chạy lại 4 lần đều qua; P3.1 không đụng tới frontend.
+- `npm run lint`: chỉ còn 3 cảnh báo cũ.
+
 ## 2026-12-10: P2.5. Chương 4 mục 4.1 "Thiết kế kiến trúc" và 4.2 "Thiết kế chi tiết"
 
 **Đã làm**

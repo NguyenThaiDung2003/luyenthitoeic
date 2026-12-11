@@ -1,6 +1,6 @@
 # Rà soát bảo mật
 
-Ngày rà soát: 2026-11-01. Phạm vi: toàn bộ API backend, cấu hình frontend, dependency, tệp theo dõi trong git.
+Ngày rà soát: 2026-11-01, cập nhật 2026-12-11 (khóa tạm đăng nhập theo tài khoản). Phạm vi: toàn bộ API backend, cấu hình frontend, dependency, tệp theo dõi trong git.
 
 ## 1. Cách rà soát
 - Đọc mã từng controller, service, guard và DTO.
@@ -18,13 +18,14 @@ Ngày rà soát: 2026-11-01. Phạm vi: toàn bộ API backend, cấu hình fron
 | Trung bình | Frontend thiếu header chống nhúng trang và đoán kiểu nội dung | Thêm `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` |
 | Thấp | `@nestjs/mau` không dùng nhưng kéo theo gói có cảnh báo cao | Gỡ khỏi dependency |
 | Cao | Kiểm tra sau deploy cho thấy 12 lần đăng nhập sai qua Vercel không bị chặn, vì Vercel ra Internet bằng nhiều IP nên giới hạn theo IP không có tác dụng | Thêm giới hạn theo email cho `POST /auth/login` |
+| Trung bình | Chưa khóa theo tài khoản khi đăng nhập sai nhiều lần: giới hạn theo email đếm mọi yêu cầu chứ không riêng lần sai, tự mở sau 1 phút (khoảng 14.400 lần thử mỗi ngày cho một tài khoản) và nằm trong bộ nhớ nên mất khi backend khởi động lại | Sai 5 lần trong 15 phút thì email bị khóa 15 phút, trả 429 kèm `Retry-After`, kể cả khi sau đó nhập đúng mật khẩu (ngưỡng đổi bằng `LOGIN_MAX_FAILURES`, `LOGIN_FAILURE_WINDOW_MINUTES`, `LOGIN_LOCK_MINUTES`). Bộ đếm lưu ở bảng `login_failures` theo chuỗi email, không theo `users.id`, và được kiểm tra trước khi tìm người dùng, nên email chưa đăng ký nhận đúng cùng chuỗi phản hồi; ghi lần sai bằng một câu SQL nguyên tử. Test: `backend/test/auth.e2e-spec.ts`, nhóm "khóa tạm theo tài khoản" (8 ca, gồm ca so sánh email có thật và không có thật, ca gửi song song) |
 
 ## 3. Lỗi còn mở
 | Mức | Vấn đề | Đề xuất |
 |---|---|---|
-| Trung bình | Giới hạn theo email có thể bị lợi dụng để tạm khóa đăng nhập của người khác trong tối đa 1 phút | Chấp nhận vì thời gian khóa ngắn |
-| Trung bình | Giới hạn theo IP cho đăng ký và API chung không tin cậy được khi đi qua Vercel | Thêm bộ đếm theo tài khoản hoặc đặt tường lửa trước backend |
-| Trung bình | Đăng xuất chỉ xóa cookie; token đã bị sao chép vẫn dùng được tới khi hết hạn (2 giờ) | Thêm danh sách thu hồi nếu cần |
+| Trung bình | Biết email của người khác thì có thể cố ý sai 5 lần để khóa đăng nhập của họ 15 phút (trước P3.1 là tối đa 1 phút) | Chấp nhận: đây là đánh đổi của mọi cơ chế khóa theo tài khoản, thời gian khóa có hạn và thông báo ghi rõ thời gian chờ. Cách giảm triệt để hơn là CAPTCHA sau vài lần sai hoặc mở khóa qua email, cả hai cần thêm thư viện hoặc dịch vụ gửi thư nên chưa làm |
+| Trung bình | Giới hạn theo IP cho đăng ký và API chung không tin cậy được khi đi qua Vercel | Chưa sửa vì nguyên nhân nằm ở hạ tầng: Vercel chuyển tiếp từ nhiều IP nên backend không thấy IP thật của người dùng, sửa trong mã không khắc phục được. Phần đăng nhập đã được bù bằng khóa theo tài khoản. Hướng sửa: đặt `TRUST_PROXY_HOPS` đúng số proxy và đưa giới hạn lên reverse proxy hoặc tường lửa trước backend khi triển khai (P3.2) |
+| Trung bình | Đăng xuất chỉ xóa cookie; token đã bị sao chép vẫn dùng được tới khi hết hạn (2 giờ) | Chưa sửa vì thu hồi token cần một danh sách thu hồi được tra ở mọi yêu cầu, tức thêm một truy vấn CSDL cho mỗi lần gọi API và bỏ mất ưu điểm không lưu phiên của JWT. Rủi ro đã bị giới hạn: token nằm trong cookie `HttpOnly` nên script trên trang không đọc được, và chỉ sống 2 giờ. Hướng sửa nếu cần: thêm cột `token_version` vào `users`, tăng khi đăng xuất và so trong `JwtAuthGuard` |
 | Thấp | Vai trò trong token cũ có hiệu lực tới khi hết hạn nếu bị đổi | Thời hạn token ngắn đã giới hạn rủi ro |
 | Thấp | Sửa đáp án đúng của câu hỏi ảnh hưởng tới lượt đang làm chưa chấm | Khóa sửa đáp án nếu câu thuộc đề đã xuất bản |
 | Thấp | Mọi giáo viên quản lý được mọi đề và câu hỏi | Phù hợp với một đơn vị đào tạo; cần phân quyền nếu nhiều đơn vị |
@@ -46,7 +47,7 @@ Ngày rà soát: 2026-11-01. Phạm vi: toàn bộ API backend, cấu hình fron
 | Quyền từng endpoint | Đạt | 37 endpoint cần đăng nhập đều trả 401 khi chưa đăng nhập; endpoint theo vai trò đều trả 403 khi sai vai trò |
 | Lộ đáp án | Đạt | Đề thi dùng `select` liệt kê trường được phép; test đọc mọi endpoint trước khi nộp |
 | Injection | Đạt | Prisma và `$queryRaw` dạng template đều tham số hóa; id kiểm tra UUID; có test chuỗi tấn công SQL |
-| Giới hạn tốc độ | Đạt một phần | Đăng nhập: 10 lần mỗi phút theo email; đăng ký: 10 lần mỗi phút theo IP; toàn cục: 300 lần mỗi phút theo IP; xem mục 3 |
+| Giới hạn tốc độ | Đạt một phần | Đăng nhập: 10 lần mỗi phút theo email, khóa 15 phút sau 5 lần sai trong 15 phút; đăng ký: 10 lần mỗi phút theo IP; toàn cục: 300 lần mỗi phút theo IP; xem mục 3 |
 | Lộ khóa | Đạt | `.env` không được theo dõi; khóa chỉ đọc từ biến môi trường |
 | CORS | Đạt | Chỉ `FRONTEND_ORIGIN`; có test nguồn lạ |
 | CSRF | Đạt | Cookie `SameSite=Lax`, thao tác ghi không dùng GET |

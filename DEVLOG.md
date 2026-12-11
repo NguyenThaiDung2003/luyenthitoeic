@@ -1,5 +1,26 @@
 # Nhật ký phát triển
 
+## 2026-12-11: P3.3. Kịch bản đo hiệu năng
+
+**Đã làm**
+- `perf/load-test.js` (k6, chạy bằng image `grafana/k6`, không thêm gói npm): bốn kịch bản nối tiếp khoảng 9 phút. Lưu nháp với 20 rồi 50 người (mỗi người lưu mỗi 5 giây, 3 phút), 20 người nộp bài cùng lúc, 20 người gọi bốn API thống kê trong 1 phút. Mỗi yêu cầu gắn tag `op`, ngưỡng khai báo theo từng cặp kịch bản và thao tác để có p50, p95, p99, tỷ lệ lỗi riêng.
+- `src/perf/perf-data.ts` và `scripts/perf-data.ts` (`perf:setup`, `perf:cleanup`): 50 học viên `@perf.test`, 2 đề `[PERF]`, 5 lượt lịch sử mỗi học viên (chấm bằng `gradeAnswers`), 20 lượt đang làm để đo nộp bài, JWT ký sẵn để không vướng giới hạn đăng nhập theo IP. Cleanup xóa theo thứ tự ràng buộc, chỉ dữ liệu test.
+- `src/perf/perf-report.ts` và `scripts/perf-report.ts` (`perf:report`): từ JSON của k6 và `perf/server.json` ghi `docs/perf-results.md`, `report/tables/perf.tex` (`table:perf`).
+- Test: `perf-data.spec.ts` (4), `perf-report.spec.ts` (5), `test/perf-data.e2e-spec.ts` (3, gồm dùng token ký sẵn gọi API thật và cleanup giữ nguyên dữ liệu thật).
+- `docs/DEPLOYMENT.md` mục 2.8 "Đo hiệu năng", `perf/README.md`, `perf/server.example.json`; `.gitignore` bỏ qua `perf/perf-data.json` (chứa token); Dockerfile chép thêm `scoring.ts`, `perf-data.ts`.
+- **Sửa lỗi phát hiện khi đo:** 2/326 yêu cầu `GET /stats/me/trend` trả 500. Log Next.js báo `ECONNRESET` khi chuyển tiếp sang backend: Node đóng kết nối rảnh sau 5 giây (mặc định), đúng nhịp lưu nháp, Next.js dùng lại kết nối vừa bị đóng. `configureApp` đặt `keepAliveTimeout` 65 giây và `headersTimeout` 66 giây; thêm test trong `app.e2e-spec.ts`. Chạy lại đủ 9 phút: 0 lỗi trên 6451 yêu cầu.
+
+**Quyết định**
+- Đo trong lúc nới `GLOBAL_RATE_LIMIT`, vì mọi người dùng ảo đi ra từ một IP; điều kiện này được ghi vào kết quả.
+- Số đo chạy thử trên máy phát triển không được giữ lại; `docs/perf-results.md` và `report/tables/perf.tex` chỉ sinh khi đo trên VPS.
+- `perf-data.json` sinh trên máy chủ để `JWT_SECRET` không rời máy chủ; dùng `run -T` và `npm run -s` để stdout chỉ có JSON.
+
+**Kiểm tra**
+- Stack production chạy trên máy phát triển: setup, k6 đủ thời lượng, report ra thư mục tạm, cleanup (xóa 320 lượt, 2 đề, 51 tài khoản; sau đó còn 0 dòng `perf.test`).
+- Bảng LaTeX biên dịch không tràn lề sau khi thu hẹp cột và cho ngắt dòng sau dấu `/`.
+- Nhận xét từ lần chạy thử (không dùng làm số liệu báo cáo): nộp bài có p50 khoảng 1,1 giây khi 20 người nộp cùng lúc, chậm hơn hẳn các thao tác khác (dưới 60 ms); cần xem lại khi có số đo trên VPS.
+- `npm test`: backend 368, frontend 32. `npm run lint`: 3 cảnh báo cũ.
+
 ## 2026-12-11: P3.2. Deploy lên VPS Ubuntu với Caddy
 
 **Đã làm**

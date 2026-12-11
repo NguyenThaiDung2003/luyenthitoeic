@@ -19,6 +19,8 @@ COPY scripts ./scripts
 COPY prompts ./prompts
 COPY src/questions/import-validator.ts src/questions/question-bank.ts ./src/questions/
 COPY src/ai/explanation.schema.ts ./src/ai/
+COPY src/attempts/scoring.ts ./src/attempts/
+COPY src/perf/perf-data.ts ./src/perf/
 USER node
 EXPOSE 3001
 CMD ["node", "dist/main.js"]

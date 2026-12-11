@@ -21,6 +21,7 @@ Internet ──443/80──▶ caddy ──▶ frontend (Next.js :3002) ──/a
 | `deploy/env.prod.example` | Mẫu `.env.prod` |
 | `deploy/backup-db.sh`, `deploy/restore-db.sh` | Sao lưu và khôi phục CSDL |
 | `deploy/smoke-test.sh` | Kiểm tra nhanh sau deploy |
+| `perf/load-test.js`, `backend/scripts/perf-data.ts`, `perf-report.ts` | Đo hiệu năng (mục 2.8) |
 | `backend/scripts/export-bank.ts`, `import-bank.ts` | Chuyển ngân hàng câu hỏi và lời giải thích đã duyệt sang CSDL production |
 
 ## 2. Các lệnh cần chạy trên máy chủ
@@ -140,6 +141,38 @@ git pull
 dc up -d --build             # migrate chạy trước, backend khởi động lại sau khi migrate thành công
 dc image prune -f            # xóa image cũ
 ```
+
+### 2.8. Đo hiệu năng
+Kịch bản k6 ở `perf/load-test.js`. k6 chạy bằng image Docker `grafana/k6`, không cần cài thêm. Nên chạy k6 từ một máy khác máy chủ để số đo gồm cả độ trễ mạng. Kết quả được ghi vào `docs/perf-results.md` và `report/tables/perf.tex`.
+
+1. Trên máy chủ, tạo dữ liệu test và nới giới hạn theo IP (mọi người dùng ảo đi ra từ một IP):
+   ```bash
+   deploy/backup-db.sh
+   dc run --rm -T backend npm run -s perf:setup > perf-data.json   # 50 học viên @perf.test, 2 đề [PERF], token hết hạn sau 2 giờ
+   chmod 600 perf-data.json
+   sed -i 's/^GLOBAL_RATE_LIMIT=.*/GLOBAL_RATE_LIMIT=100000/' .env.prod
+   dc up -d backend
+   ```
+2. Trên máy chạy k6, chép file dữ liệu về rồi chạy (khoảng 9 phút):
+   ```bash
+   scp <user>@<ten-mien>:/opt/luyenthitoeic/perf-data.json perf/
+   docker run --rm -v "$PWD/perf:/perf" -e BASE_URL=https://<ten-mien> grafana/k6 run --summary-export /perf/summary.json /perf/load-test.js
+   ```
+3. Điền cấu hình máy chủ: `cp perf/server.example.json perf/server.json`, sửa các trường. Sau đó xuất bảng:
+   ```bash
+   cd backend && npm run perf:report -- ../perf/summary.json
+   ```
+4. Trên máy chủ, dọn dữ liệu test và trả giới hạn về như cũ:
+   ```bash
+   dc run --rm backend npm run perf:cleanup
+   sed -i 's/^GLOBAL_RATE_LIMIT=.*/GLOBAL_RATE_LIMIT=300/' .env.prod
+   dc up -d backend
+   rm perf-data.json
+   ```
+- `perf-data.json` chứa JWT của tài khoản test, không đưa lên git (đã có trong `.gitignore`) và xóa sau khi đo.
+- `perf:setup` từ chối chạy nếu còn dữ liệu test cũ. Mỗi lần đo tiêu hao các lượt nộp bài đã chuẩn bị, nên đo lại thì `perf:cleanup` rồi `perf:setup` từ đầu.
+- `perf:cleanup` chỉ xóa tài khoản `@perf.test` (tên miền dành riêng cho thử nghiệm), lượt làm bài và đề `[PERF]` của chúng; không đụng tới câu hỏi.
+- Bốn kịch bản: lưu nháp với 20 rồi 50 người đồng thời (mỗi người lưu mỗi 5 giây trong 3 phút), 20 người nộp bài cùng lúc, 20 người gọi bốn API thống kê trong 1 phút. Chi tiết ở đầu `perf/load-test.js` và trong `docs/perf-results.md`.
 
 ## 3. Biến môi trường backend
 | Biến | Bắt buộc | Ghi chú |

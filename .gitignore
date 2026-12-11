@@ -27,3 +27,6 @@ Thumbs.db
 *.tsbuildinfo
 backend/src/generated/
 
+
+# Dữ liệu đo hiệu năng chứa JWT của tài khoản test
+perf/perf-data.json

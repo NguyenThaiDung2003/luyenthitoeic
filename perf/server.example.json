@@ -1,0 +1,11 @@
+{
+  "provider": "Tên nhà cung cấp VPS và gói",
+  "vcpu": 2,
+  "ramGb": 4,
+  "disk": "80 GB SSD",
+  "os": "Ubuntu 24.04 LTS, Docker 28",
+  "serverLocation": "Singapore",
+  "clientLocation": "Máy cá nhân tại Hà Nội, mạng cáp quang",
+  "date": "2026-12-28",
+  "notes": "GLOBAL_RATE_LIMIT nới lên 100000 trong lúc đo"
+}

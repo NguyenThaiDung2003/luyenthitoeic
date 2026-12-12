@@ -483,7 +483,7 @@ aws iam get-role --role-name GitHubDeployRole --query Role.Arn --output text   #
 ```
 
 ### 7.3. Environment `production` trên GitHub
-**Giao diện:** repo → **Settings** → **Environments** → **New environment** `production` → **Deployment branches and tags** → **Selected branches and tags** → **Add deployment branch or tag rule**: Branch `master`; thêm rule Tag `v*`. Bước duyệt tay (**Required reviewers**) và các secret được cấu hình ở C4.
+**Giao diện:** repo → **Settings** → **Environments** → **New environment** `production` → **Deployment branches and tags** → **Selected branches and tags** → **Add deployment branch or tag rule**: Branch `master`; thêm rule Tag `v*`. Bước duyệt tay (**Required reviewers**), các secret và biến của workflow deploy: xem `deploy/README.md` mục 1.
 
 **gh CLI** (tương đương):
 ```bash

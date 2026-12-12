@@ -1,10 +1,12 @@
 name: CI
 
-# Chạy khi mở hoặc cập nhật pull request, và khi push lên nhánh chính master
+# Chạy khi mở hoặc cập nhật pull request, khi push lên nhánh chính master,
+# và khi workflow Deploy gọi tới (workflow_call) để kiểm tra đúng commit sắp deploy
 on:
   push:
     branches: [master]
   pull_request:
+  workflow_call:
 
 # CI chỉ cần đọc mã nguồn; không cấp quyền ghi nào cho token của workflow
 permissions:

@@ -1,5 +1,49 @@
 # Nhật ký phát triển
 
+## 2026-12-13: C4. CD tự động deploy lên EC2
+
+**Đã làm**
+- `.github/workflows/deploy.yml`: chạy khi push tag `v*` hoặc chạy tay. Các job:
+  - Job `ci` gọi lại `ci.yml` qua `workflow_call` trên đúng commit sẽ deploy; job `deploy` chỉ chạy khi job này đạt.
+  - Job `deploy`:
+    - chạy trong environment `production` (để bật duyệt tay), quyền `id-token: write`, `contents: read`;
+    - đăng nhập AWS bằng OIDC (`configure-aws-credentials@v6`, role trong secret `AWS_DEPLOY_ROLE_ARN`);
+    - build cho `linux/$ARCH` (QEMU khi `arm64`), đẩy lên ECR với hai tag (tag git hoặc `sha-<7 ký tự>`, và commit SHA), có cache `gha`;
+    - `ssm send-command` (`AWS-RunShellScript`) tới `EC2_INSTANCE_ID`: đưa `/opt/toeic` về đúng commit rồi chạy `remote-deploy.sh`;
+    - chờ kết quả bằng `get-command-invocation`, in stdout và stderr của máy, đánh dấu thất bại nếu trạng thái khác `Success`;
+    - smoke test HTTPS: trang chủ 200, `/api/health` 200, đăng nhập tài khoản thử nghiệm;
+    - ghi tóm tắt.
+  - `concurrency` `deploy-production`, không huỷ lần đang chạy.
+- `.github/workflows/ci.yml`: thêm trigger `workflow_call`.
+- `deploy/remote-deploy.sh`: các bước (i)–(viii) theo spec, thêm khóa `flock`, log ở `/var/log/toeic-deploy.log`, trạng thái ở `/var/lib/toeic/`.
+  - Kiểm tra sức khỏe gọi `/api/health` từ trong container frontend, đi qua Next.js, backend và CSDL, không phụ thuộc DNS hay chứng chỉ.
+  - Khi lỗi: in log, quay về tag và commit cũ, kiểm tra lại, trả lỗi.
+  - Thân script nằm trong hàm `main`, nên việc `git checkout` đổi chính file script lúc quay lại không làm script chạy sai.
+- `deploy/README.md`: environment, secret, biến (kèm lệnh `gh`), tài khoản smoke test, cách deploy, ba cách quay lại bản cũ, rủi ro còn lại (migration không quay lại được, gián đoạn ngắn, kiểm tra sức khỏe còn nông, smoke test lỗi không tự quay lại, phụ thuộc SSM, ...).
+- `docs/AWS_SETUP.md` mục 7.3 trỏ sang `deploy/README.md`.
+
+**Quyết định**
+- Gọi lại CI bằng `workflow_call` thay vì dò kết quả CI cũ, vì một tag có thể trỏ vào commit chưa từng chạy CI.
+- Dọn image theo lịch sử deploy trên máy, không theo `CreatedAt`. Lần chạy thử thứ hai cho thấy image build lại từ cùng nội dung mang cùng thời điểm tạo, nên sắp theo thời gian không phân biệt được bản nào mới hơn.
+- `ECR_REGISTRY=local` bỏ qua đăng nhập và kéo image. Chế độ này chỉ để chạy thử, và script ghi rõ ra log.
+- Giữ `keep-awake.yml` cho bản demo cũ trên Render; README ghi chú xóa sau khi chuyển hẳn sang EC2.
+
+**Kiểm tra**
+- actionlint không báo lỗi `ci.yml` và `deploy.yml`; shellcheck không báo lỗi `remote-deploy.sh`.
+- Logic chọn tag image và JSON `send-command` chạy riêng bằng bash và jq trong `ubuntu:26.04`:
+  - `v1.1.0` cho ra `v1.1.0`;
+  - nhánh `master` cho ra `sha-3d9f912`;
+  - `v1/bad` bị từ chối.
+- `remote-deploy.sh` chạy thật trong "máy EC2 giả" (container `docker:dind`, Compose v5.8.1, lệnh `aws` giả, `ECR_REGISTRY=local`): 19/19 kiểm tra đạt.
+  - (a) Deploy đầu `t1`: thoát 0, health đạt, container `migrate run` được dọn.
+  - (b) `t2` có backend thoát ngay: health thử đủ 10 lần (khoảng 55 giây), tự quay về `t1` và commit cũ, ứng dụng healthy lại, thoát 1. Từ lúc bắt đầu tới khi quay về xong mất khoảng 1 phút 36 giây.
+  - (c) Deploy `t3`, `t4`, `t5`: mỗi repository chỉ còn `t3 t4 t5`.
+  - (d) Hai lần deploy chạy cùng lúc: lần sau bị khóa `flock` từ chối.
+  - (e) Tag không hợp lệ bị từ chối.
+- Lần chạy thử đầu phát hiện `docker compose run` không có cờ `--no-build`; đã sửa. Các lỗi khác ở lần chạy thử thứ hai và thứ ba nằm ở kịch bản thử, đã sửa kịch bản.
+- Đã xóa container, volume và image dùng để thử.
+- Chưa chạy workflow thật vì chưa có hạ tầng AWS và secret; không push tag nào.
+
 ## 2026-12-13: C3. Hướng dẫn dựng hạ tầng AWS
 
 **Đã làm**

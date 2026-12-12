@@ -5,7 +5,9 @@
     \Large{\textbf{TÓM TẮT NỘI DUNG ĐỒ ÁN}}\\
 \end{center}
 \vspace{1cm}
-\todo[inline]{CẦN VIẾT: tóm tắt 200--350 từ gồm (i) vấn đề, (ii) hướng tiếp cận, (iii) tổng quan giải pháp, (iv) đóng góp và kết quả; viết sau khi xong các chương}
+Người tự luyện thi TOEIC Reading thường biết mình sai câu nào nhưng không biết mình yếu ở dạng kiến thức nào, thiếu điều kiện làm bài như phòng thi, không biết nên ôn gì tiếp theo và thiếu lời giải thích cho các phương án sai. Các sản phẩm hiện có giải quyết từng phần của vấn đề, trong khi lời giải thích do AI sinh trực tiếp có thể sai mà không được kiểm duyệt. Đồ án chọn hướng tiếp cận kết hợp: các quyết định cần chính xác và kiểm chứng được, như chấm điểm và chọn câu ôn tập, được giải quyết bằng luật tất định; việc sinh văn bản tự nhiên được giao cho mô hình ngôn ngữ lớn Gemini, với giáo viên đóng vai trò kiểm duyệt. Theo hướng đó, đồ án xây dựng ứng dụng web Next.js, NestJS và PostgreSQL cho học viên và giáo viên. Phòng thi do máy chủ giữ thời hạn và trạng thái bài làm; lời giải thích được sinh sẵn theo lô cho từng cặp câu hỏi và phương án sai rồi được giáo viên duyệt; bộ câu ôn tập được tính từ độ chính xác theo chủ đề của từng học viên. Đồ án có bốn đóng góp chính: (i) cơ chế giữ đúng bài làm khi nộp đồng thời, hết giờ và mất mạng; (ii) cách bảo đảm đáp án không bị lộ trước khi nộp bằng việc chỉ đọc các trường được phép; (iii) thuật toán gợi ý ôn tập chia số câu cho các chủ đề yếu bằng phương pháp phần dư lớn nhất; và (iv) quy trình AI sinh, người duyệt và đánh giá kèm giới hạn chi phí. Hệ thống hoàn chỉnh gồm 48 endpoint API, 14 bảng dữ liệu và 14 trang giao diện; toàn bộ 419 ca kiểm thử tự động đều đạt, trong đó các ca gửi yêu cầu đồng thời xác nhận mỗi lượt làm bài chỉ được chấm một lần.
+
+\todo[inline]{CẦN SỐ LIỆU: khi có kết quả, cân nhắc thêm một câu về hiệu năng, người dùng thử, đánh giá lời giải thích AI và kết luận khảo sát sản phẩm (giữ tổng 200--350 từ)}
 \begin{flushright}
 Sinh viên thực hiện\\
 \begin{tabular}{@{}c@{}}

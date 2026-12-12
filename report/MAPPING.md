@@ -58,18 +58,18 @@ Tệp này chỉ ánh xạ, không viết lại nội dung.
 | 5.7 Đánh giá với người dùng | Chưa thực hiện | C4 §4.4 | Thiếu số liệu |
 | 5.8 Đánh giá hiệu năng | Chưa đo | C4 §4.4 | Thiếu số liệu |
 | 5.9 Giới hạn của kiểm thử | 4 giới hạn | C4 §4.4 (cuối mục) và C6 §6.1 | |
-| 6.1 Kết quả đạt được | Danh sách chức năng, 235 test | C6 §6.1 Kết luận | Template yêu cầu so sánh với sản phẩm tương tự, việc làm được và chưa làm được, bài học |
-| 6.2 Đóng góp | Phòng thi, thuật toán gợi ý | C6 §6.1 (tóm lược) + C5 (chi tiết) | |
-| 6.3 Hạn chế | 9 hạn chế | C6 §6.1 | |
-| 6.4 Hướng phát triển | 6 hướng | C6 §6.2 Hướng phát triển | Template: trước tiên việc hoàn thiện, sau đó hướng mới |
+| 6.1 Kết quả đạt được | Danh sách chức năng, 235 test | C6 §6.1 Kết luận | Đã viết ngày 2026-12-12 (P4.4) với số liệu mới (419 ca); so sánh cụ thể chờ Bảng 2.1 |
+| 6.2 Đóng góp | Phòng thi, thuật toán gợi ý | C6 §6.1 (tóm lược) + C5 (chi tiết) | Đã viết ngày 2026-12-12 (P4.4), bốn đóng góp khớp C5 |
+| 6.3 Hạn chế | 9 hạn chế | C6 §6.1 | Đã viết ngày 2026-12-12 (P4.4) theo danh sách lỗi còn mở của v1.0 |
+| 6.4 Hướng phát triển | 6 hướng | C6 §6.2 Hướng phát triển | Đã viết ngày 2026-12-12 (P4.4): hoàn thiện (bảo mật, ngân hàng câu hỏi, lớp học) rồi hướng mới (Listening với TTS, RAG, quy đổi điểm) |
 | Tài liệu tham khảo | Bảng loại nguồn cần tìm | `Danh_sach_tai_lieu_tham_khao.bib` (rỗng) | Các dòng trở thành `\todo{CẦN TRÍCH DẪN: ...}` tại chỗ dùng |
 
 ## 2. Mục của template mà bản nháp chưa có
 
 | Mục template | Tình trạng trong bản nháp |
 |---|---|
-| Lời cảm ơn | Không có |
-| Tóm tắt nội dung đồ án (200–350 từ) | Không có |
+| Lời cảm ơn | Bản nháp viết ngày 2026-12-12 (P4.4), còn `\todo` tên người cần cảm ơn |
+| Tóm tắt nội dung đồ án (200–350 từ) | Đã viết ngày 2026-12-12 (P4.4), 333 từ |
 | Abstract tiếng Anh (không bắt buộc) | Không có |
 | Danh mục thuật ngữ và từ viết tắt | Không có |
 | Đoạn tổng quan đầu chương và kết chương | Không chương nào có |
@@ -86,7 +86,7 @@ Tệp này chỉ ánh xạ, không viết lại nội dung.
 | C4 §4.2.3 Thiết kế chi tiết từng bảng (cột, kiểu, khóa) | Chỉ có ERD và vai trò bảng |
 | C4 §4.3.3 Ảnh minh họa chức năng chính | Không có |
 | C5 Cấu trúc mỗi giải pháp gồm vấn đề, giải pháp, kết quả | Đã viết ngày 2026-12-12 (P4.2) theo đúng cấu trúc |
-| C6 §6.1 So sánh với sản phẩm tương tự và bài học kinh nghiệm | Không có |
+| C6 §6.1 So sánh với sản phẩm tương tự và bài học kinh nghiệm | Đã viết ngày 2026-12-12 (P4.4); bốn bài học từ sự cố có thật trong DEVLOG; so sánh cụ thể chờ Bảng 2.1 |
 | Phụ lục đặc tả use case | Không có |
 | Việc mới sau ngày 2026-11-01: CI GitHub Actions (lint, test, build), workflow `keep-awake.yml`, `AuthProvider` thử lại khi máy chủ khởi động nguội | Không có trong bản nháp; có trong `DEVLOG.md` và git log |
 

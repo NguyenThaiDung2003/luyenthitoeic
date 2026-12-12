@@ -1,5 +1,33 @@
 # Nhật ký phát triển
 
+## 2026-12-12: P4.4. Viết Chương 6, Tóm tắt, Lời cảm ơn
+
+**Đã làm**
+- `report/Chuong/6_Ket_luan.tex` (trang 64–66):
+  - §6.1: so sánh theo tiêu chí của Bảng 2.1; đã làm được; chưa làm được (hiệu năng trên VPS, người dùng thử, chấm A/B và tỷ lệ lỗi, ngân hàng 10 câu, trang giao diện chưa có test, lỗi bảo mật mức trung bình); bốn đóng góp; bốn bài học kinh nghiệm.
+  - §6.2: hoàn thiện (bảo mật còn mở theo `SECURITY_REVIEW.md` §3, mở rộng ngân hàng câu hỏi, lớp học, kiểm thử giao diện đầu cuối) rồi hướng mới (Listening với TTS, hỏi đáp ngữ pháp bằng RAG, quy đổi điểm theo dữ liệu thật).
+- `report/Chuong/0_3_Tom_tat_noi_dung.tex`: một đoạn 333 từ theo bốn ý của template.
+- `report/Chuong/0_2_Loi_cam_on.tex`: bản nháp 137 từ, chưa tính các `\todo` tên người.
+- Không viết Abstract; giữ `\todo` cũ.
+
+**Nguồn**
+- Bài học kinh nghiệm từ các sự cố trong DEVLOG:
+  - giới hạn theo IP qua Vercel (2026-11-01, Deploy production);
+  - hết hạn mức Gemini do chạy sinh dữ liệu đánh giá (B7, B10);
+  - các bản Gemini mới hơn không dùng được (B7, B10);
+  - image dùng lại lớp cache khi `next build` lỗi (P4.1).
+- Số liệu lấy lại từ Chương 4: 48 endpoint, 14 bảng, 14 trang, 419 ca, độ phủ dòng 96,18% và 40,02%.
+
+**Còn thiếu (để `\todo`)**
+- So sánh cụ thể với các sản phẩm, chờ Bảng 2.1.
+- Câu kết quả bổ sung cho Tóm tắt khi có số liệu hiệu năng, người dùng thử và eval.
+- Tên giảng viên hướng dẫn, khoa và trường, người cần cảm ơn.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex`: 0 lỗi, không có tham chiếu treo, không có dòng tràn lề mới; còn 56 `\todo` (thêm 5, bỏ 3 của khung cũ).
+- Đếm từ bằng script (tách theo khoảng trắng, bỏ lệnh LaTeX và `\todo`).
+- Đã xuất ảnh các trang Lời cảm ơn, Tóm tắt và Chương 6 để kiểm tra trình bày.
+
 ## 2026-12-12: P4.3. Viết Chương 1
 
 **Đã làm**

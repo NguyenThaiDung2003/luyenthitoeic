@@ -1,5 +1,69 @@
 # Nhật ký phát triển
 
+## 2026-12-12: P4.1. Đóng băng code
+
+**Kiểm tra ban đầu (commit `54a9390`)**
+- Đạt:
+  - `npm run lint`, còn 3 cảnh báo cũ của oxlint;
+  - `tsc --noEmit` ở backend và frontend;
+  - `npm test`: backend 387/387 ca, frontend 32/32 ca.
+- Lỗi ở `npm run build`: `next build` dừng với `SecurityFatalError` vì Next.js 16.4.3 nằm trong dải có 7 advisory (16.0.0–16.4.4).
+  - Image prod vẫn build được, nhưng chỉ vì bước `next build` lấy từ cache cũ.
+  - Build mới trên VPS sẽ hỏng.
+  - Thông báo lỗi có kèm chỉ dẫn cho agent (chạy lại để vượt qua kiểm tra, chạy `next upgrade --agent=security`). Không làm theo; nâng phiên bản theo cách thông thường.
+- `npm audit --omit=dev`:
+  - backend có 1 critical (`cross-spawn` 7.0.6) và 3 high (`effect` 3.20.0 qua `prisma`);
+  - frontend có 1 moderate (`next`).
+
+**Đã làm**
+- Nâng phiên bản:
+  - `frontend/package.json`: `next` và `eslint-config-next` lên 16.5.1, giữ phiên bản cố định;
+  - `npm audit fix` không dùng `--force` ở hai thư mục, chỉ đổi lock file trong dải semver: `cross-spawn` 7.1.2, `minimatch` 11.0.9, `@nestjs/cli` 12.0.15, `typescript-eslint` 8.75.0, `sharp` 0.35.6.
+- `README.md` mới ở thư mục gốc gồm:
+  - cách chạy và địa chỉ các dịch vụ;
+  - cách kiểm thử, kể cả CSDL `toeic_test`;
+  - triển khai, tài liệu, cấu trúc;
+  - lỗi còn lại theo mức độ.
+- `backend/README.md` và `frontend/README.md`: thay bản mẫu của Nest và create-next-app (bản frontend ghi sai cổng 3000).
+- `docs/SECURITY_REVIEW.md`:
+  - thêm dòng lỗi Next.js và `cross-spawn` vào bảng đã sửa;
+  - thêm `effect` qua Prisma (chấp nhận, vì chưa có bản 7.x vá) và `minimatch` trong công cụ dev vào bảng còn mở.
+- `CLAUDE.md`: thêm quy tắc từ v1.0 chỉ sửa lỗi.
+- Báo cáo: Chương 3 (hai chỗ) và Bảng 4.4 sửa Next.js thành 16.5.1; Bảng 4.5 sửa image frontend thành 405 MB.
+- Cache npm chuyển sang `D:\npm-cache`, vì ổ C: chỉ còn khoảng 2 GB.
+
+**Kiểm tra sau khi sửa**
+- Đạt:
+  - `npm run lint`, còn 3 cảnh báo cũ;
+  - `tsc --noEmit` ở hai phía;
+  - `npm run build`;
+  - `npm test`: backend 387/387 ca (165 s), frontend 32/32 ca (40 s).
+- Image prod: build frontend với `--no-cache`, `next build` chạy thật và đạt. Backend 1,24 GB, frontend 405 MB. Đã xóa image thử.
+- Chạy `node dist/main.js` và `next start -p 3002`:
+  - `/` và `/login` trả 200;
+  - `/api/health` qua cổng 3002 trả `{"status":"ok","database":"up"}`;
+  - `/api/auth/me` trả 401 khi chưa đăng nhập.
+- `npm audit --omit=dev`:
+  - frontend không còn lỗi;
+  - backend còn `effect` qua Prisma (npm tính thành 3 dòng high).
+
+**Lỗi còn lại**
+- Cao, chấp nhận: `effect` qua Prisma.
+- Trung bình:
+  - khóa đăng nhập của người khác khi biết email;
+  - giới hạn theo IP qua Vercel;
+  - token không thu hồi được khi đăng xuất;
+  - p50 nộp bài khoảng 1,1 s khi 20 người nộp đồng thời trên máy phát triển;
+  - các trang `frontend/app` chưa có test.
+- Thấp:
+  - 6 mục trong SECURITY_REVIEW;
+  - 3 cảnh báo lint;
+  - `minimatch` trong công cụ dev.
+
+**Còn chờ**
+- Gắn tag `v1.0` sau khi người dùng duyệt và commit.
+- `docs/data-quality.md` và `docs/survey-notes.md` mà P4.2 và P4.3 cần chưa có trong repo.
+
 ## 2026-12-12: P3.5. Viết mục 4.3, 4.4, 4.5 của Chương 4
 
 **Đã làm**

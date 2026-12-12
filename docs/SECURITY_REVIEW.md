@@ -19,6 +19,7 @@ Ngày rà soát: 2026-11-01, cập nhật 2026-12-11 (khóa tạm đăng nhập 
 | Thấp | `@nestjs/mau` không dùng nhưng kéo theo gói có cảnh báo cao | Gỡ khỏi dependency |
 | Cao | Kiểm tra sau deploy cho thấy 12 lần đăng nhập sai qua Vercel không bị chặn, vì Vercel ra Internet bằng nhiều IP nên giới hạn theo IP không có tác dụng | Thêm giới hạn theo email cho `POST /auth/login` |
 | Trung bình | Chưa khóa theo tài khoản khi đăng nhập sai nhiều lần: giới hạn theo email đếm mọi yêu cầu chứ không riêng lần sai, tự mở sau 1 phút (khoảng 14.400 lần thử mỗi ngày cho một tài khoản) và nằm trong bộ nhớ nên mất khi backend khởi động lại | Sai 5 lần trong 15 phút thì email bị khóa 15 phút, trả 429 kèm `Retry-After`, kể cả khi sau đó nhập đúng mật khẩu (ngưỡng đổi bằng `LOGIN_MAX_FAILURES`, `LOGIN_FAILURE_WINDOW_MINUTES`, `LOGIN_LOCK_MINUTES`). Bộ đếm lưu ở bảng `login_failures` theo chuỗi email, không theo `users.id`, và được kiểm tra trước khi tìm người dùng, nên email chưa đăng ký nhận đúng cùng chuỗi phản hồi; ghi lần sai bằng một câu SQL nguyên tử. Test: `backend/test/auth.e2e-spec.ts`, nhóm "khóa tạm theo tài khoản" (8 ca, gồm ca so sánh email có thật và không có thật, ca gửi song song) |
+| Cao | Next.js 16.4.3 nằm trong dải có 7 advisory (16.0.0–16.4.4), `next build` từ chối build; `cross-spawn` 7.0.6 (critical, chèn lệnh trên Windows) trong cây phụ thuộc của backend và frontend (P4.1, 2026-12-12) | Nâng `next` và `eslint-config-next` lên 16.5.1; `npm audit fix` không dùng `--force` nâng `cross-spawn` lên 7.1.2. Sau khi sửa, `npm audit --omit=dev` của frontend không còn lỗi |
 
 ## 3. Lỗi còn mở
 | Mức | Vấn đề | Đề xuất |
@@ -32,6 +33,8 @@ Ngày rà soát: 2026-11-01, cập nhật 2026-12-11 (khóa tạm đăng nhập 
 | Thấp | Đáp án của đề hiện ra sau khi nộp, học viên có thể làm lại với đáp án đã biết | Chấp nhận vì mục đích là luyện tập, không phải thi chính thức |
 | Thấp | `POST /auth/register` trả 409 làm lộ email đã đăng ký | Chấp nhận để thông báo rõ cho người dùng |
 | Thấp | Frontend chưa có Content-Security-Policy | Cần cấu hình cho Google Fonts và script của Next.js |
+| Cao (phụ thuộc) | `npm audit --omit=dev` ở backend (2026-12-12): gói `prisma` 7.10.1 kéo theo `effect` 3.20.0, có lỗi ReDoS trong `Schema.TemplateLiteral` | Chấp nhận tới khi Prisma 7.x có bản vá: chưa có bản 7.x nào sửa, tag `latest` là bản rc của Prisma 8. CLI Prisma chỉ chạy lúc deploy (`migrate deploy`, `seed`) với đầu vào của người phát triển, không nhận dữ liệu từ người dùng, nên không khai thác được qua API. Không dùng `overrides` vì mã đã đóng băng ở v1.0 |
+| Thấp (phụ thuộc dev) | `npm audit` toàn bộ: `minimatch` qua `eslint` 10.14.0 (frontend, trung bình) và qua `@nestjs/cli` (backend, thấp) | Chỉ nằm trong công cụ lint và CLI lúc phát triển, không có trong image production |
 
 ## 3a. Phần AI
 - Khóa Gemini chỉ đọc từ biến môi trường, gửi qua header, không nằm trong URL hay log.

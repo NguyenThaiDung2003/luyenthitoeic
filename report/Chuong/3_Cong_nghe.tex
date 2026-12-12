@@ -14,7 +14,7 @@ Chương \ref{chapter:Related_works} đã xác định các yêu cầu chức n�
 \hline
 \textbf{Lựa chọn} & \textbf{Yêu cầu} & \textbf{Thay thế} & \textbf{Lý do chính} \\
 \hline
-Next.js 16.4.3 & Mục \ref{subsection:2.4.1}, \ref{subsection:2.4.4} & React SPA & Chuyển tiếp \texttt{/api} để trình duyệt chỉ làm việc với một nguồn, định tuyến theo thư mục \\
+Next.js 16.5.1 & Mục \ref{subsection:2.4.1}, \ref{subsection:2.4.4} & React SPA & Chuyển tiếp \texttt{/api} để trình duyệt chỉ làm việc với một nguồn, định tuyến theo thư mục \\
 \hline
 NestJS 12.3.2 & Mục \ref{subsection:2.4.1}, \ref{section:2.3} & Express, FastAPI & Guard toàn cục, kiểm tra dữ liệu vào bằng DTO, cùng ngôn ngữ TypeScript với giao diện \\
 \hline
@@ -48,7 +48,7 @@ Cấu trúc này quyết định ba điểm trong thiết kế. Thứ nhất, m�
 
 Giao diện cần dùng được trên máy tính và điện thoại (mục \ref{subsection:2.4.4}), và cơ chế xác thực bằng cookie HttpOnly (mục \ref{subsection:2.4.1}) đòi hỏi trình duyệt gửi cookie tự động trong mọi lời gọi API. Hai cách tổ chức giao diện được cân nhắc là (i) ứng dụng React một trang (SPA) được đóng gói thành tệp tĩnh và gọi thẳng tới backend ở một địa chỉ khác, và (ii) Next.js, một framework dựa trên React có định tuyến theo thư mục và máy chủ riêng\todo{CẦN TRÍCH DẪN: tài liệu chính thức của Next.js về App Router và rewrites}.
 
-Đồ án chọn Next.js 16.4.3 với React 19.3.1. Lý do chính là cơ chế chuyển tiếp (rewrites): mọi yêu cầu tới \texttt{/api} trên máy chủ Next.js được chuyển sang backend NestJS, nên trình duyệt chỉ làm việc với một nguồn duy nhất. Nhờ đó cookie với thuộc tính SameSite=Lax được gửi kèm mà không cần cấu hình chia sẻ tài nguyên giữa các nguồn (CORS) có thông tin xác thực; với SPA gọi thẳng sang nguồn khác, cấu hình này là bắt buộc. Ngoài ra, định tuyến theo thư mục giúp tách rõ các trang của học viên và giáo viên, và chế độ đóng gói \texttt{standalone} tạo ra một thư mục chạy độc lập để đưa vào ảnh Docker. Cần lưu ý rằng hầu hết các trang của hệ thống là thành phần phía máy khách, vì dữ liệu phụ thuộc người dùng đã đăng nhập; hệ thống chưa tận dụng kết xuất phía máy chủ của Next.js, nên lợi ích chính của framework ở đây là định tuyến, chuyển tiếp API và đóng gói.
+Đồ án chọn Next.js 16.5.1 với React 19.3.1. Lý do chính là cơ chế chuyển tiếp (rewrites): mọi yêu cầu tới \texttt{/api} trên máy chủ Next.js được chuyển sang backend NestJS, nên trình duyệt chỉ làm việc với một nguồn duy nhất. Nhờ đó cookie với thuộc tính SameSite=Lax được gửi kèm mà không cần cấu hình chia sẻ tài nguyên giữa các nguồn (CORS) có thông tin xác thực; với SPA gọi thẳng sang nguồn khác, cấu hình này là bắt buộc. Ngoài ra, định tuyến theo thư mục giúp tách rõ các trang của học viên và giáo viên, và chế độ đóng gói \texttt{standalone} tạo ra một thư mục chạy độc lập để đưa vào ảnh Docker. Cần lưu ý rằng hầu hết các trang của hệ thống là thành phần phía máy khách, vì dữ liệu phụ thuộc người dùng đã đăng nhập; hệ thống chưa tận dụng kết xuất phía máy chủ của Next.js, nên lợi ích chính của framework ở đây là định tuyến, chuyển tiếp API và đóng gói.
 
 \subsection{NestJS so với Express và FastAPI}
 \label{subsection:3.2.2}

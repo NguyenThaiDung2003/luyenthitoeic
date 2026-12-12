@@ -49,6 +49,7 @@ File `.gitkeep` chỉ để giữ thư mục rỗng trong git; xóa khi thư m�
 - Mọi lời gọi AI chỉ nằm ở backend; frontend không gọi AI trực tiếp.
 - Prompt cho AI để trong `backend/prompts/`, không viết cứng trong code.
 - Không tự thêm thư viện hay đổi kiến trúc khi chưa hỏi.
+- Mã nguồn đã đóng băng từ v1.0: chỉ sửa lỗi, không thêm tính năng.
 
 ## Quy ước đặt tên
 | Đối tượng | Quy ước | Ví dụ |

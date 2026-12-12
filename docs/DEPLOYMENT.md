@@ -12,13 +12,16 @@ Internet ──443/80──▶ caddy ──▶ frontend (Next.js :3002) ──/a
 - Chỉ `caddy` mở cổng ra ngoài (80, 443/tcp, 443/udp cho HTTP/3). `frontend`, `backend`, `postgres` chỉ nằm trong mạng nội bộ của Compose.
 - Caddy tự xin và gia hạn chứng chỉ Let's Encrypt cho `DOMAIN`, tự chuyển HTTP sang HTTPS và thêm header `Strict-Transport-Security`. Cấu hình ở `deploy/Caddyfile`.
 - Dịch vụ `migrate` chạy `prisma migrate deploy` và seed; `backend` chỉ khởi động khi bước này thành công.
+- Image backend và frontend có tên `${ECR_REGISTRY}/tp-backend:${IMAGE_TAG}` và `${ECR_REGISTRY}/tp-frontend:${IMAGE_TAG}`. Trên EC2, image được kéo từ ECR (`dc pull` rồi `dc up -d --no-build`); trên VPS hoặc máy phát triển, đặt `ECR_REGISTRY=local` và build tại chỗ bằng `--build`.
+- Thứ tự khởi động: `postgres` healthy → `migrate` thoát thành công → `backend` healthy → `frontend` healthy → `caddy`. Healthcheck của backend (`/api/health`) và frontend (`/login`) khai báo trong Dockerfile.
+- Giới hạn bộ nhớ cho máy 2 GB: postgres 512 MB, backend 384 MB, frontend 384 MB, migrate 384 MB (chạy ngắn), caddy 128 MB. Node đặt `--max-old-space-size=256` để thu gom rác trước khi chạm giới hạn.
 - Dữ liệu nằm trong volume `postgres-data`; chứng chỉ nằm trong `caddy-data`, phải giữ lại giữa các lần khởi động để không vượt hạn mức cấp chứng chỉ của Let's Encrypt.
 
 | Tệp | Vai trò |
 |---|---|
 | `docker-compose.prod.yml` | Năm dịch vụ: postgres, migrate, backend, frontend, caddy |
 | `deploy/Caddyfile` | Reverse proxy HTTPS |
-| `deploy/env.prod.example` | Mẫu `.env.prod` |
+| `deploy/.env.production.example` | Mẫu `.env.production`, liệt kê mọi biến |
 | `deploy/backup-db.sh`, `deploy/restore-db.sh` | Sao lưu và khôi phục CSDL |
 | `deploy/smoke-test.sh` | Kiểm tra nhanh sau deploy |
 | `perf/load-test.js`, `backend/scripts/perf-data.ts`, `perf-report.ts` | Đo hiệu năng (mục 2.8) |
@@ -57,23 +60,24 @@ Yêu cầu: VPS Ubuntu 24.04 LTS, có tên miền. Dấu `<...>` là chỗ cần
 sudo mkdir -p /opt/luyenthitoeic && sudo chown $USER: /opt/luyenthitoeic
 git clone --branch master <địa-chỉ-repo> /opt/luyenthitoeic
 cd /opt/luyenthitoeic
-cp deploy/env.prod.example .env.prod
-chmod 600 .env.prod
-openssl rand -hex 24   # dán vào POSTGRES_PASSWORD
+cp deploy/.env.production.example .env.production
+chmod 600 .env.production
+openssl rand -hex 24   # dán vào POSTGRES_PASSWORD và vào phần mật khẩu của DATABASE_URL
 openssl rand -hex 32   # dán vào JWT_SECRET
-nano .env.prod         # điền DOMAIN, hai giá trị trên, SEED_TEACHER_EMAIL, SEED_TEACHER_PASSWORD (>= 12 ký tự), GEMINI_API_KEY nếu có
+nano .env.production   # điền DOMAIN, DATABASE_URL, hai giá trị trên, SEED_TEACHER_EMAIL, SEED_TEACHER_PASSWORD (>= 12 ký tự), GEMINI_API_KEY nếu có
+                       # build tại chỗ trên VPS: ECR_REGISTRY=local, IMAGE_TAG=<tên tùy chọn>; trên EC2 dùng giá trị ECR (docs/AWS_SETUP.md)
 ```
 
 ### 2.3. Khởi động
 ```bash
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
-docker compose -f docker-compose.prod.yml --env-file .env.prod ps
-docker compose -f docker-compose.prod.yml --env-file .env.prod logs migrate     # phải kết thúc bằng seed thành công
-docker compose -f docker-compose.prod.yml --env-file .env.prod logs -f caddy    # chờ dòng "certificate obtained successfully"
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+docker compose -f docker-compose.prod.yml --env-file .env.production ps
+docker compose -f docker-compose.prod.yml --env-file .env.production logs migrate     # phải kết thúc bằng seed thành công
+docker compose -f docker-compose.prod.yml --env-file .env.production logs -f caddy    # chờ dòng "certificate obtained successfully"
 ```
 Lần build đầu mất vài phút. Nếu Caddy không xin được chứng chỉ, kiểm tra bản ghi DNS và cổng 80, 443 đã mở.
 
-Để gõ ngắn hơn ở các lệnh sau: `alias dc='docker compose -f docker-compose.prod.yml --env-file .env.prod'`.
+Để gõ ngắn hơn ở các lệnh sau: `alias dc='docker compose -f docker-compose.prod.yml --env-file .env.production'`.
 
 ### 2.4. Nạp ngân hàng câu hỏi và lời giải thích đã duyệt
 Trên máy phát triển (có CSDL nguồn), xuất gói rồi chép lên máy chủ:
@@ -131,7 +135,7 @@ Checklist làm tay trên trình duyệt:
 - [ ] Học viên mở `/teacher/stats` bị chuyển đi.
 - [ ] Đăng nhập sai 5 lần với cùng một email: lần thứ 6 nhận thông báo khóa 15 phút; email khác vẫn đăng nhập được.
 - [ ] `deploy/backup-db.sh` chạy được; khôi phục thử một lần (có thể trên một VPS khác hoặc máy phát triển).
-- [ ] `git ls-files` không có `.env.prod`.
+- [ ] `git ls-files` không có `.env.production`.
 
 ### 2.7. Cập nhật phiên bản mới
 ```bash
@@ -150,7 +154,7 @@ Kịch bản k6 ở `perf/load-test.js`. k6 chạy bằng image Docker `grafana/
    deploy/backup-db.sh
    dc run --rm -T backend npm run -s perf:setup > perf-data.json   # 50 học viên @perf.test, 2 đề [PERF], token hết hạn sau 2 giờ
    chmod 600 perf-data.json
-   sed -i 's/^GLOBAL_RATE_LIMIT=.*/GLOBAL_RATE_LIMIT=100000/' .env.prod
+   sed -i 's/^GLOBAL_RATE_LIMIT=.*/GLOBAL_RATE_LIMIT=100000/' .env.production
    dc up -d backend
    ```
 2. Trên máy chạy k6, chép file dữ liệu về rồi chạy (khoảng 9 phút):
@@ -165,7 +169,7 @@ Kịch bản k6 ở `perf/load-test.js`. k6 chạy bằng image Docker `grafana/
 4. Trên máy chủ, dọn dữ liệu test và trả giới hạn về như cũ:
    ```bash
    dc run --rm backend npm run perf:cleanup
-   sed -i 's/^GLOBAL_RATE_LIMIT=.*/GLOBAL_RATE_LIMIT=300/' .env.prod
+   sed -i 's/^GLOBAL_RATE_LIMIT=.*/GLOBAL_RATE_LIMIT=300/' .env.production
    dc up -d backend
    rm perf-data.json
    ```
@@ -197,7 +201,12 @@ Kịch bản k6 ở `perf/load-test.js`. k6 chạy bằng image Docker `grafana/
 **Chọn model:** ngày 2026-11-01, `gemini-3.8-flash` và `gemini-flash-latest` không phản hồi sau 40 đến 75 giây, `gemini-3.7-flash` và `gemini-3.6-flash` trả 503. `gemini-3.5-flash` phản hồi trong vài giây nhưng có lúc trả 503, và gói miễn phí chỉ cho 20 lượt mỗi ngày trên model này. `gemini-3.5-flash-lite` có hạn mức riêng, phản hồi khoảng 2 giây; hạn mức của nó chưa được đo. Học viên không gọi AI để đọc lời giải thích, nên hết hạn mức chỉ làm script sinh sẵn dừng lại và nhận xét sau bài chuyển sang bản dựng từ thống kê; học viên vẫn đọc được các lời giải thích đã duyệt. Đo lại trước khi đổi model.
 
 **`TRUST_PROXY_HOPS`** là số proxy đứng trước backend, dùng để lấy đúng IP cho giới hạn tốc độ:
-- VPS: `2`, đã đặt cố định trong `docker-compose.prod.yml`. Chuỗi là client → Caddy → Next.js → backend. Caddy ghi đè `X-Forwarded-For` bằng IP thật của client (không tin header client tự gửi), Next.js nối thêm IP của Caddy, nên backend tin 2 bước để lấy IP client. Kết quả kiểm chứng: xem mục 2.6.
+- VPS hoặc EC2 với `docker-compose.prod.yml`: `2`, đặt cố định trong file compose. Chuỗi là Internet → Caddy → Next.js → NestJS:
+  1. Caddy nhận kết nối từ client. Client không nằm trong `trusted_proxies` nên Caddy bỏ `X-Forwarded-For` do client gửi và đặt lại bằng IP thật của client.
+  2. Rewrite `/api/*` của Next.js (`frontend/next.config.ts`) chuyển yêu cầu sang backend và nối IP của Caddy vào `X-Forwarded-For`, thành `<IP client>, <IP Caddy>`.
+  3. Backend nhận kết nối từ IP của container frontend. `backend/src/configure-app.ts` đặt `app.set('trust proxy', TRUST_PROXY_HOPS)`; Express tin 2 bước tính từ phải (frontend, rồi Caddy) nên `req.ip` là IP client, và giới hạn tốc độ tính theo IP này.
+  4. Đặt `1` thì `req.ip` là IP của Caddy, mọi người dùng chung một giới hạn. Đặt `3` thì backend tin thêm một giá trị bên trái; hiện Caddy đã ghi đè nên chưa sao, nhưng đặt thừa là sai cấu hình.
+  Kết quả kiểm chứng: `DEVLOG.md`, mục C2.
 - Vercel và Render: `2` (Vercel, Render). Giá trị này chỉ ảnh hưởng tới giới hạn theo IP. Đăng nhập được giới hạn và khóa theo email nên không phụ thuộc vào nó.
 
 ## 4. Migration khi deploy

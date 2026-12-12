@@ -1,5 +1,45 @@
 # Nhật ký phát triển
 
+## 2026-12-13: C2. Cấu hình production cho EC2 chạy docker compose
+
+**Đã làm**
+- `backend/Dockerfile`, `frontend/Dockerfile`: thêm `HEALTHCHECK` bằng `fetch` của Node (image slim không có curl). Backend gọi `/api/health`, có kiểm tra CSDL; frontend gọi `/login`, không phụ thuộc backend. Vẫn multi-stage, chạy bằng người dùng `node`.
+- `.dockerignore` của hai phía: thêm `coverage`, `.git`, `*.md`, `Dockerfile`; frontend loại thêm file test và `vitest.config.*` (vì dùng `COPY . .`).
+- `docker-compose.prod.yml`:
+  - `name: toeic`;
+  - image `${ECR_REGISTRY}/tp-backend:${IMAGE_TAG}` và `tp-frontend`, khối `build` chỉ giữ để chạy local;
+  - thứ tự khởi động: postgres healthy → migrate thoát 0 → backend healthy → frontend healthy → caddy;
+  - `restart: unless-stopped` cho mọi service trừ `migrate`;
+  - giới hạn bộ nhớ: 512/384/384/384/128 MB;
+  - `NODE_OPTIONS=--max-old-space-size=256`;
+  - `DATABASE_URL` lấy từ biến;
+  - chỉ caddy mở 80, 443.
+- `deploy/Caddyfile`: thêm `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` bên cạnh HSTS; nén gzip; bỏ header `Server`.
+- `deploy/env.prod.example` → `deploy/.env.production.example`: liệt kê mọi biến kể cả `ECR_REGISTRY`, `IMAGE_TAG`, `DATABASE_URL`. `.gitignore` thêm ngoại lệ cho file mẫu này.
+- `backup-db.sh`, `restore-db.sh`, `docs/DEPLOYMENT.md`, `docs/user-test/README.md`: đổi tên file môi trường thành `.env.production`. DEPLOYMENT.md thêm nguồn image, thứ tự khởi động, giới hạn bộ nhớ và giải thích chi tiết `TRUST_PROXY_HOPS`.
+
+**Quyết định**
+- `TRUST_PROXY_HOPS=2`, đối chiếu với code. Chuỗi proxy:
+  1. Caddy ghi đè `X-Forwarded-For` bằng IP client.
+  2. Rewrite của Next.js nối IP của Caddy vào.
+  3. Backend nhận kết nối từ IP của container frontend.
+
+  `configure-app.ts` đặt `trust proxy` theo biến này, nên Express bỏ 2 bước bên phải và lấy được IP client.
+- Giữ seed trong `migrate` để tạo tài khoản giáo viên đầu tiên; seed không đổi mật khẩu của tài khoản đã có.
+- Giữ cổng 443/udp cho HTTP/3. Nếu tường lửa chỉ mở TCP thì trình duyệt tự dùng HTTP/2.
+
+**Kiểm tra** (máy phát triển, `DOMAIN=localhost`, `ECR_REGISTRY=local`; file môi trường thử dùng mật khẩu ngẫu nhiên, đã xóa sau khi chạy)
+- `docker compose config` hợp lệ; build hai image thành công.
+- Image chạy bằng user `node`, có healthcheck, không chứa `.env`, `coverage`, file test hay `*.md`.
+- `up -d --no-build`: migrate thoát 0; backend và frontend healthy; chỉ caddy có cổng ra ngoài. `docker stats` cho thấy giới hạn đúng: caddy 17/128 MiB, frontend 53/384, backend 99/384, postgres 69/512.
+- HTTP trả 308 sang HTTPS; đủ 5 header bảo mật, không có header `Server`; trang và file JS nén gzip.
+- `deploy/smoke-test.sh`: 20 đạt, 0 lỗi. Trước đó đã nạp `data/sample-questions.json` và tạo, xuất bản một đề qua API giáo viên.
+- Giới hạn tốc độ theo IP:
+  - 14 lần đăng nhập sai, mỗi lần một `X-Forwarded-For` giả khác nhau: từ lần thứ 9 nhận 429 (tính cả 2 lần đăng nhập trước đó, đủ hạn mức 10/phút), nên header giả không qua mặt được giới hạn;
+  - cùng lúc đó, một client khác (container trong mạng compose) vẫn nhận 401 bình thường, nên giới hạn tính theo IP thật của client chứ không theo IP của Caddy.
+- Dọn dẹp: `down -v` cho project `toeic`, xóa image thử. Volume dev `luyenthitoeic_postgres-data` không bị đụng tới.
+- Mã ứng dụng không đổi nên không chạy lại test; kết quả test ở mục C1 vẫn đúng.
+
 ## 2026-12-12: C1. CI chạy mỗi khi đẩy code
 
 **Đã làm**

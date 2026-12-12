@@ -23,4 +23,8 @@ COPY src/attempts/scoring.ts ./src/attempts/
 COPY src/perf/perf-data.ts ./src/perf/
 USER node
 EXPOSE 3001
+# Image slim không có curl nên dùng fetch của Node. /api/health kiểm tra cả kết nối CSDL.
+# start-period cho backend thời gian kết nối CSDL trước khi tính lần thử lỗi.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 CMD ["node", "dist/main.js"]

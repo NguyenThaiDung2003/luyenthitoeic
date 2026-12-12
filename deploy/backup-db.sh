@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sao lưu PostgreSQL của bản production, chạy hằng ngày bằng cron (xem docs/DEPLOYMENT.md).
 # Biến tùy chọn: BACKUP_DIR (mặc định /var/backups/luyenthitoeic), KEEP_DAYS (mặc định 14),
-# ENV_FILE (mặc định .env.prod), COMPOSE_FILE (mặc định docker-compose.prod.yml).
+# ENV_FILE (mặc định .env.production), COMPOSE_FILE (mặc định docker-compose.prod.yml).
 set -euo pipefail
 
 # Chạy từ thư mục gốc repo dù cron gọi từ đâu
@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/luyenthitoeic}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
-ENV_FILE="${ENV_FILE:-.env.prod}"
+ENV_FILE="${ENV_FILE:-.env.production}"
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.prod.yml}"
 compose() { docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"; }
 

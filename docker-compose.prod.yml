@@ -1,5 +1,36 @@
-# Triển khai trên VPS: docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
-# Hướng dẫn đầy đủ ở docs/DEPLOYMENT.md, mẫu biến ở deploy/env.prod.example
+# Cấu hình production cho một máy EC2 (2 GB RAM) chạy docker compose.
+# Trên EC2, image lấy từ ECR theo ECR_REGISTRY và IMAGE_TAG:
+#   docker compose -f docker-compose.prod.yml --env-file .env.production pull
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --no-build
+# Trên máy phát triển có thể build tại chỗ với ECR_REGISTRY=local:
+#   docker compose -f docker-compose.prod.yml --env-file <file> up -d --build
+# Mẫu biến ở deploy/.env.production.example, hướng dẫn ở docs/DEPLOYMENT.md.
+
+# Tên project cố định để tên volume (toeic_postgres-data) không phụ thuộc tên thư mục trên máy chủ
+name: toeic
+
+# Biến môi trường dùng chung cho migrate và backend
+x-backend-env: &backend-env
+  DATABASE_URL: ${DATABASE_URL:?Thiếu DATABASE_URL}
+  JWT_SECRET: ${JWT_SECRET:?Thiếu JWT_SECRET}
+  JWT_EXPIRES_IN_SECONDS: ${JWT_EXPIRES_IN_SECONDS:-7200}
+  FRONTEND_ORIGIN: https://${DOMAIN:?Thiếu DOMAIN}
+  # Chuỗi proxy trước backend: Caddy rồi tới Next.js, giải thích ở docs/DEPLOYMENT.md mục 3
+  TRUST_PROXY_HOPS: 2
+  SEED_TEACHER_EMAIL: ${SEED_TEACHER_EMAIL:?Thiếu SEED_TEACHER_EMAIL}
+  SEED_TEACHER_PASSWORD: ${SEED_TEACHER_PASSWORD:?Thiếu SEED_TEACHER_PASSWORD}
+  AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-10}
+  GLOBAL_RATE_LIMIT: ${GLOBAL_RATE_LIMIT:-300}
+  LOGIN_MAX_FAILURES: ${LOGIN_MAX_FAILURES:-5}
+  LOGIN_FAILURE_WINDOW_MINUTES: ${LOGIN_FAILURE_WINDOW_MINUTES:-15}
+  LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-15}
+  # Để trống thì nhận xét sau bài dùng bản dựng từ thống kê
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+  AI_FEEDBACK_DAILY_LIMIT: ${AI_FEEDBACK_DAILY_LIMIT:-5}
+  # Heap của Node nhỏ hơn giới hạn bộ nhớ container để Node tự thu gom rác trước khi bị kernel dừng (OOM)
+  NODE_OPTIONS: --max-old-space-size=256
+
 services:
   postgres:
     image: postgres:18-alpine
@@ -8,6 +39,7 @@ services:
       POSTGRES_USER: toeic
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD}
       POSTGRES_DB: toeic
+    # Không có mục ports: CSDL chỉ truy cập được từ mạng nội bộ của compose
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
@@ -15,68 +47,83 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
-  # Chạy migration và seed một lần trước khi backend khởi động
+  # Chạy migration và seed (tạo tài khoản giáo viên đầu tiên nếu chưa có) rồi thoát.
+  # Không đặt restart: unless-stopped vì service này phải dừng hẳn sau khi chạy xong.
   migrate:
-    build: ./backend
+    # Dùng chung image với backend; khối build chỉ khai báo ở backend để không build hai lần
+    image: ${ECR_REGISTRY:?Thiếu ECR_REGISTRY}/tp-backend:${IMAGE_TAG:?Thiếu IMAGE_TAG}
     command: sh -c "npx prisma migrate deploy && npm run seed"
-    environment: &backend-env
-      DATABASE_URL: postgresql://toeic:${POSTGRES_PASSWORD}@postgres:5432/toeic
-      JWT_SECRET: ${JWT_SECRET:?Thiếu JWT_SECRET}
-      JWT_EXPIRES_IN_SECONDS: ${JWT_EXPIRES_IN_SECONDS:-7200}
-      FRONTEND_ORIGIN: https://${DOMAIN:?Thiếu DOMAIN}
-      # Chuỗi proxy: Caddy rồi tới Next.js
-      TRUST_PROXY_HOPS: 2
-      SEED_TEACHER_EMAIL: ${SEED_TEACHER_EMAIL:?Thiếu SEED_TEACHER_EMAIL}
-      SEED_TEACHER_PASSWORD: ${SEED_TEACHER_PASSWORD:?Thiếu SEED_TEACHER_PASSWORD}
-      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-10}
-      GLOBAL_RATE_LIMIT: ${GLOBAL_RATE_LIMIT:-300}
-      LOGIN_MAX_FAILURES: ${LOGIN_MAX_FAILURES:-5}
-      LOGIN_FAILURE_WINDOW_MINUTES: ${LOGIN_FAILURE_WINDOW_MINUTES:-15}
-      LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-15}
-      # Để trống thì nhận xét sau bài dùng bản dựng từ thống kê
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
-      AI_FEEDBACK_DAILY_LIMIT: ${AI_FEEDBACK_DAILY_LIMIT:-5}
+    restart: 'no'
+    environment: *backend-env
     depends_on:
       postgres:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 384M
 
   backend:
+    image: ${ECR_REGISTRY:?Thiếu ECR_REGISTRY}/tp-backend:${IMAGE_TAG:?Thiếu IMAGE_TAG}
     build: ./backend
     restart: unless-stopped
     environment: *backend-env
+    # Healthcheck khai báo trong backend/Dockerfile (gọi /api/health)
     depends_on:
       migrate:
         condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          memory: 384M
 
   frontend:
+    image: ${ECR_REGISTRY:?Thiếu ECR_REGISTRY}/tp-frontend:${IMAGE_TAG:?Thiếu IMAGE_TAG}
     build:
       context: ./frontend
       args:
+        # Next.js ghi địa chỉ rewrite /api vào bản build; backend là tên service trong mạng nội bộ
         BACKEND_URL: http://backend:3001
     restart: unless-stopped
-    # Không mở cổng ra máy chủ, chỉ Caddy gọi tới qua mạng nội bộ của Compose
+    environment:
+      NODE_OPTIONS: --max-old-space-size=256
+    # Không mở cổng ra máy chủ, chỉ Caddy gọi tới qua mạng nội bộ
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 384M
 
+  # Service duy nhất mở cổng ra ngoài
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
     environment:
-      DOMAIN: ${DOMAIN}
+      DOMAIN: ${DOMAIN:?Thiếu DOMAIN}
     ports:
-      - '${HTTP_PORT:-80}:80'
-      - '${HTTPS_PORT:-443}:443'
-      # HTTP/3
-      - '${HTTPS_PORT:-443}:443/udp'
+      - '80:80'
+      - '443:443'
+      # HTTP/3 (QUIC) dùng UDP; nếu tường lửa không mở UDP 443 thì trình duyệt tự dùng HTTP/2 qua TCP
+      - '443:443/udp'
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       # Chứng chỉ phải được giữ lại giữa các lần khởi động, tránh vượt hạn mức của Let's Encrypt
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
-      - frontend
+      frontend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 128M
 
 volumes:
   postgres-data:

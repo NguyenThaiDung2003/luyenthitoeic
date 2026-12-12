@@ -1,5 +1,19 @@
 # Nhật ký phát triển
 
+## 2026-12-12: P5.2. Chuẩn bị bảo vệ
+
+**Đã làm**
+- `report/bao-ve/dan-y-slide.md`: 17 slide, khoảng 15 phút (12 phút trình bày, 3 phút demo). Mỗi slide ghi ý chính, hình hoặc bảng của báo cáo kèm số hiệu, lời nói gợi ý và thời lượng. Có kịch bản demo và phương án dự phòng.
+- `report/bao-ve/cau-hoi-hoi-dong.md`: 20 câu chia 7 nhóm (nghiệp vụ, kiến trúc, phòng thi, bảo mật, gợi ý ôn tập, AI, kiểm thử và quy trình). Mỗi câu có gợi ý trả lời, bằng chứng trong repo (file, hàm, hằng số, tên ca test) và lưu ý. Câu 14–18 về giới hạn của AI, câu 20 về việc dùng công cụ hỗ trợ.
+
+**Kiểm tra**
+- Script xác nhận mọi đường dẫn được nhắc tới đều tồn tại; đủ 17 slide và 20 câu.
+- Đã đối chiếu bằng grep: `lockAttempt`, `attempts_one_in_progress`, `estimateScore`, `targetDifficulty` (50/75), `numbersAreGrounded`, `COPY_WORDS = 8`, `DUPLICATE_THRESHOLD = 0.7`, `AI_FEEDBACK_DAILY_LIMIT` (5), thời gian chờ 15 giây, `temperature` 0,3, xử lý 429, câu chống prompt injection trong `backend/prompts/`, chuỗi "Mất kết nối, sẽ thử lưu lại", tên ca test đồng thời và ca test bảo mật.
+
+**Còn thiếu**
+- Slide 3 (Bảng 2.1), slide 9 (ảnh chụp màn hình dự phòng), slide 15 (hiệu năng, SUS, A/B): đánh dấu `[CẦN SỐ LIỆU]` hoặc `[CẦN BỔ SUNG]`.
+- Câu 15, 16: cập nhật khi có kết quả chấm và bảng giá token.
+
 ## 2026-12-12: P5.1. Rà soát tự động báo cáo
 
 **Kết quả rà soát** (chỉ đọc, bằng script Python/grep trên `report/`, `DoAn.toc`, `DoAn.log`)

@@ -1,5 +1,46 @@
 # Nhật ký phát triển
 
+## 2026-12-13: C3. Hướng dẫn dựng hạ tầng AWS
+
+**Đã làm**
+- `docs/AWS_SETUP.md`: hướng dẫn từng bước, mỗi bước có cả cách làm trên Console lẫn lệnh AWS CLI, kèm checklist sau mỗi bước. Nội dung:
+  - tài khoản: MFA cho root, nhóm `Admins` và user `toeic-admin`, hai Budgets 5 và 10 USD (cảnh báo cả chi phí thực tế lẫn dự báo);
+  - ECR `tp-backend`, `tp-frontend`: `scanOnPush`, lifecycle giữ 10 image;
+  - role EC2 kèm instance profile;
+  - EC2 `t3.small` chạy Ubuntu 26.04 LTS: security group chỉ mở TCP 80, 443; Elastic IP; Session Manager;
+  - secret trong SSM Parameter Store;
+  - OIDC cho GitHub Actions và environment `production`;
+  - DNS, kiểm tra tổng thể, chi phí dự kiến (không ghi giá), thứ tự dọn dẹp.
+  
+  Các mục S3 và CloudWatch để chỗ cho C5.
+- `deploy/aws/`: `ecr-lifecycle.json`, `ec2-trust.json`, `ec2-policy.json`, `github-trust.json`, `github-deploy-policy.json`, `user-data.sh`. JSON in trong tài liệu được chèn tự động từ các file này nên hai nơi luôn khớp nhau.
+- `deploy/fetch-env.sh`: đọc `/toeic/prod/*` (giải mã SecureString), ghi `.env.production` với quyền 600:
+  - ghi ra file tạm trước, kiểm tra đủ biến bắt buộc, rồi mới thay file cũ;
+  - bọc giá trị trong nháy đơn; từ chối giá trị có nháy đơn hoặc nhiều dòng;
+  - giữ hoặc nhận `IMAGE_TAG`;
+  - không in giá trị nào ra màn hình.
+- `.gitignore` thêm `deploy/aws/filled/`, nơi chứa policy đã điền số tài khoản. `DEPLOYMENT.md` thêm dòng trỏ sang `AWS_SETUP.md`.
+
+**Quyết định**
+- Quyền tối thiểu:
+  - Role EC2 chỉ kéo image từ hai repository, chỉ đọc `/toeic/prod`, và trên S3 chỉ được ghi, đọc, liệt kê trong tiền tố `db/`, không có quyền xóa. Bản cũ do lifecycle của bucket xóa, nên máy bị chiếm quyền cũng không xóa được bản sao lưu.
+  - `GitHubDeployRole` chỉ đẩy image lên hai repository và chỉ gửi `AWS-RunShellScript` tới đúng một máy.
+  - `ecr:GetAuthorizationToken`, `ssm:GetCommandInvocation`, `ssm:ListCommandInvocations` dùng resource `*`, vì các API này không hỗ trợ giới hạn theo resource.
+- Trust policy OIDC nhận ba dạng `sub`: nhánh `master`, tag `v*`, environment `production`. Khi job có environment, GitHub ghi `sub` theo environment chứ không theo ref. Vì vậy giới hạn "chỉ master hoặc tag `v*`" đặt thêm ở rule của environment trên GitHub (có lệnh `gh api` tương đương).
+- File đích của `fetch-env.sh` là `.env.production`, không phải `.env` như spec, cho khớp với C2 và các script sao lưu.
+- `CpuCredits=standard` để t3 không phát sinh phí CPU vượt mức; bắt buộc IMDSv2; không gắn key pair.
+- User data tạo swap 2 GB và giới hạn kích thước log của Docker.
+- Tag ECR để MUTABLE để chạy lại deploy cho cùng một tag vẫn đẩy được image.
+- Ubuntu 26.04 LTS: đã kiểm tra `download.docker.com` có kho `resolute` và danh sách LTS của Ubuntu.
+- Không viết Terraform: spec để tùy chọn và chưa được yêu cầu.
+
+**Kiểm tra**
+- Không chạy lệnh AWS nào.
+- Năm file JSON và năm khối JSON trong tài liệu hợp lệ. Mọi lệnh `aws ec2/ecr/ssm` trong tài liệu đều có `--region`. Hàm `fill` điền đủ chỗ trống, không còn `<...>`.
+- shellcheck (Docker `koalaman/shellcheck:stable`) không báo lỗi `fetch-env.sh` và `user-data.sh`, sau khi sửa một cảnh báo SC2337.
+- `fetch-env.sh` với lệnh `aws` giả trong container `ubuntu:26.04`: 14/14 kịch bản đạt, gồm quyền 600, giữ IMAGE_TAG, giữ nguyên ký tự đặc biệt, báo thiếu biến, file cũ không đổi khi lỗi, không còn file tạm, từ chối giá trị nhiều dòng, nháy đơn và IMAGE_TAG không hợp lệ, không in secret. `docker compose config` đọc file sinh ra đúng, kể cả mật khẩu chứa `$`, dấu cách, `#`, `&`.
+- `user-data.sh` chạy thật trong container `ubuntu:26.04`; các lệnh `systemctl`, `swapon`, `mkswap`, `fallocate` được thay bằng lệnh giả. Kết quả: cài được Docker 29.10.2, Compose v5.8.1, aws-cli 2.43.7, clone được repo, ghi `daemon.json`; chạy lần hai thành công, không thêm dòng swap trùng vào `/etc/fstab`. Chưa chạy trên một máy EC2 thật.
+
 ## 2026-12-13: C2. Cấu hình production cho EC2 chạy docker compose
 
 **Đã làm**

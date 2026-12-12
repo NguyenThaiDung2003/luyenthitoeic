@@ -2,6 +2,8 @@
 
 Phương án chính là một VPS Ubuntu chạy Docker Compose, với Caddy làm reverse proxy HTTPS. Bản demo cũ trên Vercel và Render vẫn chạy cho tới khi chuyển xong, hướng dẫn giữ ở mục 6.
 
+Phương án AWS (một máy EC2, image trên ECR, secret trong SSM Parameter Store, deploy qua GitHub Actions) dùng cùng `docker-compose.prod.yml`; cách dựng hạ tầng ở `docs/AWS_SETUP.md`.
+
 Mọi lệnh ở mục 1 và 2 do người quản trị tự chạy trên máy chủ. Cấu hình và script đã được chạy thử với `DOMAIN=localhost` trên máy phát triển (mục 2.6).
 
 ## 1. Kiến trúc triển khai

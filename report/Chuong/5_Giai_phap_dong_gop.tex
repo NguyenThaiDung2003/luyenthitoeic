@@ -54,7 +54,7 @@ Mất mạng tạm thời & Giữ các câu chưa lưu, gửi lại ở chu kỳ
 
 Các ca NB01 đến NB14 ở Bảng \ref{table:4.6} đều đạt. Vì test e2e chạy trên PostgreSQL thật thay vì cơ sở dữ liệu giả lập, khóa dòng và chỉ mục duy nhất được kiểm tra đúng như khi vận hành. Hai ca đồng thời cho kết quả xác định: ở ca NB04, 5 yêu cầu bắt đầu làm gửi cùng lúc đều nhận cùng một mã lượt và cơ sở dữ liệu có đúng 1 lượt; ở ca NB10, trong 5 yêu cầu nộp gửi cùng lúc cho một lượt, đúng 1 yêu cầu nhận mã 200 và 4 yêu cầu nhận mã 409. Về thời gian, ca NB05 cho thấy số giây còn lại của đề 30 phút ngay sau khi bắt đầu nằm trong khoảng (1790, 1800]; ca NB11 xác nhận lưu nháp sau hạn bị từ chối và không câu trả lời nào được ghi; ca NB12 và NB13 xác nhận lượt quá hạn được chấm theo các câu đã lưu và được đánh dấu tự nộp.
 
-Ở giao diện, 6 ca kiểm thử thành phần phòng thi đều đạt, theo thứ tự trong tệp test: (1) tự lưu sau chu kỳ và chỉ gửi câu đã thay đổi; (2) mất mạng thì báo lỗi và gửi lại ở chu kỳ sau; (3) gia hạn phiên trong lúc làm bài; (4) đồng hồ đếm theo số giây máy chủ trả về; (5) nộp bài lưu câu còn lại trước rồi mới nộp; (6) hết giờ thì tự nộp một lần. Các ca đồng thời mới gửi 5 yêu cầu trên một máy; hành vi khi nhiều học viên cùng nộp được đo bằng kịch bản tải ở mục \ref{subsection:4.5.3}.
+Ở giao diện, 6 ca kiểm thử thành phần phòng thi đều đạt, theo thứ tự trong tệp test: (i) tự lưu sau chu kỳ và chỉ gửi câu đã thay đổi; (ii) khi mất kết nối thì báo lỗi và gửi lại ở chu kỳ sau; (iii) gia hạn phiên trong lúc làm bài; (iv) đồng hồ đếm theo số giây máy chủ trả về; (v) nộp bài lưu câu còn lại trước rồi mới nộp; (vi) khi hết giờ thì tự nộp một lần. Các ca đồng thời mới gửi 5 yêu cầu trên một máy; hành vi khi nhiều học viên cùng nộp được đo bằng kịch bản tải ở mục \ref{subsection:4.5.3}.
 \IfFileExists{tables/perf.tex}{Kết quả đo ở Bảng \ref{table:perf} cho thấy \todo{CẦN VIẾT: nhận xét độ trễ thao tác nộp bài khi 20 người nộp đồng thời}}{\todo{CẦN SỐ LIỆU: độ trễ và tỷ lệ lỗi của thao tác nộp bài khi nhiều người nộp đồng thời, đo trên máy chủ triển khai}}
 
 \section{Không lộ đáp án trước khi nộp}
@@ -83,14 +83,14 @@ Thêm một cột nhạy cảm mới vào bảng câu hỏi & Cột mới đư�
 \hline
 Viết endpoint mới hoặc trả kèm dữ liệu lồng nhau & Phải nhớ xóa ở mọi endpoint và mọi cấp lồng & Chỉ các trường được liệt kê có trong kết quả \\
 \hline
-Kiểm tra khi biên dịch & Kiểu dữ liệu vẫn có trường đáp án, mã dùng nhầm không bị báo lỗi & Kiểu do Prisma suy ra không có trường đáp án, dùng nhầm thì TypeScript báo lỗi \\
+Kiểm tra khi biên dịch & Kiểu dữ liệu vẫn có trường đáp án, mã dùng nhầm không bị báo lỗi & Kiểu do Prisma suy ra không có trường đáp án, nếu dùng nhầm, TypeScript báo lỗi khi biên dịch \\
 \hline
 Độ dài mã & Ngắn hơn & Phải liệt kê từng trường \\
 \hline
 \end{tabular}
 \end{table}
 
-Đồ án chọn cách thứ hai. Khi quên một bước, cách thứ nhất làm lộ dữ liệu, còn cách thứ hai chỉ làm thiếu dữ liệu và lỗi lộ ra ngay khi phát triển. Cụ thể, phương thức \path{paper} trả đề đang làm chỉ chọn mã, Part, nội dung, các lựa chọn của câu hỏi và mã, tiêu đề, nội dung của đoạn văn; câu trả lời chỉ gồm lựa chọn và cờ đánh dấu, không có kết quả đúng sai. Phản hồi của lưu nháp chỉ gồm thời điểm lưu và số giây còn lại. Danh sách đề của học viên chỉ đọc Part của từng câu để đếm số câu. Phương thức \path{result} là nơi duy nhất chọn đáp án đúng và lời giải thích cho học viên, và chỉ trả về khi lượt đã nộp, nếu chưa thì trả mã 409. Lời giải thích bằng AI còn chặt hơn: chỉ trả cho câu học viên chọn sai, qua lượt của chính học viên và sau khi lượt đã nộp. Các endpoint của giáo viên như chi tiết đề và ngân hàng câu hỏi đọc đầy đủ dữ liệu, nhưng được chặn bằng kiểm tra vai trò ở backend.
+Đồ án chọn cách thứ hai. Khi quên một bước, cách thứ nhất làm lộ dữ liệu, còn cách thứ hai chỉ làm thiếu dữ liệu và lỗi lộ ra ngay khi phát triển. Cụ thể, phương thức \path{paper} trả đề đang làm chỉ chọn mã, Part, nội dung, các lựa chọn của câu hỏi và mã, tiêu đề, nội dung của đoạn văn; câu trả lời chỉ gồm lựa chọn và cờ đánh dấu, không có kết quả đúng sai. Phản hồi của lưu nháp chỉ gồm thời điểm lưu và số giây còn lại. Danh sách đề của học viên chỉ đọc Part của từng câu để đếm số câu. Phương thức \path{result} là nơi duy nhất chọn đáp án đúng và lời giải thích cho học viên, và chỉ trả về khi lượt đã nộp, nếu chưa thì trả mã 409. Lời giải thích bằng AI được giới hạn chặt chẽ hơn: chỉ trả cho câu học viên chọn sai, qua lượt của chính học viên và sau khi lượt đã nộp. Các endpoint của giáo viên như chi tiết đề và ngân hàng câu hỏi đọc đầy đủ dữ liệu, nhưng được chặn bằng kiểm tra vai trò ở backend.
 
 Lớp bảo vệ thứ hai nằm ở kiểm thử. Bộ test bảo mật khai báo bảng quyền của mọi route và so sánh với danh sách route mà ứng dụng thật đăng ký, nên một endpoint mới chưa khai báo quyền làm test thất bại. Ca kiểm tra đáp án không xét một trường cụ thể mà tìm trên toàn bộ nội dung phản hồi thô cả tên trường \path{correctOption} lẫn văn bản lời giải thích, nên phát hiện được đáp án lọt ra ở bất kỳ vị trí nào.
 
@@ -103,7 +103,7 @@ Toàn bộ 94 ca ở Bảng \ref{table:4.7} đều đạt. Bảng quyền khớp
 
 \subsection{Giới thiệu vấn đề}
 
-Sau khi làm bài, học viên cần biết nên ôn gì tiếp theo. Bộ ôn tập phải (i) tập trung vào các chủ đề học viên làm sai nhiều nhất, (ii) có mức độ khó vừa với năng lực hiện tại ở từng chủ đề, (iii) chỉ gồm câu học viên chưa làm, và (iv) luôn có đúng số câu dự kiến, mặc định là 10. Yêu cầu cuối khó hơn vẻ ngoài: nếu chia 10 câu theo tỷ lệ sai rồi làm tròn từng phần thì tổng có thể là 9 hoặc 11. Ví dụ, ba chủ đề có độ chính xác 65\%, 65\% và 70\% cho các phần chia 3,5; 3,5 và 3,0 câu; làm tròn thông thường cho 4, 4, 3, tức 11 câu.
+Sau khi làm bài, học viên cần biết nên ôn gì tiếp theo. Bộ ôn tập phải (i) tập trung vào các chủ đề học viên làm sai nhiều nhất, (ii) có mức độ khó vừa với năng lực hiện tại ở từng chủ đề, (iii) chỉ gồm câu học viên chưa làm, và (iv) luôn có đúng số câu dự kiến, mặc định là 10. Yêu cầu cuối cùng không đáp ứng được bằng cách làm tròn thông thường: nếu chia 10 câu theo tỷ lệ sai rồi làm tròn từng phần thì tổng có thể là 9 hoặc 11. Ví dụ, ba chủ đề có độ chính xác 65\%, 65\% và 70\% cho các phần chia 3,5; 3,5 và 3,0 câu; làm tròn thông thường cho 4, 4, 3, tức 11 câu.
 
 \subsection{Giải pháp}
 

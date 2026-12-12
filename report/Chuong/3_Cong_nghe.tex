@@ -86,7 +86,7 @@ Hệ thống dùng JWT chứa mã người dùng và vai trò, ký bằng khóa 
 \subsection{bcrypt so với các hàm băm khác}
 \label{subsection:3.3.2}
 
-Mục \ref{subsection:2.4.1} yêu cầu không lưu mật khẩu ở dạng rõ. Các hàm băm đa dụng như SHA-256 được thiết kế để tính nhanh, nên nếu cơ sở dữ liệu bị lộ, kẻ tấn công có thể thử rất nhiều mật khẩu trong thời gian ngắn. Các hàm dành cho lưu mật khẩu, gồm PBKDF2, bcrypt, scrypt và Argon2id, dùng muối ngẫu nhiên cho mỗi mật khẩu và có tham số làm chậm quá trình tính\todo{CẦN TRÍCH DẪN: OWASP Password Storage Cheat Sheet; bài báo gốc về bcrypt của Provos và Mazières}.
+Mục \ref{subsection:2.4.1} yêu cầu không lưu mật khẩu ở dạng rõ. Các hàm băm đa dụng như SHA-256 được thiết kế để tính nhanh, nên nếu cơ sở dữ liệu bị lộ, kẻ tấn công có thể thử một số lượng lớn mật khẩu trong thời gian ngắn. Các hàm dành cho lưu mật khẩu, gồm PBKDF2, bcrypt, scrypt và Argon2id, dùng muối ngẫu nhiên cho mỗi mật khẩu và có tham số làm chậm quá trình tính\todo{CẦN TRÍCH DẪN: OWASP Password Storage Cheat Sheet; bài báo gốc về bcrypt của Provos và Mazières}.
 
 Đồ án dùng thư viện bcrypt 6.0.0 với hệ số chi phí 12. Hướng dẫn của OWASP xếp Argon2id là lựa chọn ưu tiên và bcrypt là lựa chọn chấp nhận được cho hệ thống cũ; đồ án chọn bcrypt vì thư viện này phổ biến và ổn định trong hệ sinh thái Node.js, và NestJS không yêu cầu thêm cấu hình. Việc chuyển sang Argon2id là một hướng cải tiến. Ngoài ra, khi email đăng nhập không tồn tại, hệ thống vẫn so mật khẩu với một giá trị băm giả và trả cùng một thông báo lỗi, để thời gian phản hồi và nội dung phản hồi không cho biết email nào đã được đăng ký.
 
@@ -107,6 +107,8 @@ Cách đơn giản nhất để cung cấp giải thích là gọi mô hình m�
 
 Nhận xét cá nhân hóa sau bài là ngoại lệ: nội dung phụ thuộc kết quả riêng của từng lượt làm nên không sinh sẵn được. Chức năng này gọi dịch vụ AI trực tiếp với các giới hạn nêu ở mục \ref{subsection:2.4.5}: mỗi lượt chỉ gọi tối đa một lần thành công và kết quả được lưu lại, mỗi học viên có tối đa 5 lần gọi mới mỗi ngày, thời gian chờ tối đa 15 giây, và đầu vào chỉ gồm số liệu thống kê, không có thông tin cá nhân. Khi vượt giới hạn hoặc dịch vụ lỗi, hệ thống trả nhận xét dựng từ số liệu thống kê.
 
-Chương này đã trình bày cấu trúc bài thi TOEIC Reading và các lựa chọn công nghệ của hệ thống, gồm Next.js cho giao diện, NestJS cho backend, PostgreSQL và Prisma cho lưu trữ, JWT trong cookie HttpOnly và bcrypt cho xác thực, cùng mô hình Gemini được dùng theo cách sinh sẵn và duyệt. Mỗi lựa chọn được gắn với yêu cầu cụ thể ở Chương 2 và có nêu các đánh đổi. Chương 4 trình bày cách các công nghệ này được kết hợp trong thiết kế kiến trúc, thiết kế chi tiết và quá trình xây dựng hệ thống.
+\section*{Kết chương}
+
+Chương này đã trình bày cấu trúc bài thi TOEIC Reading và các lựa chọn công nghệ của hệ thống, gồm Next.js cho giao diện, NestJS cho backend, PostgreSQL và Prisma cho lưu trữ, JWT trong cookie HttpOnly và bcrypt cho xác thực, cùng mô hình Gemini được dùng theo cách sinh sẵn và duyệt. Mỗi lựa chọn được gắn với yêu cầu cụ thể ở Chương \ref{chapter:Related_works} và có nêu các đánh đổi. Chương \ref{chapter:Experiment} trình bày cách các công nghệ này được kết hợp trong thiết kế kiến trúc, thiết kế chi tiết và quá trình xây dựng hệ thống.
 
 \end{document}

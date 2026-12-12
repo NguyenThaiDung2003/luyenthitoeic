@@ -1,5 +1,34 @@
 # Nhật ký phát triển
 
+## 2026-12-12: P5.1. Rà soát tự động báo cáo
+
+**Kết quả rà soát** (chỉ đọc, bằng script Python/grep trên `report/`, `DoAn.toc`, `DoAn.log`)
+- (i) 56 `\todo`: bìa 5, bìa lót 5, lời cảm ơn 3, tóm tắt 1, abstract 1, C1 5, C2 4, C3 13, C4 7, C5 7, C6 1, phụ lục B 1.
+- (ii) Không có itemize, enumerate hay dòng gạch đầu dòng. Có một chỗ đánh số (1)…(6) ở C5.
+- (iii) Mọi hình, bảng, công thức có nhãn đều được `\ref`. Bốn `\ref` tới `table:perf`, `table:eval`, `table:user_test_*` nằm trong nhánh `\IfFileExists`, chỉ được biên dịch khi đã có bảng sinh tự động.
+- (iv), (v) Chưa có `\cite`, file bib trống; các nguồn còn ở dạng `\todo` CẦN TRÍCH DẪN.
+- (vi) Các số 419 (387 + 32), 96,18%, 40,02%, 48 endpoint, 14 bảng, 14 trang, 45 + 3 route khớp giữa các chương. **Lệch:** Bảng 4.5 ghi 26 tệp test và 2 tệp hỗ trợ (28 tệp); Bảng 4.9 và `git ls-files` cho 27 tệp test (29 tệp tính cả tệp hỗ trợ). Chưa sửa.
+- (vii) C2, C3 có đoạn kết nhưng thiếu tiêu đề `Kết chương` và ghi số chương cứng.
+- (viii) Sáu cụm văn nói hoặc nhấn mạnh ở C3, C5, C6.
+- (ix) C1 khoảng 4,5 trang (3–6), C2 khoảng 13 (9–11, dài hơn), C3 khoảng 6 (≤10), mục 4.2.2 khoảng 6 (3–4, dài hơn), C5 khoảng 10 (≥5).
+- (x) Tên đề tài trên bìa và bìa lót đúng với tên quy định; repo không có phiếu giao nhiệm vụ để đối chiếu.
+
+**Đã sửa** (mỗi chương một commit)
+- C2: thêm `\section*{Kết chương}`, dùng `\ref` thay cho số chương.
+- C3: thêm `\section*{Kết chương}`, dùng `\ref` thay cho số chương; sửa "rất nhiều" thành "một số lượng lớn".
+- C5: đánh số (i)…(vi); thay "mất mạng thì", "dùng nhầm thì", "còn chặt hơn", "khó hơn vẻ ngoài".
+- C6: thay "tưởng như thành công" bằng "được báo là thành công".
+
+**Chưa sửa, chờ quyết định**
+- Số tệp và số dòng test ở Bảng 4.5.
+- Độ dài của C2 và mục 4.2.2.
+- Cụm "mất mạng" trong tên mục 5.1.
+- Đối chiếu tên đề tài với phiếu giao nhiệm vụ.
+
+**Kiểm tra**
+- Biên dịch sau mỗi chương: 0 lỗi, không có tham chiếu treo, không có dòng tràn lề mới, số `\todo` giữ 56.
+- Chạy lại các kiểm tra (ii), (vii), (viii): các chỗ trên đã hết.
+
 ## 2026-12-12: P4.4. Viết Chương 6, Tóm tắt, Lời cảm ơn
 
 **Đã làm**

@@ -13,12 +13,12 @@ Tệp này chỉ ánh xạ, không viết lại nội dung.
 | Trang tiêu đề (dòng 1–12) | Đề tài, ô sinh viên, GVHD, trường, năm | `Bia.tex`, `Bia_lot.tex` | Các ô `[CẦN BỔ SUNG]` đã thành `\todo` trên bìa |
 | Việc còn thiếu (dòng 14–25) | Bảng đếm nhãn theo chương | Không chuyển | Thay bằng `\listoftodos` và bộ đếm `\todo` trong `DoAn.tex` |
 | Mục lục (dòng 27–34) | Liên kết các chương | Không chuyển | LaTeX sinh mục lục tự động |
-| 1.1 Lý do chọn đề tài | Vai trò TOEIC; ba khó khăn của người tự học; hệ thống làm gì | C1 §1.1 Đặt vấn đề | Đoạn 3 (hệ thống làm gì) có thể chuyển một phần sang C1 §1.3 |
-| 1.2 Mục tiêu | Bảng mục tiêu và trạng thái | C1 §1.2 Mục tiêu và phạm vi | Cột "Trạng thái" thuộc về kết quả, nên chuyển sang C6 §6.1; template yêu cầu văn xuôi, không dùng bảng trạng thái ở C1 |
-| 1.3 Đối tượng sử dụng | Học viên, giáo viên | C1 §1.2 | Gộp với phạm vi; đồng thời là tác nhân của C2 §2.2.1 |
-| 1.4 Phạm vi | Trong và ngoài phạm vi | C1 §1.2 | |
-| 1.5 Phương pháp thực hiện | Quy trình theo bước, nhánh git, DEVLOG | C1 §1.3 Định hướng giải pháp | Template muốn §1.3 nêu hướng giải quyết, giải pháp tóm tắt và đóng góp chính; phần quy trình git chỉ là ý phụ |
-| 1.6 Cấu trúc báo cáo | Giới thiệu 6 chương cũ | C1 §1.4 Bố cục đồ án | Phải viết lại theo tên chương mới |
+| 1.1 Lý do chọn đề tài | Vai trò TOEIC; ba khó khăn của người tự học; hệ thống làm gì | C1 §1.1 Đặt vấn đề | Đã viết ngày 2026-12-12 (P4.3): bốn khó khăn của học viên và khó khăn của giáo viên; đoạn "hệ thống làm gì" chuyển sang §1.3; còn `\todo` trích dẫn và số liệu khảo sát |
+| 1.2 Mục tiêu | Bảng mục tiêu và trạng thái | C1 §1.2 Mục tiêu và phạm vi | Đã viết ngày 2026-12-12 (P4.3) thành văn xuôi; cột "Trạng thái" để dành cho C6 §6.1; hạn chế sản phẩm hiện có chờ mục 2.1 |
+| 1.3 Đối tượng sử dụng | Học viên, giáo viên | C1 §1.2 | Đã viết ngày 2026-12-12 (P4.3), gộp vào đoạn chức năng chính |
+| 1.4 Phạm vi | Trong và ngoài phạm vi | C1 §1.2 | Đã viết ngày 2026-12-12 (P4.3), ngoài phạm vi theo PRD §5 |
+| 1.5 Phương pháp thực hiện | Quy trình theo bước, nhánh git, DEVLOG | C1 §1.3 Định hướng giải pháp | Đã viết ngày 2026-12-12 (P4.3): hướng tiếp cận, giải pháp, bốn đóng góp khớp C5, kết quả khớp C4; bỏ phần quy trình git |
+| 1.6 Cấu trúc báo cáo | Giới thiệu 6 chương cũ | C1 §1.4 Bố cục đồ án | Đã viết lại ngày 2026-12-12 (P4.3) theo tên chương mới |
 | 2.1 Bài thi TOEIC Reading | Cấu trúc Part 5–7, thang điểm, quy đổi | C2 §2.1 Khảo sát hiện trạng (phần bối cảnh) hoặc C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.1 |
 | 2.2 Luyện tập có phản hồi | Chưa có nội dung, chỉ có nhãn trích dẫn | C3 | Cần nguồn trước khi viết |
 | 2.3 Mô hình ngôn ngữ lớn | LLM, thiết kế prompt, đầu ra có cấu trúc, rủi ro | C3 | Đã chuyển ngày 2026-12-10 (P2.4) vào C3 §3.4 |

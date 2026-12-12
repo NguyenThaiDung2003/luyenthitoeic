@@ -1,5 +1,29 @@
 # Nhật ký phát triển
 
+## 2026-12-12: P4.3. Viết Chương 1
+
+**Đã làm**
+- `report/Chuong/1_Gioi_thieu.tex`: đoạn tổng quan, §1.1–1.4 và kết chương. Chương dài khoảng 4,3 trang (trang 1–5).
+  - §1.1 chỉ nêu vấn đề: vai trò của TOEIC, áp lực thời gian của phần Reading (45 giây mỗi câu), bốn khó khăn của người tự học, khó khăn của giáo viên, ý nghĩa của việc giải quyết.
+  - §1.2: tiêu chí so sánh của Bảng 2.1, mục tiêu, chức năng chính của hai vai trò, phạm vi; phần ngoài phạm vi lấy theo `docs/PRD.md` §5.
+  - §1.3: hướng tiếp cận (ba tầng; luật tất định cho phần cần chính xác, LLM có người duyệt cho phần sinh văn bản), giải pháp tóm tắt, bốn đóng góp có `\ref` sang §5.1–5.4, kết quả lấy từ Chương 4.
+  - §1.4: mỗi chương 2–6 một đoạn văn.
+- `report/MAPPING.md`: trạng thái các mục của Chương 1.
+
+**Nguồn số liệu**
+- 48 endpoint, 14 bảng, 14 trang: Bảng 4.5. 419/419 ca đạt, độ phủ dòng backend 96,18%: Bảng 4.9. NB10, PQ01–PQ03 (45 route), PQ06 (7 endpoint): mục 4.4.
+- Tiêu chí tạo đề ngẫu nhiên (phần, chủ đề, mức độ) theo `RandomCriterionDto`.
+
+**Còn thiếu (để `\todo`)**
+- Trích dẫn về chuẩn đầu ra TOEIC tại Việt Nam; số lượt dự thi.
+- Kết quả khảo sát người học (`docs/survey-notes.md` chưa có).
+- Hạn chế chung của các sản phẩm đã khảo sát, chờ mục 2.1.
+- Câu kết quả về hiệu năng, người dùng thử, đánh giá AI.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex`: 0 lỗi, không có tham chiếu treo, không có dòng tràn lề mới; còn 54 `\todo` (thêm 5, bỏ 2 của khung cũ).
+- Đã xuất ảnh các trang Chương 1 để kiểm tra trình bày.
+
 ## 2026-12-12: P4.2. Viết Chương 5
 
 **Đã làm**

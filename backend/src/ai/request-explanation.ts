@@ -15,17 +15,13 @@ export interface ExplanationInput {
   passage: { title: string; content: string } | null;
 }
 
-export function defaultPromptVersion() {
-  return process.env.AI_PROMPT_VERSION ?? 'explanation-v1';
-}
-
 // Phiên bản prompt chỉ gồm chữ thường, số và gạch nối nên không thể đọc tệp ngoài thư mục prompts
 export function loadPrompt(version: string) {
-  if (!/^[a-z0-9-]+$/.test(version)) throw new Error('AI_PROMPT_VERSION không hợp lệ');
+  if (!/^[a-z0-9-]+$/.test(version)) throw new Error(`Tên prompt không hợp lệ: ${version}`);
   return readFileSync(join(process.cwd(), 'prompts', `${version}.md`), 'utf8');
 }
 
-export function buildPrompt(template: string, input: ExplanationInput) {
+export function buildPrompt(template: string, input: object) {
   return `${template.trim()}\n\nDữ liệu:\n\`\`\`json\n${JSON.stringify(input, null, 2)}\n\`\`\``;
 }
 

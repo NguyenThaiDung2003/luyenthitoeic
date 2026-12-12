@@ -1,4 +1,4 @@
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import bcrypt from 'bcrypt';
 import request from 'supertest';
@@ -15,8 +15,10 @@ import { PrismaService } from '../src/prisma/prisma.service.js';
 
 export const PASSWORD = 'mat-khau-test-123';
 
-export async function createTestApp() {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+// override dùng để thay provider bằng mock, ví dụ GeminiClient
+export async function createTestApp(override?: (builder: TestingModuleBuilder) => TestingModuleBuilder) {
+  const builder = Test.createTestingModule({ imports: [AppModule] });
+  const moduleRef = await (override ? override(builder) : builder).compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app);
   await app.init();
@@ -28,7 +30,7 @@ export type TestContext = Awaited<ReturnType<typeof createTestApp>>;
 // Xóa sạch dữ liệu giữa các test, chỉ chạy trên CSDL test
 export async function resetDatabase(prisma: PrismaService) {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE ai_explanations, answers, attempts, exam_questions, exams, questions, passages, topics, users CASCADE',
+    'TRUNCATE login_failures, ai_batch_jobs, ai_explanations, answers, attempts, exam_questions, exams, questions, passages, topics, users CASCADE',
   );
 }
 

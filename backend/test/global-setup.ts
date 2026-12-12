@@ -12,7 +12,6 @@ export default function setup() {
   // Test không bao giờ gọi Gemini thật
   process.env.GEMINI_API_KEY = 'khoa-gia-trong-test';
   process.env.GEMINI_MODEL = 'model-test';
-  process.env.AI_PROMPT_VERSION = 'explanation-v1';
   process.env.AUTH_RATE_LIMIT = '100000';
   process.env.GLOBAL_RATE_LIMIT = '100000';
   execSync('npx prisma migrate deploy', { stdio: 'pipe', env: process.env });

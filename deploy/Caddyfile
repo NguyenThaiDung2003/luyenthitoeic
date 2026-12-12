@@ -1,0 +1,15 @@
+# Reverse proxy HTTPS trước frontend Next.js. Caddy tự xin và gia hạn chứng chỉ Let's Encrypt cho {$DOMAIN}
+# và tự chuyển HTTP sang HTTPS. Với DOMAIN=localhost, Caddy dùng chứng chỉ nội bộ để chạy thử.
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		# Trình duyệt chỉ dùng HTTPS cho tên miền này trong một năm
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# Caddy ghi đè X-Forwarded-For bằng IP thật của client (không tin header do client gửi),
+	# Next.js nối thêm IP của Caddy, nên backend đặt TRUST_PROXY_HOPS=2
+	reverse_proxy frontend:3002
+}

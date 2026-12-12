@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AttemptFeedbackCard } from "@/components/attempt-feedback";
 import { ResultQuestions } from "@/components/result-questions";
 import { AccuracyBar, Card, ErrorBanner, PageHeader, primaryButtonClass, secondaryButtonClass, StatCard } from "@/components/ui";
 import { formatDuration, percent } from "@/lib/format";
@@ -47,6 +48,8 @@ export default function ResultPage() {
         <StatCard label="Sai hoặc bỏ qua" value={`${wrong} câu`} />
         <StatCard label="Thời gian làm bài" value={formatDuration(seconds)} hint={`Quy định ${result.exam.durationMinutes} phút`} />
       </div>
+
+      <AttemptFeedbackCard attemptId={result.id} />
 
       <div className="mb-4 grid gap-4 lg:grid-cols-2">
         <Card>

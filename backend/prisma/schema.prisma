@@ -48,21 +48,29 @@ enum AttemptStatus {
   SUBMITTED
 }
 
-model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  email        String    @unique
-  passwordHash String    @map("password_hash")
-  fullName     String    @map("full_name")
-  role         Role      @default(STUDENT)
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+// Lời giải thích AI sinh sẵn, giáo viên duyệt trước khi học viên được xem
+enum ExplanationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
 
-  passages  Passage[]
-  questions Question[]
-  exams     Exam[]
-  attempts  Attempt[]
-  aiUsage   AiUsage[]
-  aiFeedback AiExplanationFeedback[]
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  role         Role     @default(STUDENT)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  passages             Passage[]
+  questions            Question[]
+  exams                Exam[]
+  attempts             Attempt[]
+  aiUsage              AiUsage[]
+  aiFeedback           AiExplanationFeedback[]
+  reviewedExplanations AiExplanation[]
 
   @@map("users")
 }
@@ -176,7 +184,8 @@ model Attempt {
 
   user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   exam    Exam     @relation(fields: [examId], references: [id], onDelete: Restrict)
-  answers Answer[]
+  answers  Answer[]
+  feedback AttemptFeedback?
 
   @@index([userId, submittedAt])
   @@index([examId])
@@ -201,24 +210,50 @@ model Answer {
 }
 
 model AiExplanation {
-  id              String    @id @default(uuid()) @db.Uuid
-  questionId      String    @map("question_id") @db.Uuid
-  selectedOption  OptionKey @map("selected_option")
+  id              String            @id @default(uuid()) @db.Uuid
+  questionId      String            @map("question_id") @db.Uuid
+  selectedOption  OptionKey         @map("selected_option")
   content         Json
   model           String
-  promptVersion   String    @map("prompt_version")
-  helpfulCount    Int       @default(0) @map("helpful_count")
-  notHelpfulCount Int       @default(0) @map("not_helpful_count")
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  promptVersion   String            @map("prompt_version")
+  helpfulCount    Int               @default(0) @map("helpful_count")
+  notHelpfulCount Int               @default(0) @map("not_helpful_count")
+  status          ExplanationStatus @default(PENDING)
+  // Token của lần sinh; null với các bản sinh trước khi có cột này
+  inputTokens     Int?              @map("input_tokens")
+  // Gồm cả token suy nghĩ vì Gemini tính phí như token ra
+  outputTokens    Int?              @map("output_tokens")
+  reviewedById    String?           @map("reviewed_by_id") @db.Uuid
+  reviewedAt      DateTime?         @map("reviewed_at") @db.Timestamptz
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-  question Question                @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  feedback AiExplanationFeedback[]
+  question   Question                @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  reviewedBy User?                   @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+  feedback   AiExplanationFeedback[]
 
   @@unique([questionId, selectedOption, promptVersion])
+  @@index([status])
   @@map("ai_explanations")
 }
 
-// Số lượt gọi AI mỗi ngày của từng người dùng
+// Job Batch API đã gửi; giữ lại để chạy script lần sau thu kết quả và không gửi trùng
+model AiBatchJob {
+  id            String    @id @default(uuid()) @db.Uuid
+  name          String    @unique
+  model         String
+  promptVersion String    @map("prompt_version")
+  state         String
+  // Danh sách { key, questionId, selectedOption } của từng yêu cầu trong job
+  items         Json
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  finishedAt    DateTime? @map("finished_at") @db.Timestamptz
+
+  @@map("ai_batch_jobs")
+}
+
+// Số lượt gọi AI mỗi ngày của từng người dùng (ngày theo giờ Việt Nam).
+// Từ P2.1 dùng để giới hạn số lần sinh nhận xét sau bài
 model AiUsage {
   userId String   @map("user_id") @db.Uuid
   date   DateTime @db.Date
@@ -242,4 +277,32 @@ model AiExplanationFeedback {
 
   @@id([explanationId, userId])
   @@map("ai_explanation_feedback")
+}
+
+// Nhận xét của AI cho một lượt đã nộp; mỗi lượt tối đa một bản, dùng làm cache.
+// Tách khỏi ai_explanations vì nhận xét thuộc về một học viên, không gắn câu hỏi và không qua duyệt
+model AttemptFeedback {
+  attemptId     String   @id @map("attempt_id") @db.Uuid
+  content       String
+  model         String
+  promptVersion String   @map("prompt_version")
+  inputTokens   Int      @map("input_tokens")
+  // Gồm cả token suy nghĩ vì Gemini tính phí như token ra
+  outputTokens  Int      @map("output_tokens")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  attempt Attempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@map("attempt_feedback")
+}
+
+// Số lần đăng nhập sai theo email để khóa tạm tài khoản.
+// Gắn với chuỗi email, không gắn users.id, để email chưa đăng ký bị đếm và khóa y như email có thật
+model LoginFailure {
+  email       String    @id
+  failCount   Int       @map("fail_count")
+  windowStart DateTime  @map("window_start") @db.Timestamptz
+  lockedUntil DateTime? @map("locked_until") @db.Timestamptz
+
+  @@map("login_failures")
 }

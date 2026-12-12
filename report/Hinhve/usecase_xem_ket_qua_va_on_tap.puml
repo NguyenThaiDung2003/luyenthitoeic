@@ -1,0 +1,38 @@
+' Phân rã use case "Xem kết quả và ôn tập" (trang /results, /attempts/[id]/result, /dashboard, /review)
+@startuml usecase_xem_ket_qua_va_on_tap
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+left to right direction
+
+actor "Học viên" as HV
+
+rectangle "Xem kết quả và ôn tập" {
+  usecase "Xem danh sách kết quả" as UC_DS
+  usecase "Xem kết quả bài thi\n(điểm ước lượng, theo Part và chủ đề)" as UC_KQ
+  usecase "Xem lại từng câu" as UC_XL
+  usecase "Xem giải thích đáp án\n(sau khi nộp bài, câu chọn sai)" as UC_GT
+  usecase "Xem giải thích soạn sẵn" as UC_SS
+  usecase "Xem giải thích AI đã duyệt" as UC_AI
+  usecase "Đánh giá giải thích AI\n(Hữu ích / Chưa hữu ích)" as UC_DG
+  usecase "Xem thống kê điểm yếu\n(tổng quan, theo chủ đề, xu hướng)" as UC_TK
+  usecase "Nhận bộ ôn tập gợi ý\n(còn bộ chưa xong thì mở lại)" as UC_OT
+}
+usecase "Làm bài thi" as UC_LBT
+
+HV --> UC_DS
+HV --> UC_KQ
+HV --> UC_XL
+HV --> UC_GT
+HV --> UC_TK
+HV --> UC_OT
+
+UC_GT ..> UC_SS : <<include>>
+UC_GT <.. UC_AI : <<extend>>
+UC_AI <.. UC_DG : <<extend>>
+UC_OT ..> UC_LBT : <<include>>
+
+@enduml

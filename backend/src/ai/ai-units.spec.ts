@@ -1,4 +1,4 @@
-import { CRITERIA, EVAL_COLUMNS, parseCsv, scoreEvaluation, toCsv } from './evaluation.js';
+import { parseCsv, toCsv } from './evaluation.js';
 import { MAX_EXPLANATION_WORDS, parseExplanation } from './explanation.schema.js';
 import { GeminiClient, GeminiError } from './gemini.client.js';
 import { buildPrompt, loadPrompt, requestExplanation } from './request-explanation.js';
@@ -128,6 +128,45 @@ describe('GeminiClient', () => {
 
     await expect(client.generateJson('x', {})).rejects.toMatchObject({ kind: 'unavailable' });
   });
+
+  it('trả số token và cho phép ghi đè model, nhiệt độ', async () => {
+    const reply = {
+      candidates: [{ content: { parts: [{ text: '{"a":1}' }] } }],
+      usageMetadata: {
+        promptTokenCount: 12,
+        candidatesTokenCount: 30,
+        thoughtsTokenCount: 8,
+        totalTokenCount: 50,
+      },
+    };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(reply)));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await client.generateJsonWithUsage('x', {}, { model: 'model-sinh', temperature: 0.9 });
+
+    expect(result).toEqual({
+      text: '{"a":1}',
+      usage: { promptTokens: 12, outputTokens: 30, thoughtTokens: 8, totalTokens: 50 },
+    });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toContain('/models/model-sinh:generateContent');
+    expect(JSON.parse(init.body as string).generationConfig.temperature).toBe(0.9);
+  });
+
+  it('thiếu usageMetadata thì số token bằng 0', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(geminiReply('{}')));
+
+    const { usage } = await client.generateJsonWithUsage('x', {});
+
+    expect(usage).toEqual({ promptTokens: 0, outputTokens: 0, thoughtTokens: 0, totalTokens: 0 });
+  });
+
+  it('ghi đè model vẫn cần khóa', async () => {
+    delete process.env.GEMINI_API_KEY;
+    await expect(client.generateJsonWithUsage('x', {}, { model: 'm' })).rejects.toMatchObject({
+      kind: 'not_configured',
+    });
+  });
 });
 
 describe('prompt', () => {
@@ -169,10 +208,10 @@ describe('requestExplanation', () => {
   });
 });
 
-describe('đánh giá', () => {
+describe('CSV', () => {
   it('CSV giữ nguyên dấu phẩy, ngoặc kép và xuống dòng', () => {
     const cell = 'Vì sao "đúng", vì\nxuống dòng';
-    const csv = toCsv([{ cau_hoi: cell }], EVAL_COLUMNS);
+    const csv = toCsv([{ cau_hoi: cell }], ['ma_dong', 'cau_hoi']);
 
     const [header, row] = parseCsv(csv);
 
@@ -180,45 +219,10 @@ describe('đánh giá', () => {
     expect(row[header.indexOf('cau_hoi')]).toBe(cell);
   });
 
-  const sheet = (rows: string[][]) =>
-    [['prompt_version', ...CRITERIA].join(','), ...rows.map((row) => row.join(','))].join('\n');
-
-  it('tính trung bình theo từng cấu hình', () => {
-    const { summaries, errors } = scoreEvaluation(
-      sheet([
-        ['v1', '5', '4', '3'],
-        ['v1', '3', '4', '5'],
-        ['v2', '2', '2', '2'],
-      ]),
-    );
-
-    expect(errors).toEqual([]);
-    expect(summaries).toEqual([
-      { promptVersion: 'v1', count: 2, overall: 4, averages: { dung_noi_dung: 4, de_hieu: 4, huu_ich: 4 } },
-      { promptVersion: 'v2', count: 1, overall: 2, averages: { dung_noi_dung: 2, de_hieu: 2, huu_ich: 2 } },
-    ]);
-  });
-
   it('đọc được file Excel lưu bằng dấu chấm phẩy', () => {
-    const text = `prompt_version;${CRITERIA.join(';')}\nv1;5;5;5\n`;
-    expect(scoreEvaluation(text).summaries[0].overall).toBe(5);
-  });
-
-  it('loại và báo dòng chấm thiếu hoặc ngoài thang', () => {
-    const { summaries, errors } = scoreEvaluation(
-      sheet([
-        ['v1', '5', '', '3'],
-        ['v1', '6', '4', '3'],
-        ['v1', '1.5', '4', '3'],
-        ['v1', '4', '4', '4'],
-      ]),
-    );
-
-    expect(summaries[0].count).toBe(1);
-    expect(errors).toHaveLength(3);
-  });
-
-  it('báo thiếu cột', () => {
-    expect(scoreEvaluation('prompt_version,de_hieu\nv1,5\n').errors[0]).toContain('Thiếu cột');
+    expect(parseCsv('a;b\n1;"x;y"\n')).toEqual([
+      ['a', 'b'],
+      ['1', 'x;y'],
+    ]);
   });
 });

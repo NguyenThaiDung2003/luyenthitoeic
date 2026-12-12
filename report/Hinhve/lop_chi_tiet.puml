@@ -1,0 +1,91 @@
+' Biểu đồ lớp của 4 service chính, theo constructor và phương thức trong backend/src
+@startuml lop_chi_tiet
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+hide empty members
+hide circle
+
+class AttemptsService <<Injectable>> {
+  - prisma : PrismaService
+  + start(examId, userId)
+  + paper(id, userId)
+  + saveAnswers(id, userId, dto : SaveAnswersDto)
+  + submit(id, userId)
+  + list(userId)
+  + result(id, userId)
+  + finalizeExpiredFor(userId?)
+  + getOwned(id, userId) : Attempt
+  + finalizeIfExpired(attempt : Attempt) : Attempt
+  - finalize(id, auto : boolean) : Attempt | null
+  - findActive(examId, userId)
+}
+
+class RecommendationsService <<Injectable>> {
+  - prisma : PrismaService
+  - stats : StatsService
+  - attempts : AttemptsService
+  - MINUTES_PER_QUESTION = 1.5 {static}
+  + list(userId)
+  + createReviewSet(userId)
+  - unseenQuestions(userId)
+}
+
+class AiService <<Injectable>> {
+  - prisma : PrismaService
+  - attempts : AttemptsService
+  + explain(attemptId, questionId, userId)
+  + feedback(explanationId, userId, helpful : boolean)
+}
+
+class AuthService <<Injectable>> {
+  - prisma : PrismaService
+  - jwt : JwtService
+  - BCRYPT_ROUNDS = 12 {static}
+  + register(dto : RegisterDto)
+  + login(dto : LoginDto)
+  + me(userId)
+  + refresh(userId)
+  - issueSession(user : User)
+}
+
+class PrismaService
+class JwtService
+class StatsService
+class "scoring.ts" as Scoring <<module>> {
+  + estimateScore(correct, total)
+  + gradeAnswers(questions, selected)
+}
+class "recommend.ts" as Recommend <<module>> {
+  + selectWeakTopics(topics)
+  + targetDifficulty(accuracy)
+  + allocateSlots(topics, slots)
+  + buildReviewSet(topics, candidates)
+}
+
+class "exams/" as ExamsHelpers <<module>> {
+  + orderQuestions(questions)
+  + pickRandom(items, count)
+}
+
+AttemptsService --> PrismaService
+AttemptsService ..> Scoring : <<use>>
+RecommendationsService --> PrismaService
+RecommendationsService --> StatsService
+RecommendationsService --> AttemptsService
+RecommendationsService ..> Recommend : <<use>>
+RecommendationsService ..> ExamsHelpers : <<use>>
+StatsService --> AttemptsService
+AiService --> PrismaService
+AiService --> AttemptsService
+AuthService --> PrismaService
+AuthService --> JwtService
+
+note bottom of AiService
+  Chỉ đọc lời giải thích đã được giáo viên duyệt
+  (status = APPROVED); không gọi Gemini.
+end note
+@enduml

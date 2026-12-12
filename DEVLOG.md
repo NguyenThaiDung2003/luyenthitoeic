@@ -1,5 +1,458 @@
 # Nhật ký phát triển
 
+## 2026-12-12: P4.1. Đóng băng code
+
+**Kiểm tra ban đầu (commit `54a9390`)**
+- Đạt:
+  - `npm run lint`, còn 3 cảnh báo cũ của oxlint;
+  - `tsc --noEmit` ở backend và frontend;
+  - `npm test`: backend 387/387 ca, frontend 32/32 ca.
+- Lỗi ở `npm run build`: `next build` dừng với `SecurityFatalError` vì Next.js 16.4.3 nằm trong dải có 7 advisory (16.0.0–16.4.4).
+  - Image prod vẫn build được, nhưng chỉ vì bước `next build` lấy từ cache cũ.
+  - Build mới trên VPS sẽ hỏng.
+  - Thông báo lỗi có kèm chỉ dẫn cho agent (chạy lại để vượt qua kiểm tra, chạy `next upgrade --agent=security`). Không làm theo; nâng phiên bản theo cách thông thường.
+- `npm audit --omit=dev`:
+  - backend có 1 critical (`cross-spawn` 7.0.6) và 3 high (`effect` 3.20.0 qua `prisma`);
+  - frontend có 1 moderate (`next`).
+
+**Đã làm**
+- Nâng phiên bản:
+  - `frontend/package.json`: `next` và `eslint-config-next` lên 16.5.1, giữ phiên bản cố định;
+  - `npm audit fix` không dùng `--force` ở hai thư mục, chỉ đổi lock file trong dải semver: `cross-spawn` 7.1.2, `minimatch` 11.0.9, `@nestjs/cli` 12.0.15, `typescript-eslint` 8.75.0, `sharp` 0.35.6.
+- `README.md` mới ở thư mục gốc gồm:
+  - cách chạy và địa chỉ các dịch vụ;
+  - cách kiểm thử, kể cả CSDL `toeic_test`;
+  - triển khai, tài liệu, cấu trúc;
+  - lỗi còn lại theo mức độ.
+- `backend/README.md` và `frontend/README.md`: thay bản mẫu của Nest và create-next-app (bản frontend ghi sai cổng 3000).
+- `docs/SECURITY_REVIEW.md`:
+  - thêm dòng lỗi Next.js và `cross-spawn` vào bảng đã sửa;
+  - thêm `effect` qua Prisma (chấp nhận, vì chưa có bản 7.x vá) và `minimatch` trong công cụ dev vào bảng còn mở.
+- `CLAUDE.md`: thêm quy tắc từ v1.0 chỉ sửa lỗi.
+- Báo cáo: Chương 3 (hai chỗ) và Bảng 4.4 sửa Next.js thành 16.5.1; Bảng 4.5 sửa image frontend thành 405 MB.
+- Cache npm chuyển sang `D:\npm-cache`, vì ổ C: chỉ còn khoảng 2 GB.
+
+**Kiểm tra sau khi sửa**
+- Đạt:
+  - `npm run lint`, còn 3 cảnh báo cũ;
+  - `tsc --noEmit` ở hai phía;
+  - `npm run build`;
+  - `npm test`: backend 387/387 ca (165 s), frontend 32/32 ca (40 s).
+- Image prod: build frontend với `--no-cache`, `next build` chạy thật và đạt. Backend 1,24 GB, frontend 405 MB. Đã xóa image thử.
+- Chạy `node dist/main.js` và `next start -p 3002`:
+  - `/` và `/login` trả 200;
+  - `/api/health` qua cổng 3002 trả `{"status":"ok","database":"up"}`;
+  - `/api/auth/me` trả 401 khi chưa đăng nhập.
+- `npm audit --omit=dev`:
+  - frontend không còn lỗi;
+  - backend còn `effect` qua Prisma (npm tính thành 3 dòng high).
+
+**Lỗi còn lại**
+- Cao, chấp nhận: `effect` qua Prisma.
+- Trung bình:
+  - khóa đăng nhập của người khác khi biết email;
+  - giới hạn theo IP qua Vercel;
+  - token không thu hồi được khi đăng xuất;
+  - p50 nộp bài khoảng 1,1 s khi 20 người nộp đồng thời trên máy phát triển;
+  - các trang `frontend/app` chưa có test.
+- Thấp:
+  - 6 mục trong SECURITY_REVIEW;
+  - 3 cảnh báo lint;
+  - `minimatch` trong công cụ dev.
+
+**Còn chờ**
+- Gắn tag `v1.0` sau khi người dùng duyệt và commit.
+- `docs/data-quality.md` và `docs/survey-notes.md` mà P4.2 và P4.3 cần chưa có trong repo.
+
+## 2026-12-12: P3.5. Viết mục 4.3, 4.4, 4.5 của Chương 4
+
+**Đã làm**
+- `report/Chuong/4_Ket_qua_thuc_nghiem.tex`:
+  - 4.3.1 bảng công cụ (`table:4.4`) với phiên bản đã cài thật;
+  - 4.3.2 số liệu sản phẩm (`table:4.5`);
+  - 4.3.3 bảy hình giao diện (`fig:man_hinh_*`), mỗi hình một đoạn mô tả theo code;
+  - 4.4 chiến lược kiểm thử, ba bảng ca kiểm thử (`table:4.6`–`4.8`, 134 ca, tên lấy từ test thật), công thức điểm `eq:diem_uoc_luong`, bảng tổng kết và độ phủ (`table:4.9`);
+  - 4.5 hình triển khai (`fig:trien_khai`), cấu hình máy chủ (`table:4.10`, để trống chờ VPS), quy trình triển khai và sao lưu, đo hiệu năng và người dùng thử nạp `tables/perf.tex`, `tables/user-test.tex` bằng `\IfFileExists` (chưa có file thì in todo);
+  - đoạn kết chương. Sửa Bảng 4.2 và ERD lên 14 bảng (thêm `login_failures`).
+- `report/DoAn.tex`: macro `\anhmanhinh` (có ảnh thì chèn, chưa có thì khung "CẦN ẢNH CHỤP" và tăng bộ đếm todo), `\usepackage{longtable}`.
+- Phụ lục B "Danh sách ca kiểm thử" trong `Phu_luc_B.tex`, bảng `tables/test-cases.tex` (285 ca) sinh bằng `npm run report:tests` từ JSON của Vitest. `backend/src/report/test-catalog.ts` (6 test) loại các ca đã trình bày ở 4.4 theo `SECTION_4_4_CASES` và báo lỗi nếu một ca trong danh sách không còn khớp test nào.
+- Độ phủ: cấu hình `coverage` ở `backend/vitest.config.ts` và `frontend/vitest.config.mts`; frontend thêm `@vitest/coverage-v8@5.0.5` (devDependency, đã duyệt) và lệnh `test:cov`.
+- `report/Hinhve/trien_khai.puml`, `report/Hinhve/screens/README.md` (bảy ảnh cần chụp), cập nhật `report/README.md`, `report/MAPPING.md`.
+- Script `user-test:report` và `report:tests` ghi ngày theo giờ máy thay vì UTC.
+
+**Lệnh thu số liệu (ngày 2026-12-12)**
+- Phiên bản: `npm ls --depth=0` ở `backend/`, `frontend/`; `node --version`; `docker run --rm <image> ... version` cho k6 2.4.0, PlantUML 1.2026.10, Caddy 2.11.9, PostgreSQL 18.7.
+- Quy mô mã: `git ls-files` + `wc -l`. Backend 77 tệp, 6 802 dòng; frontend 35 tệp, 3 278 dòng; test backend 28 tệp, 4 236 dòng; test frontend 7 tệp, 537 dòng. 10 module, 48 endpoint (`docs/openapi.yaml`), 14 trang, 5 migration, 6 prompt.
+- Image: `docker compose -f docker-compose.prod.yml build backend frontend` rồi `docker image ls`: backend 1,24 GB, frontend 410 MB (đã xóa image sau khi đo); postgres 449 MB, caddy 92 MB.
+- Test: `npx vitest run --coverage --reporter=default --reporter=json --outputFile.json=<file>`. Backend 27 tệp, 387/387 ca, 177 giây, độ phủ câu lệnh 95,16%, nhánh 82,05%, hàm 95,74%, dòng 96,18%. Frontend 7 tệp, 32/32 ca, 23 giây, 39,58%, 29,47%, 32,09%, 40,02% (`components` 63,7%, `lib` 88,9%, `app` 0%).
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex`: không lỗi, không tham chiếu treo, 82 trang, 56 todo; còn một dòng tràn lề cũ ở Chương 2. Đã xem ảnh các trang mới.
+- `npm run lint`: 3 cảnh báo cũ.
+- Lúc làm, ổ C: hết chỗ; người dùng tự dọn. Docker Desktop đã đặt dữ liệu ở `D:\DockerDesktopWSL`.
+
+## 2026-12-11: P3.4. Bộ tài liệu người dùng thử và script tính SUS
+
+**Đã làm**
+- `docs/user-test/`: `README.md` (chuẩn bị, tổ chức, tính kết quả, xóa tài khoản thử bằng SQL trong một giao dịch), `huong-dan-nguoi-tham-gia.md`, `kich-ban-nhiem-vu.md` (5 nhiệm vụ dùng đúng nhãn trên giao diện, kèm bước dự kiến và phiếu quan sát), `bang-hoi.md` (10 câu SUS tiếng Việt giữ thứ tự và chiều câu của bản gốc, 4 câu về AI, 2 câu mở, cách cài Google Form).
+- `src/user-test/user-test-report.ts` và `scripts/user-test-report.ts` (`npm run user-test:report -- <csv>`): nhận cột theo mã đầu tiêu đề (`S1.`...`M2.`), tính SUS từng phiếu, thống kê trung bình, độ lệch chuẩn mẫu, trung vị, khoảng tin cậy 95% theo t, tỷ lệ chọn 4–5; ghi `docs/user-test/ket-qua.md` và `report/tables/user-test.tex` (`table:user_test_sus`, `table:user_test_ai`). Dùng lại `parseCsv` và `escapeLatex` có sẵn.
+- 13 test cho `user-test-report.spec.ts` (điểm SUS 0, 50, 100 và một bộ tính tay, S1 không nhầm S10, loại phiếu thiếu câu SUS, CSV có BOM và ngoặc kép, khoảng tin cậy, xuất Markdown/LaTeX).
+- `.gitignore` bỏ qua `docs/user-test/*.csv`.
+
+**Quyết định**
+- Dữ liệu cá nhân duy nhất là email đăng ký tài khoản thử; người tham gia điền tên tự đặt, form tắt thu email, phiếu không ghép với tài khoản, phiếu quan sát chỉ ghi mã P01...
+- Chỉ phiếu đủ 10 câu SUS được tính, cho cả điểm tổng và điểm từng câu SUS, để hai phần cùng một mẫu; câu AI tính trên mọi phiếu có trả lời câu đó.
+- Bậc tự do không có trong bảng t dùng mốc nhỏ hơn gần nhất (khoảng tin cậy rộng hơn một chút, thận trọng).
+- Script không gán nhãn xếp loại SUS; mốc so sánh cần trích dẫn nên để ở báo cáo.
+- Câu trả lời mở chỉ có trong `ket-qua.md`, không đưa vào bảng LaTeX.
+
+**Kiểm tra**
+- Chạy script trên CSV giả 12 phiếu ở thư mục tạm, biên dịch hai bảng với preamble của báo cáo: không lỗi, không tràn lề; đã xóa kết quả giả. `ket-qua.md` và `user-test.tex` chỉ sinh khi có dữ liệu thật.
+- `npm test`: backend 381, frontend 32. `npm run lint`: 3 cảnh báo cũ.
+
+## 2026-12-11: P3.3. Kịch bản đo hiệu năng
+
+**Đã làm**
+- `perf/load-test.js` (k6, chạy bằng image `grafana/k6`, không thêm gói npm): bốn kịch bản nối tiếp khoảng 9 phút. Lưu nháp với 20 rồi 50 người (mỗi người lưu mỗi 5 giây, 3 phút), 20 người nộp bài cùng lúc, 20 người gọi bốn API thống kê trong 1 phút. Mỗi yêu cầu gắn tag `op`, ngưỡng khai báo theo từng cặp kịch bản và thao tác để có p50, p95, p99, tỷ lệ lỗi riêng.
+- `src/perf/perf-data.ts` và `scripts/perf-data.ts` (`perf:setup`, `perf:cleanup`): 50 học viên `@perf.test`, 2 đề `[PERF]`, 5 lượt lịch sử mỗi học viên (chấm bằng `gradeAnswers`), 20 lượt đang làm để đo nộp bài, JWT ký sẵn để không vướng giới hạn đăng nhập theo IP. Cleanup xóa theo thứ tự ràng buộc, chỉ dữ liệu test.
+- `src/perf/perf-report.ts` và `scripts/perf-report.ts` (`perf:report`): từ JSON của k6 và `perf/server.json` ghi `docs/perf-results.md`, `report/tables/perf.tex` (`table:perf`).
+- Test: `perf-data.spec.ts` (4), `perf-report.spec.ts` (5), `test/perf-data.e2e-spec.ts` (3, gồm dùng token ký sẵn gọi API thật và cleanup giữ nguyên dữ liệu thật).
+- `docs/DEPLOYMENT.md` mục 2.8 "Đo hiệu năng", `perf/README.md`, `perf/server.example.json`; `.gitignore` bỏ qua `perf/perf-data.json` (chứa token); Dockerfile chép thêm `scoring.ts`, `perf-data.ts`.
+- **Sửa lỗi phát hiện khi đo:** 2/326 yêu cầu `GET /stats/me/trend` trả 500. Log Next.js báo `ECONNRESET` khi chuyển tiếp sang backend: Node đóng kết nối rảnh sau 5 giây (mặc định), đúng nhịp lưu nháp, Next.js dùng lại kết nối vừa bị đóng. `configureApp` đặt `keepAliveTimeout` 65 giây và `headersTimeout` 66 giây; thêm test trong `app.e2e-spec.ts`. Chạy lại đủ 9 phút: 0 lỗi trên 6451 yêu cầu.
+
+**Quyết định**
+- Đo trong lúc nới `GLOBAL_RATE_LIMIT`, vì mọi người dùng ảo đi ra từ một IP; điều kiện này được ghi vào kết quả.
+- Số đo chạy thử trên máy phát triển không được giữ lại; `docs/perf-results.md` và `report/tables/perf.tex` chỉ sinh khi đo trên VPS.
+- `perf-data.json` sinh trên máy chủ để `JWT_SECRET` không rời máy chủ; dùng `run -T` và `npm run -s` để stdout chỉ có JSON.
+
+**Kiểm tra**
+- Stack production chạy trên máy phát triển: setup, k6 đủ thời lượng, report ra thư mục tạm, cleanup (xóa 320 lượt, 2 đề, 51 tài khoản; sau đó còn 0 dòng `perf.test`).
+- Bảng LaTeX biên dịch không tràn lề sau khi thu hẹp cột và cho ngắt dòng sau dấu `/`.
+- Nhận xét từ lần chạy thử (không dùng làm số liệu báo cáo): nộp bài có p50 khoảng 1,1 giây khi 20 người nộp cùng lúc, chậm hơn hẳn các thao tác khác (dưới 60 ms); cần xem lại khi có số đo trên VPS.
+- `npm test`: backend 368, frontend 32. `npm run lint`: 3 cảnh báo cũ.
+
+## 2026-12-11: P3.2. Deploy lên VPS Ubuntu với Caddy
+
+**Đã làm**
+- `docker-compose.prod.yml`: thêm dịch vụ `caddy` (cổng 80, 443/tcp, 443/udp), frontend không còn mở cổng ra máy chủ; `FRONTEND_ORIGIN` lấy từ `https://${DOMAIN}` thay cho `PUBLIC_URL`; thêm biến AI, giới hạn tốc độ, khóa đăng nhập với giá trị mặc định.
+- `deploy/Caddyfile` (HTTPS tự động, HSTS, nén, ẩn header Server), `deploy/env.prod.example`.
+- `deploy/backup-db.sh` (pg_dump ra file tạm, kiểm tra bằng `pg_restore --list`, giữ 14 ngày), `deploy/restore-db.sh` (hỏi xác nhận, dừng backend trong lúc khôi phục, chờ health), `deploy/smoke-test.sh` (20 kiểm tra bằng curl).
+- Chuyển ngân hàng câu hỏi và lời giải thích đã duyệt:
+  - `src/questions/question-bank.ts`: `parseBankFile`, `importQuestions` (tách từ `import-questions.ts`), `importExplanations`;
+  - `scripts/export-bank.ts` (`npm run export:bank`), `scripts/import-bank.ts` (`npm run import:bank`);
+  - Dockerfile chép thêm `question-bank.ts`, `explanation.schema.ts` để chạy script trong container.
+- Test: `question-bank.spec.ts` (6 ca), `test/question-bank.e2e-spec.ts` (3 ca).
+- `.gitattributes`: `*.sh` và Caddyfile giữ LF.
+- Viết lại `docs/DEPLOYMENT.md`: kiến trúc, từng lệnh chạy trên máy chủ, nạp dữ liệu, cron sao lưu, checklist sau deploy, cập nhật bản mới, lỗi thường gặp; phương án Vercel/Render chuyển xuống mục "Bản demo cũ". Cập nhật dòng giới hạn theo IP trong `SECURITY_REVIEW.md`.
+
+**Quyết định**
+- Không chạy lệnh nào trên máy chủ thật; mọi thứ chạy thử trên máy phát triển với `DOMAIN=localhost` (Caddy dùng chứng chỉ nội bộ).
+- Lời giải thích gắn với câu theo nội dung câu và tiêu đề đoạn văn vì `uuid` khác nhau giữa hai CSDL; nạp với trạng thái APPROVED, `reviewed_by_id` rỗng.
+- Không đưa `data/bank/*.json` vào git: CSDL dev hiện chỉ có 10 câu và 0 lời giải thích đã duyệt, gói thật sẽ xuất khi ngân hàng hoàn chỉnh.
+- `CLAUDE.md` giữ địa chỉ Vercel cho tới khi có tên miền VPS thật.
+
+**Kiểm tra trên máy phát triển**
+- Stack production build và chạy được; `smoke-test.sh` 20 đạt, 0 lỗi (sau khi tạo một đề xuất bản qua API).
+- `import:bank` lần đầu nạp 10 câu, các lần sau bỏ qua 10 câu, không tạo bản trùng. Phần lời giải thích chỉ được kiểm bằng test e2e vì CSDL dev chưa có bản APPROVED.
+- `TRUST_PROXY_HOPS=2`: 10 yêu cầu đăng ký với `X-Forwarded-For` giả khác nhau vẫn bị đếm chung và nhận 429; yêu cầu từ một container khác (IP nguồn khác) không bị chặn. Nghĩa là backend đếm theo IP thật và không giả mạo được qua header.
+- Sao lưu 36 KB; xóa bảng câu hỏi rồi khôi phục trả lại đủ 10 câu và 1 lượt làm bài; backend phản hồi sau khôi phục.
+- Image: backend 1,24 GB, frontend 410 MB (số liệu cho mục 4.3.2).
+- `npm test`: backend 355, frontend 32. Lần chạy toàn bộ đầu tiên, 7 file frontend lại lỗi khi nạp (`reading 'config'`), chạy lại thì qua; lỗi chập chờn này đã gặp ở P3.1, chưa rõ nguyên nhân. `npm run lint`: 3 cảnh báo cũ.
+
+## 2026-12-11: P3.1. Khóa tạm đăng nhập theo tài khoản khi sai nhiều lần
+
+**Đã làm**
+- Bảng mới `login_failures` (model `LoginFailure`, migration `20261211082937_login_failures`): `email` (khóa chính), `fail_count`, `window_start`, `locked_until`.
+- `AuthService.login`:
+  - kiểm tra khóa trước khi tìm người dùng;
+  - sai thì ghi một lần sai bằng `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`, đủ ngưỡng thì đặt `locked_until` và đếm lại từ 0;
+  - đúng thì xóa bộ đếm;
+  - dọn dòng quá 1 ngày đã hết khóa.
+- Email đang bị khóa trả 429 "Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau N phút." (`LoginLockedException`); controller đặt header `Retry-After`.
+- `src/auth/login-lockout.ts`: đọc `LOGIN_MAX_FAILURES`, `LOGIN_FAILURE_WINDOW_MINUTES`, `LOGIN_LOCK_MINUTES` (mặc định 5, 15, 15), tính số giây còn khóa, dựng thông báo.
+- Test: `login-lockout.spec.ts` (6 ca), `auth.e2e-spec.ts` thêm nhóm 8 ca; `resetDatabase` xóa thêm `login_failures`.
+- Tài liệu: `SECURITY_REVIEW.md` (lỗi đã sửa, đánh đổi khóa 15 phút, lý do chưa sửa hai vấn đề mức Trung bình còn lại), `ARCHITECTURE.md`, `openapi.yaml`, `DEPLOYMENT.md`, `.env.example`.
+
+**Quyết định**
+- Bộ đếm gắn với chuỗi email, không phải khóa ngoại tới `users`, để email chưa đăng ký đi đúng cùng đường và nhận cùng phản hồi.
+- Lưu trong PostgreSQL thay vì bộ nhớ vì backend trên Render khởi động lại khi deploy hoặc ngủ.
+- Giữ giới hạn 10 lần mỗi phút theo email và giới hạn theo IP; chúng chặn các yêu cầu song song cùng vượt bước kiểm tra khóa trước khi lần sai đầu được ghi.
+- Chương 4 vẫn ghi 13 bảng; ERD và Bảng 4.2 sẽ cập nhật thành 14 bảng ở P3.5.
+
+**Kiểm tra**
+- `npm test`: backend 346, frontend 32, đều qua.
+- Lần chạy toàn bộ đầu tiên, cả 7 file test frontend lỗi khi nạp (`Cannot read properties of undefined (reading 'config')`). Không sửa gì, chạy lại 4 lần đều qua; P3.1 không đụng tới frontend.
+- `npm run lint`: chỉ còn 3 cảnh báo cũ.
+
+## 2026-12-10: P2.5. Chương 4 mục 4.1 "Thiết kế kiến trúc" và 4.2 "Thiết kế chi tiết"
+
+**Đã làm**
+- Viết vào `report/Chuong/4_Ket_qua_thuc_nghiem.tex`:
+  - đoạn tổng quan đầu chương;
+  - 4.1.1 kiến trúc client–server, Next.js chuyển tiếp `/api`, backend chia module theo nghiệp vụ và tầng, hai phương án không chọn;
+  - 4.1.2 biểu đồ gói theo tầng, nêu hai chỗ lệch tầng;
+  - 4.1.3 bảng `table:4.1` cho gói `attempts` và `ai`;
+  - 4.2.1 quy ước giao diện từ `design/DESIGN.md`, bốn ảnh thiết kế, ghi rõ là bản thiết kế;
+  - 4.2.2 biểu đồ lớp, ba biểu đồ trình tự;
+  - 4.2.3 ERD, `table:4.2` (13 bảng), `table:4.3` (cột của `questions`, `attempts`, `answers`, `ai_explanations`), bốn nhóm ràng buộc đặt ở CSDL và lý do.
+- Chép bốn ảnh `design/*/screen.png` sang `report/Hinhve/thiet_ke_*.png`.
+- Chương 5: thêm khung hai mục `section:chong_nop_trung`, `section:chong_lo_dap_an` (mỗi mục ba mục con theo template, nội dung là `\todo`) để Chương 4 trỏ tới.
+- Cập nhật `report/README.md` và `report/MAPPING.md`.
+
+**Quyết định**
+- Tên mã trong văn bản dùng `\path` (gói `xurl`) để ngắt dòng được; trong bảng dùng `\texttt` với `\allowbreak` ở chỗ hợp lý để không ngắt giữa chữ.
+- `lop_chi_tiet` và `trinh_tu_dang_nhap` đặt trang ngang vì tỉ lệ 1,75; hai biểu đồ trình tự còn lại để trang dọc, xoay ngang chỉ rộng thêm khoảng 15%.
+- `DESIGN.md` không quy định vị trí thông báo; văn bản mô tả theo code (`ErrorBanner` ở đầu vùng nội dung, trạng thái lưu trong thanh đầu phòng thi).
+- Đoạn kết chương để `\todo` tới khi viết xong 4.3–4.5.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex` chạy được, không có `\ref` chưa định nghĩa, không còn tràn lề ở Chương 4.
+- Số trang: 4.1 khoảng 4 trang (21–25), 4.2.1 khoảng 3 (25–28), 4.2.2 khoảng 6 (28–34, gồm năm trang hình), 4.2.3 khoảng 3 (34–37).
+
+## 2026-12-10: P2.4. Chương 3 "Nền tảng lý thuyết và công nghệ sử dụng"
+
+**Đã làm**
+- Viết `report/Chuong/3_Cong_nghe.tex`:
+  - đoạn tổng quan, kèm bảng tóm tắt `table:3.1`;
+  - 3.1 cấu trúc bài thi TOEIC Reading;
+  - 3.2 Next.js, NestJS, PostgreSQL, Prisma;
+  - 3.3 JWT trong cookie HttpOnly, bcrypt;
+  - 3.4 LLM qua API, sinh sẵn và duyệt;
+  - đoạn kết chương.
+- Mỗi lựa chọn nêu yêu cầu ở Chương 2 (có `\ref`), các lựa chọn thay thế và lý do chọn.
+- Chương 2: tách mục 2.4 thành năm mục con có nhãn `subsection:2.4.1`–`2.4.5` để Chương 3 trỏ tới được. Sửa đoạn chi phí AI cho đúng với P2.1 (nhận xét sau bài có gọi AI, có giới hạn).
+- `report/MAPPING.md`: đánh dấu các mục 2.1, 2.3, 2.4.1–2.4.3 của bản nháp đã chuyển sang C3.
+
+**Quyết định**
+- Viết vào `report/Chuong/3_Cong_nghe.tex` theo template, không tạo `chuong3.tex`.
+- Phiên bản đọc từ `node_modules/*/package.json` để có số chính xác: Next.js 16.4.3, React 19.3.1, NestJS 12.3.2, Prisma 7.10.1, bcrypt 6.0.0, class-validator 0.15.1. PostgreSQL 18 lấy theo `docker-compose.yml`.
+- Nêu đúng hiện trạng và các đánh đổi:
+  - hầu hết trang là client component, chưa tận dụng kết xuất phía máy chủ;
+  - JWT không thu hồi được trước khi hết hạn;
+  - OWASP ưu tiên Argon2id hơn bcrypt;
+  - CHECK và chỉ mục một phần viết bằng SQL trong migration, ngoài lược đồ Prisma.
+- Mục 2.2 "Luyện tập có phản hồi" của bản nháp chưa chuyển vì chưa có nguồn.
+- Có 13 `\todo{CẦN TRÍCH DẪN}`, chờ người dùng thêm nguồn vào `Danh_sach_tai_lieu_tham_khao.bib`.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex` chạy được, không có `\ref` chưa định nghĩa; chỉ còn cảnh báo tràn lề cũ ở Chương 1. Biên dịch riêng chương 3 cũng chạy được; ở chế độ này các nhãn của Chương 2 chưa định nghĩa là bình thường.
+- Chương 3 dài 6 trang (15–20), dưới giới hạn 10 trang.
+- Các cột của bảng 3.1 căn trái để không giãn chữ.
+
+## 2026-12-10: P2.3. Sơ đồ thiết kế cho Chương 4
+
+**Đã làm**
+- Sáu sơ đồ PlantUML trong `report/Hinhve/`, mỗi hình có `.puml` và `.png`, xuất bằng Docker `plantuml/plantuml` như P1.4:
+  - `goi_kien_truc_tang`: gói theo năm tầng;
+  - `lop_chi_tiet`: lớp `AttemptsService`, `RecommendationsService`, `AiService`, `AuthService`;
+  - `trinh_tu_nop_bai`, `trinh_tu_xem_giai_thich`, `trinh_tu_dang_nhap`;
+  - `erd`: đủ 13 bảng.
+- `report/README.md`: thêm sáu hình vào bảng.
+
+**Phụ thuộc lệch tầng có trong code (đã báo người dùng)**
+- `PassagesController`, `TopicsController`, `HealthController` gọi thẳng `PrismaService`, bỏ qua tầng nghiệp vụ. Vẽ thành mũi tên từ tầng API xuống tầng dữ liệu.
+- `ExamsService` có `import type { AuthUser } from '../auth/decorators.js'`, tức tầng nghiệp vụ tham chiếu file của tầng API. Import kiểu bị xóa khi biên dịch nên chỉ ghi chú, không vẽ mũi tên.
+- Không có phụ thuộc ngược tầng nào khác. Chỉ `AttemptFeedbackService` gọi Gemini, qua `GeminiClient`.
+
+**Quyết định**
+- "Dịch vụ giải thích AI" trong biểu đồ lớp là `AiService`, lớp học viên gọi để đọc giải thích. Lớp này không gọi Gemini, có ghi chú trên hình.
+- Biểu đồ trình tự xem giải thích không có bước gọi AI, đúng như code từ P1.3.
+- ERD lấy ràng buộc từ cả schema lẫn migration: CHECK 4 lựa chọn, CHECK thời gian > 0, chỉ mục duy nhất một phần `attempts_one_in_progress`. Nhãn quan hệ ghi hành vi ON DELETE.
+- Không vẽ các script dòng lệnh vì không thuộc ứng dụng.
+
+**Kiểm tra**
+- Mở từng PNG: dấu tiếng Việt đúng, nhãn không bị cắt.
+- Biên dịch thử sáu hình trong khung báo cáo ở `width=\linewidth`: không lỗi, không tràn lề. Biểu đồ trình tự đăng nhập và ERD rộng nên chữ nhỏ khi thu về 15 cm; khi chèn ở P2.5 cần cân nhắc xoay ngang trang hoặc tách hình.
+
+## 2026-12-10: P2.2. Bộ đánh giá mù lời giải thích AI
+
+**Đã làm**
+- `npm run eval:export -- [số-cặp=60] [--model <tên>]` (`backend/scripts/eval-export.ts`):
+  - chọn cặp (câu, đáp án sai) cân bằng theo part và chủ đề;
+  - sinh lời giải thích bằng cấu hình A (`explain-answer`) và B (`explain-answer-short`, prompt mới);
+  - xuất `data/eval/<ngày>.csv` đã xáo trộn, ẩn cấu hình, kèm file khóa `<ngày>.key.json`.
+- `npm run eval:report -- <file-csv> [file-khóa]` (`backend/scripts/eval-report.ts`): tính trung bình, độ lệch chuẩn, tỷ lệ lỗi nội dung, token và chi phí theo cấu hình; ghi `report/tables/eval.tex` và `docs/eval-results.md`.
+- Hàm thuần ở `backend/src/ai/eval-ab.ts`, vòng sinh có lưu tiến độ ở `eval-ab.runner.ts`.
+- Bảng giá để trống ở `data/eval/pricing.json` cho người dùng nhập.
+- Xóa bộ đánh giá cũ `ai-eval:generate/export/score` cùng hàm `scoreEvaluation`. Giữ `toCsv`, `parseCsv`.
+- Bỏ biến `AI_PROMPT_VERSION` và hàm `defaultPromptVersion` vì không còn nơi dùng. Thêm `AI_EVAL_DELAY_MS` vào `.env.example`.
+- Sửa `docs/DEPLOYMENT.md`: bỏ câu "Backend production không gọi AI" (sai từ P2.1), thêm các biến `AI_FEEDBACK_*`.
+
+**Quyết định**
+- Prompt B chép từ A, chỉ bỏ phần mô tả `topic`, `preparedExplanation` và hai quy tắc nhắc tới giải thích soạn sẵn; dữ liệu JSON cũng bỏ hai trường này. Hai cấu hình dùng cùng model và cùng schema đầu ra, nên khác biệt chỉ nằm ở hai thông tin được so sánh.
+- Bộ cũ bị thay vì nó ghi lời giải thích đánh giá vào `ai_explanations` ở trạng thái PENDING, làm lẫn vào hàng đợi duyệt của giáo viên. Bộ mới không ghi gì vào CSDL.
+- 120 lời gọi vượt hạn mức một ngày của gói miễn phí, nên tiến độ được ghi sau mỗi lượt. Chạy lại thì đi tiếp; gặp 429 thì dừng.
+- Số token chỉ để trong file khóa: prompt B ngắn hơn, đưa token vào CSV sẽ làm lộ cấu hình. Sau khi xuất, file tiến độ bị xóa vì ghi rõ cấu hình của từng lời giải thích.
+- Độ lệch chuẩn là độ lệch chuẩn mẫu, chia n−1. Lỗi nội dung là `dung_noi_dung` ≤ 2.
+- LaTeX đổi `±`, `≤` sang `$\pm$`, `$\le$` vì pdflatex không có sẵn ký tự `≤`.
+- Kế hoạch có một test tích hợp với CSDL test. Vì vòng sinh nhận câu hỏi đã nạp sẵn và không đụng tới CSDL, phần này được kiểm tra bằng test đơn vị với client giả.
+
+**Kiểm tra**
+- Test đơn vị `eval-ab.spec.ts`:
+  - chia cặp theo part và chủ đề;
+  - prompt B không có chủ đề và giải thích soạn sẵn;
+  - chạy tiếp sau 429;
+  - CSV không lộ cấu hình;
+  - số liệu thống kê khớp tính tay;
+  - dòng lỗi bị loại;
+  - thoát ký tự LaTeX.
+- Chạy thử trọn quy trình bằng kết quả giả, không gọi Gemini: chọn 30 cặp từ CSDL dev (chỉ có 10 câu), xuất CSV, điền điểm ngẫu nhiên lưu bằng dấu `;`, chạy `eval:report`, biên dịch `eval.tex` trong khung báo cáo. Không lỗi, không tràn lề. Đã xóa mọi file có số liệu giả.
+- Chưa chạy `eval:export` với khóa Gemini thật.
+- `npm test`: backend 332 test, frontend 32 test đều qua. Bỏ dòng `import { describe, expect, it } from 'vitest'` trong `attempt-feedback.spec.ts` (P2.1): chạy chung cả bộ thì file này lỗi khi nạp, các file test khác đều dùng globals.
+- `npm run lint`: chỉ còn 3 cảnh báo cũ.
+
+## 2026-12-10: P2.1. Nhận xét cá nhân hóa của AI sau bài
+
+**Đã làm**
+- Endpoint `GET /api/attempts/:id/feedback` (học viên): trả nhận xét 3–5 câu cho lượt đã nộp. Trang kết quả có thẻ "Nhận xét của AI" tải riêng (`frontend/components/attempt-feedback.tsx`).
+- Prompt `backend/prompts/attempt-feedback.md`. Hàm thuần trong `backend/src/ai/attempt-feedback.ts` (dựng dữ liệu, kiểm tra đầu ra, kiểm tra số, nhận xét dự phòng), luồng trong `attempt-feedback.service.ts`.
+- Bảng mới `attempt_feedback` (migration `20261210103149_attempt_feedback`). Dùng lại bảng `ai_usage` để đếm lượt gọi mỗi ngày.
+- `GeminiClient.generateJsonWithUsage` có thêm tùy chọn `retry: false`. Script giữ hành vi cũ.
+- Biến môi trường `AI_FEEDBACK_DAILY_LIMIT=5`, `AI_FEEDBACK_TIMEOUT_MS=15000`, `AI_FEEDBACK_PROMPT_VERSION=attempt-feedback`.
+- Cập nhật `docs/openapi.yaml`, `docs/ARCHITECTURE.md`, `docs/PRD.md`, bảng quyền trong `test/security.e2e-spec.ts`.
+
+**Quyết định**
+- Lưu ở bảng riêng thay vì `ai_explanations`: nhận xét thuộc một lượt của một học viên, không gắn câu hỏi, không qua duyệt. `attempt_id` là khóa chính nên CSDL bảo đảm mỗi lượt một bản; xóa lượt thì nhận xét xóa theo.
+- Dữ liệu gửi AI chỉ gồm số liệu: điểm, tỷ lệ đúng theo chủ đề của lượt, xu hướng tối đa 5 lượt tính tới lượt này (để kết quả không phụ thuộc thời điểm mở), chủ đề do `selectWeakTopics` chọn.
+- Giữ chỗ lượt gọi trước khi gọi bằng một câu `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`, nên nhiều tab mở cùng lúc không vượt giới hạn. Lượt gọi lỗi vẫn bị tính.
+- Nhận xét dự phòng không lưu, để lần mở sau còn thử gọi AI.
+- Chốt chặn "không bịa số": mọi số trong nhận xét phải có trong dữ liệu đầu vào (cho phép làm tròn) hoặc là số đếm nhỏ, thang 495, 10, 100; trượt thì dùng nhận xét dự phòng.
+- Hai yêu cầu đầu tiên đến cùng lúc có thể tốn hai lượt gọi; bản ghi trước được giữ nhờ `skipDuplicates`. Chấp nhận rủi ro này thay vì giữ khóa dòng trong 15 giây chờ AI.
+
+**Kiểm tra**
+- `npm test`: backend và frontend đều qua (thêm 9 test đơn vị, 8 test e2e, 3 test component; backend 322 test, frontend 32 test).
+- `npm run lint`: chỉ còn 3 cảnh báo cũ.
+- `npm run build`: backend build được; frontend biên dịch xong nhưng `next build` dừng ở bước kiểm tra bảo mật vì Next.js 16.4.3 có cảnh báo lỗ hổng, không liên quan tới thay đổi này.
+- Chưa chạy thử với khóa Gemini thật.
+
+## 2026-12-10: P1.5. Chương 2 "Khảo sát và phân tích yêu cầu"
+
+**Đã làm**
+- Viết `report/Chuong/2_Khao_sat.tex`: đoạn tổng quan, mục 2.2 (use case tổng quát, ba phân rã, quy trình nghiệp vụ, chèn 5 hình của P1.4), mục 2.3 (đặc tả 5 use case: Làm bài thi, Nộp bài và chấm điểm, Xem giải thích đáp án, Nhận bộ ôn tập gợi ý, Tạo đề thi), mục 2.4 (bảo mật, độ tin cậy, công bằng thời gian, giao diện, chi phí vận hành AI) và đoạn kết chương.
+- Mục 2.1 chỉ có khung: bảng so sánh với cột Prep, Duolingo, Azota, web luyện TOEIC để trống, cột hệ thống điền theo code; các `\todo{CẦN SỐ LIỆU}` chờ `docs/survey-notes.md`.
+- `report/MAPPING.md`: đánh dấu mục 3.1–3.3 của bản nháp đã chuyển sang C2.
+
+**Quyết định**
+- Viết vào `report/Chuong/2_Khao_sat.tex` theo template, không tạo `report/chapters/chuong2.tex` như đề bài ghi.
+- Luồng sự kiện và các con số (5 giây, 15 phút, 495, bước 5, 10 câu, 3 chủ đề, ngưỡng 50%/75%, 1,5 phút/câu, 120/1000 ký tự, 1–300 phút, 1–200 câu, bcrypt 12, giới hạn 10 và 300 lần/phút) lấy từ mã nguồn, không lấy từ PRD vì PRD đã cũ.
+- Hình và bảng dùng `[htbp]` thay cho `[H]` để không để trống nửa trang.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex` và biên dịch riêng chương 2 đều chạy được, không có lỗi, không có `\ref` chưa định nghĩa (khi biên dịch riêng thì `section:1.2` chưa định nghĩa là bình thường), không có bảng tràn lề trong chương 2.
+- Chương 2 dài 13 trang (trang 2–14), vượt mức 9–11 trang của template dù mục 2.1 chưa có nội dung; cần rút gọn khi viết xong 2.1.
+
+## 2026-12-10: P1.4. Sơ đồ use case và hoạt động cho Chương 2
+
+**Đã làm**
+- Năm sơ đồ PlantUML trong `report/Hinhve/`, mỗi hình có `.puml` và `.png`: use case tổng quát; ba phân rã "Làm bài thi", "Quản lý câu hỏi và đề thi", "Xem kết quả và ôn tập"; biểu đồ hoạt động "luyện đề – xem lỗi – nhận giải thích – ôn tập" với hai làn Học viên và Hệ thống.
+- Xuất PNG bằng image Docker `plantuml/plantuml`, không cài thêm gì lên máy và không thêm gói vào repo. Lệnh ghi ở `report/README.md`.
+- Xóa `report/Hinhve/.gitkeep` vì thư mục đã có nội dung.
+
+**Quyết định**
+- Nội dung lấy theo controller và trang frontend hiện tại, không theo `docs/PRD.md` vì PRD còn ghi giải thích AI là "Hoãn".
+- Chỉ vẽ chức năng dùng được trên giao diện. Không vẽ: `PATCH /exams/:id` và `POST /topics` (có API nhưng giao diện không gọi); các script dòng lệnh (sinh câu hỏi, nạp câu hỏi, sinh giải thích, lấy mẫu rà soát) vì đó là việc của người vận hành, không thuộc hai tác nhân; `/health`, `/auth/refresh` vì là endpoint kỹ thuật.
+- Tên ba use case trong biểu đồ tổng quát trùng với tiêu đề ba biểu đồ phân rã.
+- Hình đen trắng, `dpi 150` cho bản in.
+
+**Kiểm tra**
+- Đã xem từng PNG: dấu tiếng Việt đúng, không có hình báo lỗi cú pháp; đã chỉnh chiều mũi tên extend và vị trí ghi chú để đường nối không cắt ngang hình.
+- Chèn thử hai PNG vào một file `.tex` nháp ngoài repo, pdflatex (MiKTeX) biên dịch được.
+- Chưa chèn hình vào Chương 2; việc này làm ở P1.5.
+
+## 2026-12-10: P1.3. Sinh sẵn lời giải thích AI, giáo viên duyệt trước
+
+**Đã làm**
+- Migration `ai_explanation_review`: enum `ExplanationStatus` (PENDING, APPROVED, REJECTED); `ai_explanations` thêm `status` (bản cũ nhận PENDING), `input_tokens`, `output_tokens`, `reviewed_by_id`, `reviewed_at`, `updated_at`; bảng mới `ai_batch_jobs` lưu job Batch đã gửi.
+- Prompt `backend/prompts/explain-answer.md`: đầu vào gồm đoạn văn, câu hỏi, 4 lựa chọn, đáp án đúng, lựa chọn sai, chủ đề, giải thích soạn sẵn; đầu ra JSON `vi_sao_dung`, `vi_sao_sai`, `diem_kien_thuc`, `vi_du_tuong_tu`, khoảng 150 từ, không bịa quy tắc ngữ pháp. `parseExplainAnswer` kiểm tra rồi đổi sang dạng lưu chung `whyCorrect`, `whyWrong`, `keyPoint`, `similarExample`.
+- Script `npm run generate:explanations -- [--sync] [--limit N] [--dry-run]`, logic ở `backend/src/ai/explanation-generation.ts`. Mặc định Batch API: mỗi lần chạy thu kết quả job cũ rồi gửi job mới cho cặp còn thiếu. `--sync` gọi từng cặp, giãn cách `EXPLANATION_GEN_DELAY_MS`, dừng khi 429.
+- `GeminiClient.createBatch`, `getBatch` và hàm thuần `readBatchResult` đọc được các dạng kết quả mà tài liệu Batch ghi không thống nhất.
+- API giáo viên `teacher/ai-explanations`: liệt kê (lọc trạng thái, chủ đề, phân trang), xem, sửa, duyệt, loại.
+- API học viên đổi thành `GET /attempts/{id}/questions/{questionId}/explanation`: chỉ trả bản APPROVED, chỉ sau khi nộp; chưa có bản duyệt thì `explanation: null` kèm giải thích soạn sẵn. Phản hồi Hữu ích/Chưa hữu ích chỉ nhận cho bản đã duyệt.
+- Frontend: trang `/teacher/ai-explanations` (mục "Duyệt giải thích AI"), panel giải thích trên trang kết quả hiện giải thích soạn sẵn kèm "Chưa có giải thích AI cho lựa chọn này" khi chưa có bản duyệt.
+- Bỏ việc học viên gọi Gemini trực tiếp, bỏ giới hạn lượt và biến `AI_DAILY_LIMIT`; bảng `ai_usage` giữ lại, không còn dùng.
+
+**Quyết định**
+- "Câu đã xuất bản" là câu chưa lưu trữ, vì ngân hàng không có trạng thái nháp và bộ ôn tập lấy câu từ toàn bộ ngân hàng.
+- Cặp đã có lời giải thích ở bất kỳ trạng thái hay phiên bản prompt nào thì không sinh lại; bản bị loại thì giáo viên sửa thay vì sinh lại.
+- Chống trùng ba lớp: bỏ cặp đã có, bỏ cặp đang nằm trong job chưa xong, và ràng buộc unique (câu, đáp án, phiên bản prompt) với `createMany({ skipDuplicates: true })`.
+- `output_tokens` gồm cả token suy nghĩ vì Gemini tính phí như token ra.
+- Lưu nội dung theo khóa cũ để bản cũ, bản mới, frontend và bộ đánh giá `ai-eval` dùng chung một dạng.
+- Giáo viên sửa nội dung không đổi trạng thái; nội dung sửa phải qua cùng luật với đầu ra mô hình (đủ 4 trường, không quá 200 từ).
+
+**Kiểm tra**
+- Backend 303/303 test đạt (e2e viết lại cho luồng duyệt, thêm test script chạy hai lần không trùng ở cả hai chế độ, unit test cho parser, `readBatchResult`, `findMissing`, client Batch); bảng quyền trong `security.e2e-spec.ts` thêm 5 endpoint giáo viên. Lint không có cảnh báo mới, typecheck và build đạt.
+- Frontend 29/29 test đạt, lint sạch. `next build` biên dịch và kiểm tra kiểu xong (có route `/teacher/ai-explanations`) nhưng lệnh kết thúc mã lỗi vì Next.js 16.4.3 báo có lỗ hổng bảo mật đã công bố; chưa nâng cấp.
+- Chạy test frontend phải đứng ở `D:\...` (chữ hoa): từ `d:\...` vitest nạp hai bản module và mọi file test báo lỗi "reading 'config'".
+- Chạy thật: Batch API trả `HTTP 400: Precondition check failed.` với khóa gói miễn phí, không tạo job nào. `--sync --limit 4` trên CSDL dev: 4 bản PENDING, 0 lỗi, token vào 2.628, ra 3.945 (gồm suy nghĩ); một lần gọi hết 60 giây và lần thử lại thành công. Còn 26 cặp chưa sinh.
+- Chưa thử tay trên giao diện.
+
+## 2026-12-10: P1.2. Rà soát mẫu câu sinh và tỷ lệ lỗi
+
+**Đã làm**
+- `backend/scripts/sample-review.ts` (`npm run review:sample -- <file-json> [phần-trăm]`, mặc định 25%): lấy ngẫu nhiên câu trong file sinh ra, ghi `data/review/<ngày>.csv` với các cột chấm `dap_an_dung`, `ngu_phap_dung`, `chu_de_dung` (Y/N) và `ghi_chu` để trống.
+- `backend/scripts/score-review.ts` (`npm run review:score -- <file-csv>`): đọc CSV đã chấm, in tỷ lệ lỗi theo từng tiêu chí, tỷ lệ câu có ít nhất một lỗi, tách theo part, và ghi mục của file đó vào `docs/data-quality.md`.
+- Logic thuần ở `backend/src/questions/sample-review.ts`, dùng lại `toCsv`, `parseCsv` (`src/ai/evaluation.ts`) và `pickRandom`.
+- Chạy thử: `data/review/2026-12-10.csv` có 5/17 câu (Part 5: 2, Part 6: 3), cột chấm còn trống chờ người dùng chấm.
+
+**Quyết định**
+- Thêm cột `doan_van` ngoài các cột được yêu cầu vì câu Part 6, 7 không chấm được nếu thiếu đoạn văn.
+- `id` là `<tên file>#<thứ tự trong file>` vì câu sinh ra chưa có id trong CSDL; nên chấm và tra câu trước khi sửa hoặc xóa câu trong file JSON, vì xóa câu làm lệch thứ tự.
+- Lấy mẫu làm tròn lên, ít nhất 1 câu. Không ghi đè CSV đã có cùng ngày để không mất bảng đã chấm.
+- Tỷ lệ luôn ghi dạng `số lỗi/số câu (phần trăm)` vì mẫu nhỏ. Dòng chưa chấm hoặc khác Y/N bị loại và báo theo `id`.
+- Chấm lại cùng file CSV thì thay mục cũ trong `docs/data-quality.md`, không tạo mục trùng.
+- Claude không chấm thay; `docs/data-quality.md` chưa được tạo vì chưa có file đã chấm.
+
+**Kiểm tra**
+- Backend 268/268 test đạt (thêm 14 test), lint không có cảnh báo mới, typecheck và build đạt.
+- Chạy `review:score` trên một bản sao điền điểm giả đặt ở thư mục tạm (không phải trong repo): in đúng bảng, ghi đúng tài liệu, báo dòng chưa chấm.
+- Lần chạy thử đầu đặt tên file theo ngày UTC (2026-12-09); đã sửa sang ngày giờ máy như `generate:questions` và xóa file sai tên.
+
+## 2026-12-10: P1.1. Script sinh câu hỏi
+
+**Đã làm**
+- `backend/scripts/generate-questions.ts` (`npm run generate:questions -- <cấu-hình>`): sinh câu Part 5, 6, 7 theo lô bằng Gemini, ghi `data/generated/<ngày>.json`, không ghi CSDL.
+- Logic thuần ở `backend/src/questions/question-generation.ts`: đọc văn bản nguồn và giấy phép, đọc cấu hình, chia lô, ghép prompt, kiểm tra kết quả, loại trùng, cộng token.
+- Prompt `backend/prompts/generate-question.md`.
+- `GeminiClient.generateJsonWithUsage` trả số token và cho ghi đè model, thời gian chờ, nhiệt độ; `generateJson` giữ nguyên.
+- `data/generation-config.example.json`, `data/corpus/README.md`, biến `GEMINI_GENERATION_MODEL`, `QUESTION_GEN_DELAY_MS` trong `.env.example`.
+- `data/corpus/`: 6 đoạn trích (mỗi đoạn dưới 4.000 ký tự) từ hai trang của cơ quan liên bang Mỹ, thuộc phạm vi công cộng: OPM "Telework Basics" và SBA "Plan your business". Tải HTML gốc rồi tách chữ để giữ nguyên văn.
+- Chạy thật: `data/generated/2026-12-10.json` có 17 câu (Part 5: 10, Part 6: 4, Part 7: 3).
+
+**Quyết định**
+- Model riêng cho script vì lần trước script đánh giá dùng chung model đã làm hết hạn mức của production.
+- `source`, `license`, `part` do script tự điền từ văn bản nguồn, không để mô hình tự khai.
+- Kiểm tra bằng `parseImportFile` hiện có, cộng luật riêng: Part 5 đúng một `_____`; Part 6 đoạn văn có `[1]`–`[4]`; Part 7 có 2–4 câu; topic trong bảng `topics`; đúng độ khó; giải thích bằng tiếng Việt; lựa chọn không có nhãn "A."; không chép liền 8 từ từ văn bản nguồn. Lô sai thử lại một lần rồi bỏ cả lô.
+- Loại trùng bằng Jaccard trên 3-gram ký tự, ngưỡng 0,7 theo số đo: đổi một từ được 0,85, câu khác nhau không quá 0,22. Câu có đoạn văn chỉ trùng khi cả đoạn văn và câu hỏi đều gần giống; một câu trùng thì loại cả đoạn văn.
+- Không thêm thư viện.
+- Bỏ nguồn FTC "Protecting Personal Information" dù đã được duyệt: ftc.gov chặn tải tự động (trả 404), WebFetch chỉ trả bản tóm tắt chứ không trả nguyên văn, nên không lưu được văn bản đúng của FTC.
+
+**Kiểm tra**
+- Backend 254/254 test đạt (thêm 36 test cho phần sinh câu hỏi và 3 test cho `GeminiClient`), lint không có cảnh báo mới, typecheck và build đạt.
+- Lần chạy đầu: 17/17 câu qua kiểm tra nhưng đọc lại thấy một lô Part 5 có lựa chọn kèm nhãn "A. regular" và đoạn văn Part 6 mất xuống dòng. Thêm luật chặn nhãn, sửa prompt, xóa file và chạy lại.
+- Lần chạy lại với `gemini-3.5-flash`: 4 lô, 17 câu, 0 lỗi, 0 trùng; token vào 6.927, ra 2.453, suy nghĩ 6.291, tổng 15.671. File qua `parseImportFile`. Chưa nạp vào CSDL.
+- Đo chép từ nguồn trên lần chạy đầu: không có cụm 8 từ nào trùng; cụm dài nhất là "a seat on the board of directors" (6 từ).
+- Để chạy test, đã khởi động Docker Desktop và tạo lại CSDL dev (migration, seed, nạp 10 câu mẫu) vì container trước đó không còn.
+
+## 2026-12-10: P0. Chuẩn bị báo cáo LaTeX
+
+**Đã làm**
+- Thêm mục "Quy tắc viết báo cáo" vào `CLAUDE.md`; thêm quy tắc mọi lời gọi AI chỉ ở backend, prompt ở `backend/prompts/`.
+- Dời template gốc của trường vào `report/template/` để tham chiếu.
+- Dựng khung theo đúng cấu trúc file của template để dán được vào project Overleaf của trường: `report/DoAn.tex` (chép từ template), `Bia.tex`, `Bia_lot.tex`, `Chuong/0_2` đến `0_4`, `Chuong/1_Gioi_thieu.tex` đến `6_Ket_luan.tex`, `Chuong/Phu_luc_B.tex`, `Tu_viet_tat.tex`, `Danh_sach_tai_lieu_tham_khao.bib` rỗng, `report/.gitignore`. Chưa viết nội dung, chỉ có tiêu đề mục theo template và `\todo`.
+- Bản đầu dùng `main.tex`, `chapters/chuongN.tex` và `\input` theo đề bài P0.2; sau đó đổi lại tên file và `\subfile` như template theo yêu cầu.
+- Thêm todonotes và bộ đếm `\todo`: số còn lại in ở trang đầu bản PDF và cuối log.
+- Viết `report/MAPPING.md`: ánh xạ bản nháp Markdown sang template, mục còn thiếu, 9 điểm mâu thuẫn.
+- Xóa các tệp `report/chuong-*.md` và `tai-lieu-tham-khao.md` vì trùng từng dòng với `bao-cao-do-an.md`. Giữ `bao-cao-do-an.md` làm nguồn chuyển nội dung và `report/template/` làm bản gốc đối chiếu.
+
+**Quyết định**
+- Tắt (comment, không xóa) chương mẫu "Lưu ý về tài liệu tham khảo" và Phụ lục A "Hướng dẫn viết ĐATN" trong `DoAn.tex` vì chỉ là hướng dẫn của trường.
+- Bọc `\todo` bằng `\NewCommandCopy`; dùng `\let` làm pdflatex lặp vô hạn.
+- Giữ `\include{lstlisting}` của template dù tệp không tồn tại, vì chỉ sinh cảnh báo.
+
+**Kiểm tra**
+- Cài MiKTeX 25.12. `latexmk -pdf DoAn.tex` biên dịch được, 0 lỗi, đếm 25 `\todo`, khớp với số lệnh trong nguồn. Biên dịch riêng `Chuong/1_Gioi_thieu.tex` cũng được.
+- Không đổi mã ứng dụng nên không chạy `npm test`.
+
 ## 2026-11-02: Xử lý khởi động chậm trên production
 
 **Đã làm**
@@ -9,6 +462,7 @@
 **Quyết định**
 - Backend đang thức dậy không được coi là chưa đăng nhập, nên chỉ 401 mới kết thúc phiên ngay.
 - Không đổi lệnh khởi động vì chưa đo được phần migrate và seed chiếm bao lâu.
+- Đặt Root Directory của Vercel thành `frontend`, vì trước đó mọi bản tự deploy từ GitHub đều lỗi khi build backend. Từ giờ không deploy thủ công từ thư mục `frontend/` nữa.
 
 ## 2026-11-01: B7, B10. AI giải thích đáp án và bộ đánh giá
 

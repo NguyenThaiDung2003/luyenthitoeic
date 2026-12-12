@@ -1,0 +1,331 @@
+% Sinh tự động bởi npm run report:tests ngày 2026-12-12; không sửa tay, chạy lại lệnh để cập nhật.
+% Đã loại 134 ca được trình bày trong mục 4.4.
+{\footnotesize
+\begin{longtable}{|r|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{7.3cm}|l|}
+  \caption{Danh sách các ca kiểm thử ngoài mục \ref{section:4.4}}
+  \label{table:test_cases} \\
+  \hline
+  \textbf{STT} & \textbf{Nhóm} & \textbf{Ca kiểm thử} & \textbf{Kết quả} \\ \hline
+  \endfirsthead
+  \hline
+  \textbf{STT} & \textbf{Nhóm} & \textbf{Ca kiểm thử} & \textbf{Kết quả} \\ \hline
+  \endhead
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/ai/ai-units.spec.ts}} (27 ca)} \\ \hline
+    1 & parseExplanation & nhận đầu ra hợp lệ và bỏ khoảng trắng thừa & Đạt \\ \hline
+    2 & parseExplanation & từ chối không phải JSON & Đạt \\ \hline
+    3 & parseExplanation & từ chối thiếu trường & Đạt \\ \hline
+    4 & parseExplanation & từ chối trường rỗng & Đạt \\ \hline
+    5 & parseExplanation & từ chối sai kiểu & Đạt \\ \hline
+    6 & parseExplanation & từ chối giá trị null & Đạt \\ \hline
+    7 & parseExplanation & từ chối nội dung quá dài & Đạt \\ \hline
+    8 & GeminiClient & gửi khóa qua header, không đặt trong URL, và yêu cầu JSON theo schema & Đạt \\ \hline
+    9 & GeminiClient & thiếu khóa thì báo chưa cấu hình và không gọi mạng & Đạt \\ \hline
+    10 & GeminiClient & hết hạn mức thì báo riêng và không thử lại & Đạt \\ \hline
+    11 & GeminiClient & mã 429 từ Google thành lỗi chung, không lộ nội dung & Đạt \\ \hline
+    12 & GeminiClient & mã 500 từ Google thành lỗi chung, không lộ nội dung & Đạt \\ \hline
+    13 & GeminiClient & mã 503 từ Google thành lỗi chung, không lộ nội dung & Đạt \\ \hline
+    14 & GeminiClient & thử lại khi Google quá tải rồi thành công & Đạt \\ \hline
+    15 & GeminiClient & dừng sau ba lần gọi nếu vẫn quá tải & Đạt \\ \hline
+    16 & GeminiClient & không thử lại lỗi cố định như sai model hoặc sai khóa & Đạt \\ \hline
+    17 & GeminiClient & timeout thành lỗi tạm thời & Đạt \\ \hline
+    18 & GeminiClient & trả số token và cho phép ghi đè model, nhiệt độ & Đạt \\ \hline
+    19 & GeminiClient & thiếu usageMetadata thì số token bằng 0 & Đạt \\ \hline
+    20 & GeminiClient & ghi đè model vẫn cần khóa & Đạt \\ \hline
+    21 & prompt & đặt nội dung câu hỏi trong khối dữ liệu, sau phần chỉ dẫn & Đạt \\ \hline
+    22 & prompt & đọc được hai phiên bản prompt & Đạt \\ \hline
+    23 & prompt & không đọc tệp ngoài thư mục prompts & Đạt \\ \hline
+    24 & requestExplanation & thử lại khi lần đầu sai định dạng & Đạt \\ \hline
+    25 & requestExplanation & dừng sau hai lần sai & Đạt \\ \hline
+    26 & CSV & CSV giữ nguyên dấu phẩy, ngoặc kép và xuống dòng & Đạt \\ \hline
+    27 & CSV & đọc được file Excel lưu bằng dấu chấm phẩy & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/ai/attempt-feedback.spec.ts}} (9 ca)} \\ \hline
+    28 & buildFeedbackInput & tính tỷ lệ, chênh lệch điểm và xếp chủ đề từ yếu đến mạnh & Đạt \\ \hline
+    29 & buildFeedbackInput & lượt đầu tiên không có chênh lệch & Đạt \\ \hline
+    30 & buildFallbackFeedback & nêu điểm, chủ đề mạnh, xu hướng và 2 chủ đề cần ôn & Đạt \\ \hline
+    31 & buildFallbackFeedback & không có chủ đề yếu thì khuyên làm thêm đề & Đạt \\ \hline
+    32 & buildFallbackFeedback & nhận xét dự phòng luôn qua được bước kiểm tra số & Đạt \\ \hline
+    33 & numbersAreGrounded & chấp nhận số có trong dữ liệu, kể cả dấu phẩy thập phân và làm tròn & Đạt \\ \hline
+    34 & numbersAreGrounded & từ chối số không có trong dữ liệu & Đạt \\ \hline
+    35 & parseFeedback & lấy nội dung và bỏ khoảng trắng thừa & Đạt \\ \hline
+    36 & parseFeedback & loại đầu ra rỗng, sai cấu trúc hoặc quá dài & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/ai/eval-ab.spec.ts}} (13 ca)} \\ \hline
+    37 & selectBalancedPairs & chia đều theo part, part thiếu cặp thì phần còn lại chia cho part khác & Đạt \\ \hline
+    38 & selectBalancedPairs & xoay vòng chủ đề trong part và ưu tiên câu chưa được chọn & Đạt \\ \hline
+    39 & selectBalancedPairs & không trùng cặp, ngân hàng nhỏ thì lấy hết & Đạt \\ \hline
+    40 & buildEvalPrompt & A có chủ đề và giải thích soạn sẵn, B không có & Đạt \\ \hline
+    41 & runEvalGeneration & dừng khi hết hạn mức, chạy lại thì đi tiếp không gọi lại cặp đã xong & Đạt \\ \hline
+    42 & runEvalGeneration & sai định dạng hai lần thì ghi thất bại; lỗi kết nối thì để lần sau thử lại & Đạt \\ \hline
+    43 & buildBlindRows & CSV không lộ cấu hình, mã dòng duy nhất, file khóa khớp từng dòng & Đạt \\ \hline
+    44 & buildBlindRows & xáo thứ tự nên dòng A và B không nằm theo khối cố định & Đạt \\ \hline
+    45 & computeEvalReport & tính trung bình, độ lệch chuẩn, tỷ lệ lỗi, token và chi phí theo cấu hình & Đạt \\ \hline
+    46 & computeEvalReport & báo mã trùng và thiếu cột & Đạt \\ \hline
+    47 & computeEvalReport & chưa nhập giá thì ghi "chưa có giá" & Đạt \\ \hline
+    48 & computeEvalReport & xuất bảng LaTeX có nhãn, số dùng dấu phẩy, thoát ký tự đặc biệt & Đạt \\ \hline
+    49 & computeEvalReport & độ lệch chuẩn mẫu chia cho n - 1 & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/ai/explanation-generation.spec.ts}} (22 ca)} \\ \hline
+    50 & parseExplainAnswer & đổi khóa tiếng Việt sang dạng lưu chung & Đạt \\ \hline
+    51 & parseExplainAnswer & từ chối khi không phải JSON & Đạt \\ \hline
+    52 & parseExplainAnswer & từ chối khi dùng khóa cũ & Đạt \\ \hline
+    53 & parseExplainAnswer & từ chối khi thiếu trường & Đạt \\ \hline
+    54 & parseExplainAnswer & từ chối khi trường rỗng & Đạt \\ \hline
+    55 & parseExplainAnswer & từ chối khi quá số từ & Đạt \\ \hline
+    56 & parseExplainAnswer & schema yêu cầu đúng bốn trường tiếng Việt & Đạt \\ \hline
+    57 & findMissing & mỗi câu ba cặp với các đáp án sai & Đạt \\ \hline
+    58 & findMissing & bỏ cặp đã có và cặp đang chờ Batch & Đạt \\ \hline
+    59 & buildExplainPrompt & có đủ dữ liệu đầu vào theo prompt explain-answer & Đạt \\ \hline
+    60 & readBatchResult & đọc kết quả ở response.inlinedResponses lồng hai lớp, trạng thái ở metadata & Đạt \\ \hline
+    61 & readBatchResult & đọc kết quả ở dest.inlinedResponses, trạng thái ở state & Đạt \\ \hline
+    62 & readBatchResult & trạng thái BATCH\_STATE\_PENDING: done=false & Đạt \\ \hline
+    63 & readBatchResult & trạng thái JOB\_STATE\_RUNNING: done=false & Đạt \\ \hline
+    64 & readBatchResult & trạng thái BATCH\_STATE\_FAILED: done=true & Đạt \\ \hline
+    65 & readBatchResult & trạng thái JOB\_STATE\_EXPIRED: done=true & Đạt \\ \hline
+    66 & readBatchResult & trạng thái BATCH\_STATE\_CANCELLED: done=true & Đạt \\ \hline
+    67 & readBatchResult & không lỗi với dữ liệu rác & Đạt \\ \hline
+    68 & GeminiClient Batch & gửi yêu cầu nội tuyến kèm key và schema tới model ghi đè & Đạt \\ \hline
+    69 & GeminiClient Batch & báo lỗi kèm thông báo của Google để người chạy script biết lý do & Đạt \\ \hline
+    70 & GeminiClient Batch & 429 được báo là hết hạn mức & Đạt \\ \hline
+    71 & GeminiClient Batch & chặn tên job lạ để không gọi sang đường dẫn khác & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/auth/login-lockout.spec.ts}} (6 ca)} \\ \hline
+    72 & lockoutConfig & mặc định khóa 15 phút sau 5 lần sai trong 15 phút & Đạt \\ \hline
+    73 & lockoutConfig & đọc giá trị từ biến môi trường & Đạt \\ \hline
+    74 & lockoutConfig & bỏ qua giá trị không phải số nguyên dương & Đạt \\ \hline
+    75 & secondsLeft và lockedMessage & làm tròn lên số giây còn lại & Đạt \\ \hline
+    76 & secondsLeft và lockedMessage & không trả số âm khi khóa vừa hết & Đạt \\ \hline
+    77 & secondsLeft và lockedMessage & báo số phút làm tròn lên & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/health/health.controller.spec.ts}} (2 ca)} \\ \hline
+    78 & HealthController & trả về ok khi CSDL phản hồi & Đạt \\ \hline
+    79 & HealthController & trả về 503 khi không kết nối được CSDL & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/perf/perf-data.spec.ts}} (4 ca)} \\ \hline
+    80 & dữ liệu đo hiệu năng & đặt email học viên test theo số thứ tự, thuộc tên miền perf.test & Đạt \\ \hline
+    81 & dữ liệu đo hiệu năng & cùng seed cho cùng dãy số, khác seed cho dãy khác & Đạt \\ \hline
+    82 & dữ liệu đo hiệu năng & chọn phần tử không trùng và không quá số có sẵn & Đạt \\ \hline
+    83 & dữ liệu đo hiệu năng & sinh câu trả lời A–D hoặc bỏ trống cho mọi câu & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/perf/perf-report.spec.ts}} (5 ca)} \\ \hline
+    84 & báo cáo hiệu năng & tách tên chỉ số và tag, kể cả khi không có tag & Đạt \\ \hline
+    85 & báo cáo hiệu năng & lấy p50, p95, số yêu cầu, tỷ lệ lỗi theo từng cặp kịch bản và thao tác, theo thứ tự cố định & Đạt \\ \hline
+    86 & báo cáo hiệu năng & bỏ qua thao tác phụ như mở lượt làm bài & Đạt \\ \hline
+    87 & báo cáo hiệu năng & bắt buộc điền cấu hình máy chủ & Đạt \\ \hline
+    88 & báo cáo hiệu năng & xuất bảng Markdown và LaTeX & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/questions/import-validator.spec.ts}} (8 ca)} \\ \hline
+    89 & findItemLines & tìm đúng dòng và không bị dấu ngoặc trong chuỗi đánh lừa & Đạt \\ \hline
+    90 & parseImportFile & nhận dữ liệu hợp lệ & Đạt \\ \hline
+    91 & parseImportFile & báo JSON sai cú pháp & Đạt \\ \hline
+    92 & parseImportFile & báo lỗi khi gốc không phải mảng & Đạt \\ \hline
+    93 & parseImportFile & báo đúng dòng của câu lỗi và không trả câu nào nếu có lỗi & Đạt \\ \hline
+    94 & parseImportFile & gom nhiều lỗi của một câu & Đạt \\ \hline
+    95 & parseImportFile & từ chối lựa chọn trùng & Đạt \\ \hline
+    96 & parseImportFile & bắt buộc passage với Part 7 và cấm với Part 5 & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/questions/question-bank.spec.ts}} (6 ca)} \\ \hline
+    97 & parseBankFile & chấp nhận gói hợp lệ, kể cả có BOM ở đầu & Đạt \\ \hline
+    98 & parseBankFile & báo lỗi JSON hỏng và sai phiên bản & Đạt \\ \hline
+    99 & parseBankFile & dùng lại bộ kiểm tra câu hỏi của import:questions & Đạt \\ \hline
+    100 & parseBankFile & từ chối lời giải thích cho đáp án đúng & Đạt \\ \hline
+    101 & parseBankFile & từ chối lời giải thích của câu không có trong gói & Đạt \\ \hline
+    102 & parseBankFile & từ chối nội dung sai cấu trúc và trường sai kiểu & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/questions/question-generation.spec.ts}} (36 ca)} \\ \hline
+    103 & parseCorpusFile & đọc nguồn, giấy phép và nội dung & Đạt \\ \hline
+    104 & parseCorpusFile & báo lỗi khi thiếu dòng nguồn & Đạt \\ \hline
+    105 & parseCorpusFile & báo lỗi khi giấy phép không được phép & Đạt \\ \hline
+    106 & parseCorpusFile & báo lỗi khi không có nội dung & Đạt \\ \hline
+    107 & parseGenerationConfig & nhận cấu hình hợp lệ, batchSize mặc định 5 & Đạt \\ \hline
+    108 & parseGenerationConfig & gom mọi lỗi: topic ngoài bảng topics, Part 6 không chia hết cho 4, Part 7 một câu & Đạt \\ \hline
+    109 & parseGenerationConfig & từ chối cấu hình không phải đối tượng hoặc không có items & Đạt \\ \hline
+    110 & planBatches & chia Part 7 thành đoạn 2–4 câu, không để đoạn 1 câu & Đạt \\ \hline
+    111 & planBatches & Part 5 theo batchSize, Part 6 mỗi lô 4 câu, xoay vòng văn bản nguồn & Đạt \\ \hline
+    112 & planBatches & không có văn bản nguồn thì không có lô nào & Đạt \\ \hline
+    113 & buildGenerationPrompt & đặt yêu cầu và văn bản nguồn trong khối dữ liệu, sau phần chỉ dẫn & Đạt \\ \hline
+    114 & toImportQuestions & tự điền part, source, license và gắn chung passage & Đạt \\ \hline
+    115 & toImportQuestions & Part 5 không giữ passage dù mô hình trả về & Đạt \\ \hline
+    116 & toImportQuestions & báo lỗi khi không phải JSON & Đạt \\ \hline
+    117 & toImportQuestions & báo lỗi khi thiếu questions & Đạt \\ \hline
+    118 & validateBatchOutput & nhận lô Part 5, 6, 7 hợp lệ & Đạt \\ \hline
+    119 & validateBatchOutput & dùng validator import: bắt lựa chọn trùng và thiếu trường & Đạt \\ \hline
+    120 & validateBatchOutput & Part 5 không có chỗ trống thì lỗi & Đạt \\ \hline
+    121 & validateBatchOutput & Part 5 hai chỗ trống thì lỗi & Đạt \\ \hline
+    122 & validateBatchOutput & bắt topic ngoài bảng topics, sai topic yêu cầu, sai độ khó, giải thích không phải tiếng Việt & Đạt \\ \hline
+    123 & validateBatchOutput & bắt sai số câu so với yêu cầu & Đạt \\ \hline
+    124 & validateBatchOutput & Part 6: đoạn văn thiếu chỗ trống và câu không nhắc đúng số chỗ trống & Đạt \\ \hline
+    125 & validateBatchOutput & Part 6, 7: các câu phải dùng chung một đoạn văn & Đạt \\ \hline
+    126 & validateBatchOutput & bắt lựa chọn có nhãn chữ cái ở đầu & Đạt \\ \hline
+    127 & validateBatchOutput & bắt đoạn văn chép liền 8 từ từ văn bản nguồn, cho phép cụm ngắn hơn & Đạt \\ \hline
+    128 & validateBatchOutput & Part 7 có 1 câu thì lỗi & Đạt \\ \hline
+    129 & validateBatchOutput & Part 7 có 5 câu thì lỗi & Đạt \\ \hline
+    130 & loại trùng & similarity bỏ qua hoa thường, dấu câu và khoảng trắng & Đạt \\ \hline
+    131 & loại trùng & câu đổi một từ vẫn bị coi là trùng, câu khác hẳn thì không & Đạt \\ \hline
+    132 & loại trùng & ngưỡng là cận dưới: đạt đúng ngưỡng thì tính là trùng & Đạt \\ \hline
+    133 & loại trùng & các câu khác nhau trên cùng đoạn văn không bị coi là trùng & Đạt \\ \hline
+    134 & loại trùng & câu giống nhau nhưng đoạn văn khác thì không trùng; câu Part 5 không so với câu có đoạn văn & Đạt \\ \hline
+    135 & loại trùng & loại câu trùng với dữ liệu cũ và trùng nhau trong cùng lần chạy & Đạt \\ \hline
+    136 & loại trùng & một câu trùng thì loại cả đoạn văn để không còn đoạn thiếu câu & Đạt \\ \hline
+    137 & loại trùng & hai câu gần giống nhau trong cùng một đoạn văn thì loại đoạn đó & Đạt \\ \hline
+    138 & outputFileName & đặt tên theo ngày, có số 0 đứng trước & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/questions/sample-review.spec.ts}} (14 ca)} \\ \hline
+    139 & sampleSize & làm tròn lên và tối thiểu một câu & Đạt \\ \hline
+    140 & sampleSize & báo lỗi khi phần trăm ngoài khoảng (0, 100] & Đạt \\ \hline
+    141 & buildReviewRows & lấy đúng cỡ mẫu, id không lặp và theo thứ tự trong file & Đạt \\ \hline
+    142 & buildReviewRows & tách 4 lựa chọn, để trống cột chấm, chỉ câu có đoạn văn mới có doan\_van & Đạt \\ \hline
+    143 & buildReviewRows & ô có dấu phẩy, xuống dòng, ngoặc kép vẫn qua được CSV rồi chấm & Đạt \\ \hline
+    144 & scoreReview & tính tỷ lệ lỗi theo tiêu chí và theo part & Đạt \\ \hline
+    145 & scoreReview & chấp nhận chữ thường và khoảng trắng & Đạt \\ \hline
+    146 & scoreReview & báo và loại dòng chưa chấm hoặc chấm sai giá trị & Đạt \\ \hline
+    147 & scoreReview & báo khi thiếu cột & Đạt \\ \hline
+    148 & scoreReview & đọc được CSV Excel lưu bằng dấu chấm phẩy & Đạt \\ \hline
+    149 & formatRate & ghi số lỗi trên số câu kèm phần trăm & Đạt \\ \hline
+    150 & upsertQualitySection & mục có bảng theo tiêu chí, theo part và danh sách câu lỗi & Đạt \\ \hline
+    151 & upsertQualitySection & tài liệu rỗng thì thêm phần mở đầu & Đạt \\ \hline
+    152 & upsertQualitySection & thêm mục mới và thay mục cùng tên, giữ mục khác & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/report/test-catalog.spec.ts}} (6 ca)} \\ \hline
+    153 & test-catalog & đổi đường dẫn tuyệt đối thành đường dẫn từ gốc repo & Đạt \\ \hline
+    154 & test-catalog & gom ca theo file, sắp theo tên file, nối các nhóm describe & Đạt \\ \hline
+    155 & test-catalog & tách ca theo tên chính xác hoặc biểu thức chính quy & Đạt \\ \hline
+    156 & test-catalog & báo lỗi khi một ca của mục 4.4 không còn khớp test nào & Đạt \\ \hline
+    157 & test-catalog & danh sách mục 4.4 mặc định khớp với test thật được kiểm tra khi chạy script, không ở đây & Đạt \\ \hline
+    158 & test-catalog & LaTeX có dòng tiêu đề theo file, đánh số liên tục, escape ký tự đặc biệt & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/src/user-test/user-test-report.spec.ts}} (13 ca)} \\ \hline
+    159 & susScore & toàn bộ chọn 3 cho 50 điểm & Đạt \\ \hline
+    160 & susScore & câu lẻ 5, câu chẵn 1 cho 100 điểm; ngược lại cho 0 điểm & Đạt \\ \hline
+    161 & susScore & bộ điểm hỗn hợp tính tay & Đạt \\ \hline
+    162 & susScore & thiếu một câu thì không tính & Đạt \\ \hline
+    163 & findColumns & nhận cột theo mã, S1 không nhầm với S10 dù S10 đứng trước & Đạt \\ \hline
+    164 & findColumns & báo lỗi nêu rõ mã còn thiếu & Đạt \\ \hline
+    165 & parseResponses và summarize & loại dòng thiếu câu SUS khỏi điểm SUS nhưng vẫn tính câu AI, bỏ dòng trống & Đạt \\ \hline
+    166 & parseResponses và summarize & đọc được CSV Google Form có BOM và ngoặc kép & Đạt \\ \hline
+    167 & describeValues & độ lệch chuẩn mẫu, trung vị và khoảng tin cậy theo t & Đạt \\ \hline
+    168 & describeValues & n = 1 không có độ lệch chuẩn và khoảng tin cậy; n = 0 trả toàn null & Đạt \\ \hline
+    169 & describeValues & bậc tự do ngoài bảng dùng mốc nhỏ hơn gần nhất & Đạt \\ \hline
+    170 & xuất báo cáo & LaTeX có hai bảng có nhãn, số thập phân dấu phẩy, escape ký tự đặc biệt & Đạt \\ \hline
+    171 & xuất báo cáo & Markdown giữ câu trả lời mở trên một dòng, escape dấu | & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/test/ai.e2e-spec.ts}} (19 ca)} \\ \hline
+    172 & AI giải thích đáp án (e2e) / học viên xem giải thích & trả bản đã duyệt kèm giải thích soạn sẵn & Đạt \\ \hline
+    173 & AI giải thích đáp án (e2e) / học viên xem giải thích & không trả bản PENDING hay REJECTED & Đạt \\ \hline
+    174 & AI giải thích đáp án (e2e) / học viên xem giải thích & chỉ trả bản của đúng lựa chọn học viên đã chọn & Đạt \\ \hline
+    175 & AI giải thích đáp án (e2e) / học viên xem giải thích & chưa nộp bài thì không xem được, kể cả khi đã có bản duyệt & Đạt \\ \hline
+    176 & AI giải thích đáp án (e2e) / học viên xem giải thích & chỉ xem được câu đã chọn sai & Đạt \\ \hline
+    177 & AI giải thích đáp án (e2e) / học viên xem giải thích & không xem được qua lượt của người khác & Đạt \\ \hline
+    178 & AI giải thích đáp án (e2e) / học viên xem giải thích & học viên không gọi được API của giáo viên & Đạt \\ \hline
+    179 & AI giải thích đáp án (e2e) / giáo viên duyệt & liệt kê theo trạng thái và chủ đề & Đạt \\ \hline
+    180 & AI giải thích đáp án (e2e) / giáo viên duyệt & duyệt rồi học viên mới thấy & Đạt \\ \hline
+    181 & AI giải thích đáp án (e2e) / giáo viên duyệt & loại thì học viên không thấy nữa & Đạt \\ \hline
+    182 & AI giải thích đáp án (e2e) / giáo viên duyệt & sửa nội dung và kiểm tra dữ liệu & Đạt \\ \hline
+    183 & AI giải thích đáp án (e2e) / phản hồi & mỗi người một phiếu, đổi ý thì cập nhật số đếm & Đạt \\ \hline
+    184 & AI giải thích đáp án (e2e) / phản hồi & không đánh giá được bản chưa duyệt & Đạt \\ \hline
+    185 & AI giải thích đáp án (e2e) / phản hồi & người chưa chọn đáp án đó không đánh giá được & Đạt \\ \hline
+    186 & AI giải thích đáp án (e2e) / phản hồi & kiểm tra dữ liệu đầu vào & Đạt \\ \hline
+    187 & AI giải thích đáp án (e2e) / script sinh sẵn & chế độ đồng bộ: chạy hai lần không tạo bản trùng & Đạt \\ \hline
+    188 & AI giải thích đáp án (e2e) / script sinh sẵn & chế độ Batch: gửi, thu kết quả, lần sau không gửi lại & Đạt \\ \hline
+    189 & AI giải thích đáp án (e2e) / script sinh sẵn & bỏ qua cặp đã có lời giải thích ở bất kỳ trạng thái nào & Đạt \\ \hline
+    190 & AI giải thích đáp án (e2e) / script sinh sẵn & không sinh cho câu đã lưu trữ và không gửi lại cặp đang chờ Batch & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/test/app.e2e-spec.ts}} (2 ca)} \\ \hline
+    191 & Health (e2e) & GET /api/health kết nối được CSDL thật & Đạt \\ \hline
+    192 & Health (e2e) & giữ kết nối rảnh lâu hơn proxy phía trước để tránh ECONNRESET & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/test/attempt-feedback.e2e-spec.ts}} (8 ca)} \\ \hline
+    193 & Nhận xét của AI sau bài (e2e) & gọi AI một lần rồi dùng bản đã lưu & Đạt \\ \hline
+    194 & Nhận xét của AI sau bài (e2e) & chỉ gửi số liệu, không gửi tên hay email của học viên & Đạt \\ \hline
+    195 & Nhận xét của AI sau bài (e2e) & hết lượt trong ngày thì trả nhận xét dựng từ thống kê, không gọi AI & Đạt \\ \hline
+    196 & Nhận xét của AI sau bài (e2e) & mỗi lượt gọi mới đều bị tính, tới giới hạn thì dừng gọi & Đạt \\ \hline
+    197 & Nhận xét của AI sau bài (e2e) & AI lỗi vẫn có nhận xét, lần sau AI chạy lại được thì lưu bản của AI & Đạt \\ \hline
+    198 & Nhận xét của AI sau bài (e2e) & AI bịa số hoặc trả sai định dạng thì dùng nhận xét dự phòng & Đạt \\ \hline
+    199 & Nhận xét của AI sau bài (e2e) & chưa cấu hình Gemini thì trả nhận xét dự phòng và không tính lượt & Đạt \\ \hline
+    200 & Nhận xét của AI sau bài (e2e) & không xem được nhận xét lượt của người khác hay lượt chưa nộp & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/test/auth.e2e-spec.ts}} (23 ca)} \\ \hline
+    201 & Xác thực và phân quyền (e2e) / đăng ký & tạo học viên, băm mật khẩu và đặt cookie HttpOnly & Đạt \\ \hline
+    202 & Xác thực và phân quyền (e2e) / đăng ký & từ chối tự cấp vai trò giáo viên & Đạt \\ \hline
+    203 & Xác thực và phân quyền (e2e) / đăng ký & từ chối email trùng & Đạt \\ \hline
+    204 & Xác thực và phân quyền (e2e) / đăng ký & từ chối mật khẩu quá ngắn & Đạt \\ \hline
+    205 & Xác thực và phân quyền (e2e) / đăng nhập & sai mật khẩu và email không tồn tại trả cùng thông báo & Đạt \\ \hline
+    206 & Xác thực và phân quyền (e2e) / đăng nhập & cookie đăng nhập truy cập được /auth/me & Đạt \\ \hline
+    207 & Xác thực và phân quyền (e2e) / đăng nhập & đăng xuất xóa cookie & Đạt \\ \hline
+    208 & Xác thực và phân quyền (e2e) / token & chưa đăng nhập bị chặn & Đạt \\ \hline
+    209 & Xác thực và phân quyền (e2e) / token & token hết hạn bị chặn & Đạt \\ \hline
+    210 & Xác thực và phân quyền (e2e) / token & token ký bằng khóa khác bị chặn & Đạt \\ \hline
+    211 & Xác thực và phân quyền (e2e) / token & token không ký (alg none) bị chặn & Đạt \\ \hline
+    212 & Xác thực và phân quyền (e2e) / phân quyền & học viên không dùng được endpoint giáo viên & Đạt \\ \hline
+    213 & Xác thực và phân quyền (e2e) / phân quyền & giáo viên dùng được endpoint giáo viên & Đạt \\ \hline
+    214 & Xác thực và phân quyền (e2e) & giới hạn theo email kể cả khi mỗi lần đến từ một IP khác & Đạt \\ \hline
+    215 & Xác thực và phân quyền (e2e) & khóa đăng nhập tạm thời sau quá nhiều lần thử & Đạt \\ \hline
+    216 & Xác thực và phân quyền (e2e) / khóa tạm theo tài khoản khi đăng nhập sai nhiều lần & khóa sau 5 lần sai, kể cả khi lần sau nhập đúng mật khẩu & Đạt \\ \hline
+    217 & Xác thực và phân quyền (e2e) / khóa tạm theo tài khoản khi đăng nhập sai nhiều lần & email không tồn tại cho cùng chuỗi phản hồi, không lộ email nào đã đăng ký & Đạt \\ \hline
+    218 & Xác thực và phân quyền (e2e) / khóa tạm theo tài khoản khi đăng nhập sai nhiều lần & đăng nhập đúng trước khi bị khóa thì đếm lại từ đầu & Đạt \\ \hline
+    219 & Xác thực và phân quyền (e2e) / khóa tạm theo tài khoản khi đăng nhập sai nhiều lần & lần sai đã quá 15 phút không còn được tính & Đạt \\ \hline
+    220 & Xác thực và phân quyền (e2e) / khóa tạm theo tài khoản khi đăng nhập sai nhiều lần & hết thời gian khóa thì đăng nhập lại được & Đạt \\ \hline
+    221 & Xác thực và phân quyền (e2e) / khóa tạm theo tài khoản khi đăng nhập sai nhiều lần & email viết hoa hoặc có khoảng trắng dùng chung bộ đếm & Đạt \\ \hline
+    222 & Xác thực và phân quyền (e2e) / khóa tạm theo tài khoản khi đăng nhập sai nhiều lần & nhiều lần sai gửi song song vẫn được đếm đủ & Đạt \\ \hline
+    223 & Xác thực và phân quyền (e2e) / khóa tạm theo tài khoản khi đăng nhập sai nhiều lần & không ảnh hưởng tới tài khoản khác & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/test/exams.e2e-spec.ts}} (4 ca)} \\ \hline
+    224 & Tạo đề và làm bài (e2e) / tạo đề & chọn tay, xuất bản rồi học viên mới thấy đề & Đạt \\ \hline
+    225 & Tạo đề và làm bài (e2e) / tạo đề & ngẫu nhiên theo chủ đề và mức độ, không trùng câu & Đạt \\ \hline
+    226 & Tạo đề và làm bài (e2e) / tạo đề & báo lỗi khi không đủ câu & Đạt \\ \hline
+    227 & Tạo đề và làm bài (e2e) / tạo đề & đề đã xuất bản không sửa được, đề có lượt làm không xóa được & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/test/insights.e2e-spec.ts}} (4 ca)} \\ \hline
+    228 & Gợi ý ôn tập và thống kê giáo viên (e2e) / thống kê giáo viên & tính đúng theo dữ liệu mẫu & Đạt \\ \hline
+    229 & Gợi ý ôn tập và thống kê giáo viên (e2e) / thống kê giáo viên & học viên cần hỗ trợ chỉ xét 5 lần gần nhất & Đạt \\ \hline
+    230 & Gợi ý ôn tập và thống kê giáo viên (e2e) / thống kê giáo viên & chưa có bài nộp thì trả giá trị rỗng & Đạt \\ \hline
+    231 & Gợi ý ôn tập và thống kê giáo viên (e2e) / thống kê giáo viên & chỉ giáo viên truy cập được & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/test/perf-data.e2e-spec.ts}} (3 ca)} \\ \hline
+    232 & Dữ liệu đo hiệu năng (e2e) & tạo tài khoản, đề, lịch sử và token dùng được với API thật & Đạt \\ \hline
+    233 & Dữ liệu đo hiệu năng (e2e) & từ chối setup khi còn dữ liệu cũ & Đạt \\ \hline
+    234 & Dữ liệu đo hiệu năng (e2e) & cleanup chỉ xóa dữ liệu test, giữ người dùng, đề và câu hỏi thật & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/test/question-bank.e2e-spec.ts}} (3 ca)} \\ \hline
+    235 & Nạp gói ngân hàng câu hỏi (e2e) & nạp câu hỏi và gắn lời giải thích đã duyệt vào đúng câu & Đạt \\ \hline
+    236 & Nạp gói ngân hàng câu hỏi (e2e) & nạp lần hai không tạo bản trùng & Đạt \\ \hline
+    237 & Nạp gói ngân hàng câu hỏi (e2e) & không tìm thấy câu của lời giải thích thì hủy cả giao dịch & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/test/questions.e2e-spec.ts}} (6 ca)} \\ \hline
+    238 & Ngân hàng câu hỏi (e2e) & tạo, sửa và lưu trữ câu hỏi & Đạt \\ \hline
+    239 & Ngân hàng câu hỏi (e2e) & lọc theo part, chủ đề, mức độ và từ khóa & Đạt \\ \hline
+    240 & Ngân hàng câu hỏi (e2e) & chuỗi tấn công SQL trong từ khóa chỉ được coi là văn bản & Đạt \\ \hline
+    241 & Ngân hàng câu hỏi (e2e) & kiểm tra dữ liệu đầu vào & Đạt \\ \hline
+    242 & Ngân hàng câu hỏi (e2e) & không xóa được đoạn văn còn câu hỏi & Đạt \\ \hline
+    243 & Ngân hàng câu hỏi (e2e) & học viên không truy cập được ngân hàng câu hỏi & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/test/security.e2e-spec.ts}} (3 ca)} \\ \hline
+    244 & Bảo mật (e2e) & lỗi không làm lộ chi tiết nội bộ & Đạt \\ \hline
+    245 & Bảo mật (e2e) & gửi body quá lớn bị từ chối & Đạt \\ \hline
+    246 & Bảo mật (e2e) & header bảo mật và CORS đúng nguồn & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{backend/test/stats.e2e-spec.ts}} (7 ca)} \\ \hline
+    247 & Chấm điểm, kết quả và thống kê (e2e) & trang kết quả có điểm, thống kê theo Part, chủ đề và đáp án từng câu & Đạt \\ \hline
+    248 & Chấm điểm, kết quả và thống kê (e2e) & thống kê chủ đề tính đúng tỷ lệ và xếp yếu nhất lên đầu & Đạt \\ \hline
+    249 & Chấm điểm, kết quả và thống kê (e2e) & xu hướng chỉ lấy 5 lần gần nhất và tăng dần theo thời gian & Đạt \\ \hline
+    250 & Chấm điểm, kết quả và thống kê (e2e) & tổng quan cộng dồn các lần đã nộp & Đạt \\ \hline
+    251 & Chấm điểm, kết quả và thống kê (e2e) & chưa có dữ liệu thì trả giá trị rỗng & Đạt \\ \hline
+    252 & Chấm điểm, kết quả và thống kê (e2e) & không lẫn dữ liệu giữa các học viên, không tính bài đang làm & Đạt \\ \hline
+    253 & Chấm điểm, kết quả và thống kê (e2e) & giáo viên không gọi được thống kê cá nhân của học viên & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{frontend/components/ai-explanation.test.tsx}} (5 ca)} \\ \hline
+    254 & AiExplanation & chỉ gọi API (GET) khi học viên bấm, rồi hiện đủ bốn phần của bản đã duyệt & Đạt \\ \hline
+    255 & AiExplanation & chưa có bản duyệt thì hiện giải thích soạn sẵn kèm thông báo & Đạt \\ \hline
+    256 & AiExplanation & chưa có bản duyệt và không có giải thích soạn sẵn thì chỉ hiện thông báo & Đạt \\ \hline
+    257 & AiExplanation & báo lỗi và cho thử lại & Đạt \\ \hline
+    258 & AiExplanation & gửi phản hồi và đánh dấu lựa chọn & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{frontend/components/attempt-feedback.test.tsx}} (3 ca)} \\ \hline
+    259 & AttemptFeedbackCard & hiện nhận xét của AI, không kèm nhãn dự phòng & Đạt \\ \hline
+    260 & AttemptFeedbackCard & bản dựng từ thống kê có nhãn riêng & Đạt \\ \hline
+    261 & AttemptFeedbackCard & lỗi thì ẩn thẻ, không chặn trang kết quả & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{frontend/components/auth-form.test.tsx}} (2 ca)} \\ \hline
+    262 & AuthForm & hiện lỗi từ máy chủ khi đăng nhập sai & Đạt \\ \hline
+    263 & AuthForm & chuyển giáo viên tới cổng giáo viên & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{frontend/components/auth-provider.test.tsx}} (4 ca)} \\ \hline
+    264 & AuthProvider khi backend đang thức dậy & 401 là chưa đăng nhập, không thử lại & Đạt \\ \hline
+    265 & AuthProvider khi backend đang thức dậy & 503 và lỗi mạng rồi phục hồi thì vẫn giữ phiên đăng nhập & Đạt \\ \hline
+    266 & AuthProvider khi backend đang thức dậy & chờ quá lâu thì báo máy chủ đang khởi động & Đạt \\ \hline
+    267 & AuthProvider khi backend đang thức dậy & hết lượt thử thì dừng tải & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{frontend/components/exam-room.test.tsx}} (9 ca)} \\ \hline
+    268 & formatTime & 0 giây là 00:00 & Đạt \\ \hline
+    269 & formatTime & 65 giây là 01:05 & Đạt \\ \hline
+    270 & formatTime & 3725 giây là 1:02:05 & Đạt \\ \hline
+    271 & ExamRoom & tự lưu sau chu kỳ và chỉ gửi câu đã thay đổi & Đạt \\ \hline
+    272 & ExamRoom & mất mạng thì báo lỗi và gửi lại ở chu kỳ sau & Đạt \\ \hline
+    273 & ExamRoom & gia hạn phiên trong lúc làm bài & Đạt \\ \hline
+    274 & ExamRoom & đồng hồ đếm theo số giây máy chủ trả về & Đạt \\ \hline
+    275 & ExamRoom & nộp bài lưu câu còn lại trước rồi mới nộp & Đạt \\ \hline
+    276 & ExamRoom & hết giờ thì tự nộp một lần & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{frontend/components/explanation-review.test.tsx}} (4 ca)} \\ \hline
+    277 & ExplanationReview & mặc định lọc bản chờ duyệt và hiện câu hỏi, lựa chọn sai, nội dung & Đạt \\ \hline
+    278 & ExplanationReview & lọc theo trạng thái và chủ đề & Đạt \\ \hline
+    279 & ExplanationReview & nút Duyệt và Loại gọi đúng API & Đạt \\ \hline
+    280 & ExplanationReview & sửa nội dung rồi lưu bằng PATCH & Đạt \\ \hline
+    \multicolumn{4}{|l|}{\textbf{\path{frontend/lib/format.test.ts}} (5 ca)} \\ \hline
+    281 & percent & làm tròn một chữ số thập phân và xử lý tổng bằng 0 & Đạt \\ \hline
+    282 & formatDuration & 45 giây là 45 giây & Đạt \\ \hline
+    283 & formatDuration & 125 giây là 2 phút 5 giây & Đạt \\ \hline
+    284 & formatDuration & 3900 giây là 1 giờ 5 phút & Đạt \\ \hline
+    285 & formatDuration & -3 giây là 0 giây & Đạt \\ \hline
+\end{longtable}
+}

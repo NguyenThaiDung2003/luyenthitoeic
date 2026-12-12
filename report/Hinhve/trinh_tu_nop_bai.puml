@@ -1,0 +1,49 @@
+' Biểu đồ trình tự: nộp bài và chấm điểm, có khóa dòng attempts
+@startuml trinh_tu_nop_bai
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign left
+autonumber
+
+actor "Học viên" as HV
+participant "ExamRoom\n(trình duyệt)" as UI
+participant "AttemptsController" as C
+participant "AttemptsService" as S
+participant "scoring.ts" as SC
+database "PostgreSQL" as DB
+
+HV -> UI : Bấm Nộp bài và xác nhận
+UI -> C : PUT /api/attempts/{id}/answers\n(các câu chưa lưu)
+C --> UI : 200, hoặc 409 nếu đã hết giờ (bỏ qua)
+UI -> C : POST /api/attempts/{id}/submit
+C -> S : submit(id, userId)
+S -> DB : getOwned: đọc lượt làm bài
+alt lượt của người khác
+  S --> C : 403
+end
+S -> DB : BEGIN
+S -> DB : SELECT ... FROM attempts\nWHERE id = :id FOR UPDATE
+note right of DB
+  Yêu cầu nộp khác cho cùng lượt
+  phải chờ ở đây tới khi COMMIT.
+end note
+alt status khác IN_PROGRESS (đã được chấm)
+  S -> DB : COMMIT
+  S --> C : 409 Bài đã được nộp trước đó
+  C --> UI : 409
+  UI -> UI : Vẫn chuyển sang trang kết quả
+else đang làm
+  S -> DB : Đọc đáp án đúng của đề và câu đã chọn
+  S -> SC : gradeAnswers(câu hỏi, câu đã chọn)
+  SC --> S : isCorrect từng câu, số câu đúng,\nđiểm ước lượng (bỏ trống tính sai)
+  S -> DB : UPSERT answers.is_correct
+  S -> DB : UPDATE attempts: SUBMITTED, submitted_at\n(= expires_at nếu quá hạn), auto_submitted,\ncorrect_count, estimated_score
+  S -> DB : COMMIT
+  S --> C : kết quả chấm
+  C --> UI : 200
+  UI -> UI : Chuyển sang /attempts/{id}/result
+end
+@enduml

@@ -1,0 +1,46 @@
+' Phân rã use case "Quản lý câu hỏi và đề thi" (trang /teacher/questions và /teacher/exams)
+@startuml usecase_quan_ly_cau_hoi_va_de_thi
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+left to right direction
+
+actor "Giáo viên" as GV
+
+rectangle "Quản lý câu hỏi và đề thi" {
+  usecase "Quản lý câu hỏi" as UC_QLCH
+  usecase "Lọc câu hỏi" as UC_LOC
+  usecase "Thêm câu hỏi" as UC_THEM
+  usecase "Sửa câu hỏi" as UC_SUA
+  usecase "Xóa câu hỏi" as UC_XOA
+  usecase "Quản lý đoạn văn\n(thêm, sửa, xóa)" as UC_DV
+  usecase "Tạo đề thi" as UC_TAO
+  usecase "Tạo đề chọn tay" as UC_TAY
+  usecase "Tạo đề ngẫu nhiên" as UC_NN
+  usecase "Xem chi tiết đề" as UC_XEM
+  usecase "Xuất bản đề" as UC_XB
+  usecase "Xóa đề" as UC_XOADE
+}
+
+GV --> UC_QLCH
+GV --> UC_DV
+GV --> UC_TAO
+GV --> UC_XEM
+GV --> UC_XB
+GV --> UC_XOADE
+
+UC_QLCH <.. UC_LOC : <<extend>>
+UC_QLCH <.. UC_THEM : <<extend>>
+UC_QLCH <.. UC_SUA : <<extend>>
+UC_QLCH <.. UC_XOA : <<extend>>
+UC_TAO <|-- UC_TAY
+UC_TAO <|-- UC_NN
+
+note right of UC_XOA
+  Câu hỏi được lưu trữ, không xóa hẳn,
+  để không làm hỏng các bài đã làm.
+end note
+@enduml

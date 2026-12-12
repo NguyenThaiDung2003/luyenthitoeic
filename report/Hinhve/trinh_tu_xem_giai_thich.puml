@@ -1,0 +1,49 @@
+' Biểu đồ trình tự: học viên xem giải thích AI đã duyệt cho câu chọn sai
+@startuml trinh_tu_xem_giai_thich
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign left
+autonumber
+
+actor "Học viên" as HV
+participant "AiExplanation\n(trình duyệt)" as UI
+participant "AiController" as C
+participant "AiService" as S
+participant "AttemptsService" as AS
+database "PostgreSQL" as DB
+
+HV -> UI : Bấm "Giải thích bằng AI"\n(chỉ hiện ở câu chọn sai)
+UI -> C : GET /api/attempts/{id}/questions/{qid}/explanation
+C -> S : explain(attemptId, questionId, userId)
+S -> AS : getOwned(attemptId, userId)
+AS -> DB : Đọc lượt làm bài
+alt lượt của người khác
+  AS --> C : 403
+end
+S -> AS : finalizeIfExpired(lượt)
+alt lượt chưa nộp
+  S --> C : 409 Bài chưa nộp
+end
+S -> DB : Đọc answers và giải thích soạn sẵn của câu
+alt bỏ trống hoặc chọn đúng
+  S --> C : 422
+end
+S -> DB : Tìm ai_explanations APPROVED mới nhất\ntheo (câu hỏi, đáp án đã chọn)
+alt có bản đã duyệt
+  S -> DB : Đọc phiếu đánh giá của học viên
+  S --> C : { explanation, prepared }
+  C --> UI : 200
+  UI -> HV : Hiện bốn phần giải thích,\nnút Hữu ích / Chưa hữu ích
+else chưa có bản đã duyệt
+  S --> C : { explanation: null, prepared }
+  C --> UI : 200
+  UI -> HV : Hiện giải thích soạn sẵn\nkèm thông báo chưa có giải thích AI
+end
+note over S, DB
+  Không gọi Gemini ở bước này: lời giải thích được sinh sẵn
+  bằng script và giáo viên duyệt trước.
+end note
+@enduml

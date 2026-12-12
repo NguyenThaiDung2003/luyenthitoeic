@@ -1,0 +1,112 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+% Template: không quá 10 trang; không quy định mục con. Mỗi công nghệ phải nêu
+% yêu cầu ở Chương 2 mà nó giải quyết và các lựa chọn thay thế.
+
+Chương \ref{chapter:Related_works} đã xác định các yêu cầu chức năng (mục \ref{section:2.3}) và phi chức năng (mục \ref{section:2.4}) của hệ thống. Chương này trình bày nền tảng lý thuyết và công nghệ được dùng để đáp ứng các yêu cầu đó. Mục \ref{section:3.1} tóm tắt cấu trúc bài thi TOEIC Reading, là kiến thức nghiệp vụ quyết định phạm vi và cách chấm điểm của hệ thống. Các mục tiếp theo lần lượt trình bày công nghệ phát triển ứng dụng, kỹ thuật xác thực và lưu mật khẩu, và việc sử dụng mô hình ngôn ngữ lớn. Với mỗi công nghệ hoặc kỹ thuật, nội dung gồm ba phần: (i) yêu cầu ở Chương 2 mà công nghệ đáp ứng, (ii) các lựa chọn thay thế đã cân nhắc, và (iii) lý do lựa chọn. Bảng \ref{table:3.1} tóm tắt các lựa chọn này; phiên bản ghi trong chương là phiên bản đang được cài đặt trong mã nguồn của đồ án.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tóm tắt các lựa chọn công nghệ}
+\label{table:3.1}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{4.7cm}|}
+\hline
+\textbf{Lựa chọn} & \textbf{Yêu cầu} & \textbf{Thay thế} & \textbf{Lý do chính} \\
+\hline
+Next.js 16.5.1 & Mục \ref{subsection:2.4.1}, \ref{subsection:2.4.4} & React SPA & Chuyển tiếp \texttt{/api} để trình duyệt chỉ làm việc với một nguồn, định tuyến theo thư mục \\
+\hline
+NestJS 12.3.2 & Mục \ref{subsection:2.4.1}, \ref{section:2.3} & Express, FastAPI & Guard toàn cục, kiểm tra dữ liệu vào bằng DTO, cùng ngôn ngữ TypeScript với giao diện \\
+\hline
+PostgreSQL 18 & Mục \ref{subsection:2.3.1}, \ref{subsection:2.3.2} & MySQL, MongoDB & Khóa dòng, chỉ mục duy nhất một phần, ràng buộc CHECK \\
+\hline
+Prisma 7.10.1 & Mục \ref{subsection:2.4.2} & TypeORM & Một tệp lược đồ sinh cả mã truy vấn có kiểu và migration \\
+\hline
+JWT trong cookie HttpOnly & Mục \ref{subsection:2.4.1} & Phiên lưu ở máy chủ & Không cần kho lưu phiên, mã JavaScript trên trang không đọc được mã thông báo \\
+\hline
+bcrypt 6.0.0, chi phí 12 & Mục \ref{subsection:2.4.1} & SHA-256, PBKDF2, scrypt, Argon2id & Hàm băm chậm có muối, thư viện phổ biến trong hệ sinh thái Node.js \\
+\hline
+Gemini qua REST & Mục \ref{subsection:2.3.3}, \ref{subsection:2.4.5} & Mô hình chạy cục bộ & Không cần hạ tầng GPU, hỗ trợ đầu ra theo lược đồ JSON và Batch API \\
+\hline
+Sinh sẵn và duyệt & Mục \ref{subsection:2.3.3}, \ref{subsection:2.4.5} & Gọi AI mỗi lượt xem & Chi phí cố định theo ngân hàng câu, giáo viên kiểm soát nội dung \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Cấu trúc bài thi TOEIC Reading}
+\label{section:3.1}
+
+Phần Reading của bài thi TOEIC gồm 100 câu trắc nghiệm làm trong 75 phút, có thang điểm từ 5 đến 495\todo{CẦN TRÍCH DẪN: tài liệu chính thức của ETS về cấu trúc và thang điểm TOEIC Reading}. Bài thi chia thành ba phần: (i) Part 5 gồm 30 câu hoàn thành câu, mỗi câu có một chỗ trống và bốn lựa chọn, (ii) Part 6 gồm 16 câu hoàn thành đoạn văn, mỗi đoạn có nhiều chỗ trống, và (iii) Part 7 gồm 54 câu đọc hiểu trên đoạn văn đơn hoặc nhiều đoạn văn liên quan. Điểm chính thức không tỷ lệ tuyến tính với số câu đúng mà được quy đổi theo bảng của ETS.
+
+Cấu trúc này quyết định ba điểm trong thiết kế. Thứ nhất, mỗi câu hỏi có đúng bốn lựa chọn và thuộc một trong ba phần Part 5, 6, 7; câu của Part 6 và Part 7 gắn với một đoạn văn, nên đoạn văn được lưu thành bảng riêng và nhiều câu dùng chung một đoạn. Khi tạo đề, các câu cùng đoạn văn được xếp liền nhau như trong bài thi thật. Thứ hai, vì không có bảng quy đổi công khai dùng được, hệ thống tính điểm ước lượng tuyến tính trên thang 495, làm tròn theo bước 5, và ghi rõ trên giao diện rằng đây không phải điểm chính thức; quy tắc chấm này là một phần của use case Nộp bài và chấm điểm ở mục \ref{subsection:2.3.2}. Thứ ba, đề tài chỉ xử lý phần Reading; cơ sở dữ liệu có sẵn cột đường dẫn âm thanh và lời thoại để mở rộng sang phần Listening nhưng chưa được sử dụng.
+
+\section{Công nghệ phát triển ứng dụng}
+\label{section:3.2}
+
+\subsection{Next.js so với ứng dụng React một trang}
+\label{subsection:3.2.1}
+
+Giao diện cần dùng được trên máy tính và điện thoại (mục \ref{subsection:2.4.4}), và cơ chế xác thực bằng cookie HttpOnly (mục \ref{subsection:2.4.1}) đòi hỏi trình duyệt gửi cookie tự động trong mọi lời gọi API. Hai cách tổ chức giao diện được cân nhắc là (i) ứng dụng React một trang (SPA) được đóng gói thành tệp tĩnh và gọi thẳng tới backend ở một địa chỉ khác, và (ii) Next.js, một framework dựa trên React có định tuyến theo thư mục và máy chủ riêng\todo{CẦN TRÍCH DẪN: tài liệu chính thức của Next.js về App Router và rewrites}.
+
+Đồ án chọn Next.js 16.5.1 với React 19.3.1. Lý do chính là cơ chế chuyển tiếp (rewrites): mọi yêu cầu tới \texttt{/api} trên máy chủ Next.js được chuyển sang backend NestJS, nên trình duyệt chỉ làm việc với một nguồn duy nhất. Nhờ đó cookie với thuộc tính SameSite=Lax được gửi kèm mà không cần cấu hình chia sẻ tài nguyên giữa các nguồn (CORS) có thông tin xác thực; với SPA gọi thẳng sang nguồn khác, cấu hình này là bắt buộc. Ngoài ra, định tuyến theo thư mục giúp tách rõ các trang của học viên và giáo viên, và chế độ đóng gói \texttt{standalone} tạo ra một thư mục chạy độc lập để đưa vào ảnh Docker. Cần lưu ý rằng hầu hết các trang của hệ thống là thành phần phía máy khách, vì dữ liệu phụ thuộc người dùng đã đăng nhập; hệ thống chưa tận dụng kết xuất phía máy chủ của Next.js, nên lợi ích chính của framework ở đây là định tuyến, chuyển tiếp API và đóng gói.
+
+\subsection{NestJS so với Express và FastAPI}
+\label{subsection:3.2.2}
+
+Backend phải kiểm tra quyền trên từng endpoint theo nguyên tắc mặc định yêu cầu đăng nhập (mục \ref{subsection:2.4.1}) và chứa nhiều nhóm nghiệp vụ tương đối độc lập: ngân hàng câu hỏi, đề thi, làm bài, thống kê, gợi ý ôn tập và giải thích AI (mục \ref{section:2.3}). Ba lựa chọn được cân nhắc là (i) Express, framework tối giản của Node.js, (ii) FastAPI, framework của Python, và (iii) NestJS, framework của Node.js tổ chức mã theo module với cơ chế tiêm phụ thuộc\todo{CẦN TRÍCH DẪN: tài liệu chính thức của NestJS về module, dependency injection và guard}.
+
+Đồ án chọn NestJS 12.3.2 vì ba lý do. Thứ nhất, guard được đăng ký toàn cục nên mọi endpoint mới đều mặc định yêu cầu đăng nhập; endpoint công khai phải được đánh dấu rõ ràng, và vai trò được kiểm tra bằng một guard riêng. Với Express, cơ chế tương đương phải tự xây dựng từ các middleware. Thứ hai, dữ liệu vào được kiểm tra bằng các lớp DTO và thư viện class-validator 0.15.1; cấu hình của hệ thống loại bỏ và từ chối mọi trường không được khai báo, giảm nguy cơ người dùng gửi thêm trường như vai trò hay đáp án. Thứ ba, NestJS dùng TypeScript như giao diện, nên cả hệ thống dùng một ngôn ngữ, một bộ công cụ kiểm thử và một cách khai báo kiểu. FastAPI có cơ chế kiểm tra dữ liệu vào tương tự nhưng dùng Python, khiến hệ thống có hai ngôn ngữ và kiểu dữ liệu phải khai báo lặp lại ở hai phía.
+
+\subsection{PostgreSQL so với MySQL và MongoDB}
+\label{subsection:3.2.3}
+
+Hai yêu cầu ở Chương 2 phụ thuộc trực tiếp vào khả năng của hệ quản trị cơ sở dữ liệu: mỗi học viên chỉ có một lượt đang làm trên một đề, kể cả khi bấm bắt đầu nhiều lần liên tiếp (mục \ref{subsection:2.3.1}), và mỗi lượt chỉ được chấm một lần dù nhiều yêu cầu nộp bài đến cùng lúc (mục \ref{subsection:2.3.2}, \ref{subsection:2.4.2}). Ba lựa chọn được cân nhắc là PostgreSQL, MySQL và MongoDB.
+
+PostgreSQL cung cấp các cơ chế đáp ứng trực tiếp hai yêu cầu trên\todo{CẦN TRÍCH DẪN: tài liệu PostgreSQL, các chương Explicit Locking và Partial Indexes}. Câu lệnh \texttt{SELECT ... FOR UPDATE} khóa các dòng được chọn cho tới khi giao dịch kết thúc; giao dịch khác muốn khóa cùng dòng phải chờ. Hệ thống khóa dòng của lượt làm bài trước khi lưu câu trả lời và trước khi chấm, nên yêu cầu nộp thứ hai chỉ đọc được trạng thái sau khi yêu cầu thứ nhất đã chấm xong và nhận lỗi bài đã nộp. Chỉ mục duy nhất một phần là chỉ mục duy nhất chỉ áp dụng cho các dòng thỏa một điều kiện; hệ thống tạo chỉ mục duy nhất trên cặp (học viên, đề thi) với điều kiện trạng thái là đang làm, nên cơ sở dữ liệu từ chối lượt đang làm thứ hai nhưng vẫn cho phép nhiều lượt đã nộp. Ngoài ra, ràng buộc CHECK bảo đảm mỗi câu hỏi có đúng bốn lựa chọn và thời gian làm bài dương, còn mệnh đề \texttt{FILTER} trong hàm tổng hợp giúp viết truy vấn thống kê tỷ lệ đúng theo chủ đề gọn trong một câu lệnh.
+
+MySQL cũng hỗ trợ khóa dòng bằng \texttt{SELECT ... FOR UPDATE}, nhưng không hỗ trợ chỉ mục duy nhất có điều kiện\todo{CẦN TRÍCH DẪN: tài liệu MySQL về CREATE INDEX}; muốn có ràng buộc tương đương phải thêm cột phụ hoặc kiểm tra ở tầng ứng dụng, khi đó điều kiện tranh chấp giữa hai yêu cầu đồng thời không còn được cơ sở dữ liệu bảo đảm. MongoDB lưu dữ liệu dạng tài liệu và không có ràng buộc khóa ngoại\todo{CẦN TRÍCH DẪN: tài liệu MongoDB về mô hình dữ liệu}, trong khi dữ liệu của hệ thống có quan hệ chặt giữa người dùng, đề thi, câu hỏi, lượt làm và câu trả lời. Vì các lý do trên, đồ án chọn PostgreSQL 18.
+
+\subsection{Prisma so với TypeORM}
+\label{subsection:3.2.4}
+
+Lược đồ dữ liệu cần được quản lý bằng migration để mọi môi trường (máy phát triển, cơ sở dữ liệu kiểm thử, máy chủ triển khai) có cùng cấu trúc, và mã truy vấn cần được kiểm tra kiểu để lỗi sai tên cột được phát hiện khi biên dịch, góp phần vào độ tin cậy ở mục \ref{subsection:2.4.2}. Hai thư viện được cân nhắc là Prisma và TypeORM\todo{CẦN TRÍCH DẪN: tài liệu chính thức của Prisma và TypeORM}.
+
+TypeORM khai báo thực thể bằng các lớp có decorator, còn Prisma dùng một tệp lược đồ riêng từ đó sinh ra cả mã truy vấn có kiểu và các tệp migration SQL. Đồ án chọn Prisma 7.10.1 vì toàn bộ lược đồ nằm ở một nơi, dễ đối chiếu với thiết kế cơ sở dữ liệu ở Chương 4. Lựa chọn này có một đánh đổi được ghi nhận trong mã nguồn: các phần lược đồ chưa khai báo được trong tệp lược đồ của Prisma, gồm ràng buộc CHECK và chỉ mục duy nhất một phần, được viết trực tiếp bằng SQL trong tệp migration; câu lệnh khóa dòng và các truy vấn thống kê được viết bằng SQL thô qua hàm \texttt{\$queryRaw}, vẫn dùng tham số ràng buộc để tránh chèn mã SQL.
+
+\section{Xác thực và lưu trữ mật khẩu}
+\label{section:3.3}
+
+\subsection{JWT trong cookie HttpOnly so với phiên lưu ở máy chủ}
+\label{subsection:3.3.1}
+
+Yêu cầu bảo mật ở mục \ref{subsection:2.4.1} gồm xác thực người dùng trên mọi yêu cầu và không để mã JavaScript trên trang đọc được thông tin phiên. JSON Web Token (JWT) là chuỗi gồm phần dữ liệu và chữ ký; máy chủ kiểm tra chữ ký để tin dữ liệu bên trong mà không cần tra cứu phiên đã lưu\todo{CẦN TRÍCH DẪN: RFC 7519 JSON Web Token}. Cách thay thế là phiên lưu ở máy chủ: trình duyệt chỉ giữ mã phiên ngẫu nhiên, còn thông tin phiên nằm trong một kho lưu trữ phía máy chủ.
+
+Hệ thống dùng JWT chứa mã người dùng và vai trò, ký bằng khóa bí mật lấy từ biến môi trường, và đặt trong cookie có thuộc tính HttpOnly, SameSite=Lax, thêm thuộc tính Secure khi chạy ở môi trường triển khai. Thuộc tính HttpOnly ngăn mã JavaScript đọc cookie, giảm thiệt hại khi trang có lỗi chèn mã kịch bản; SameSite=Lax hạn chế việc trình duyệt gửi cookie trong các yêu cầu thay đổi dữ liệu xuất phát từ trang khác\todo{CẦN TRÍCH DẪN: OWASP Session Management Cheat Sheet}. Lý do chọn JWT là backend không cần thêm kho lưu phiên. Do thời hạn mặc định của mã thông báo là 2 giờ trong khi một đề có thể làm tới 300 phút, phòng thi gọi endpoint làm mới phiên mỗi 15 phút. Đánh đổi của cách này là mã thông báo không thể thu hồi trước khi hết hạn: đăng xuất chỉ xóa cookie trên trình duyệt, còn mã thông báo đã bị lộ vẫn dùng được tới khi hết hạn. Với phiên lưu ở máy chủ, việc thu hồi chỉ cần xóa bản ghi phiên.
+
+\subsection{bcrypt so với các hàm băm khác}
+\label{subsection:3.3.2}
+
+Mục \ref{subsection:2.4.1} yêu cầu không lưu mật khẩu ở dạng rõ. Các hàm băm đa dụng như SHA-256 được thiết kế để tính nhanh, nên nếu cơ sở dữ liệu bị lộ, kẻ tấn công có thể thử rất nhiều mật khẩu trong thời gian ngắn. Các hàm dành cho lưu mật khẩu, gồm PBKDF2, bcrypt, scrypt và Argon2id, dùng muối ngẫu nhiên cho mỗi mật khẩu và có tham số làm chậm quá trình tính\todo{CẦN TRÍCH DẪN: OWASP Password Storage Cheat Sheet; bài báo gốc về bcrypt của Provos và Mazières}.
+
+Đồ án dùng thư viện bcrypt 6.0.0 với hệ số chi phí 12. Hướng dẫn của OWASP xếp Argon2id là lựa chọn ưu tiên và bcrypt là lựa chọn chấp nhận được cho hệ thống cũ; đồ án chọn bcrypt vì thư viện này phổ biến và ổn định trong hệ sinh thái Node.js, và NestJS không yêu cầu thêm cấu hình. Việc chuyển sang Argon2id là một hướng cải tiến. Ngoài ra, khi email đăng nhập không tồn tại, hệ thống vẫn so mật khẩu với một giá trị băm giả và trả cùng một thông báo lỗi, để thời gian phản hồi và nội dung phản hồi không cho biết email nào đã được đăng ký.
+
+\section{Mô hình ngôn ngữ lớn}
+\label{section:3.4}
+
+\subsection{Mô hình ngôn ngữ lớn qua API so với mô hình chạy cục bộ}
+\label{subsection:3.4.1}
+
+Mô hình ngôn ngữ lớn là mô hình sinh văn bản từ một đoạn đầu vào gọi là prompt\todo{CẦN TRÍCH DẪN: bài báo hoặc sách tổng quan về mô hình ngôn ngữ lớn}. Hệ thống dùng mô hình này để sinh lời giải thích cho các câu học viên chọn sai (mục \ref{subsection:2.3.3}). Ba khái niệm liên quan trực tiếp tới thiết kế: (i) prompt nêu vai trò, nhiệm vụ, giới hạn độ dài và dữ liệu đầu vào; vì thay đổi prompt có thể làm chất lượng thay đổi, hệ thống lưu tên phiên bản prompt cùng mỗi kết quả, (ii) đầu ra có cấu trúc, tức yêu cầu mô hình trả về JSON theo một lược đồ cho trước để ứng dụng tách được từng phần của lời giải thích, và (iii) rủi ro mô hình sinh nội dung sai nhưng trình bày như đúng\todo{CẦN TRÍCH DẪN: nghiên cứu khảo sát về hiện tượng hallucination của mô hình ngôn ngữ lớn}. Để giảm rủi ro thứ ba, đáp án đúng luôn được đưa vào dữ liệu đầu vào và prompt yêu cầu không được thay đổi đáp án; đầu ra cũng được kiểm tra lại cấu trúc và độ dài trước khi lưu.
+
+Hai cách sử dụng được cân nhắc là (i) gọi mô hình do nhà cung cấp vận hành qua API, và (ii) chạy một mô hình mã nguồn mở trên máy chủ của đồ án. Cách thứ hai không phát sinh phí theo lượt gọi nhưng cần máy chủ có GPU và công vận hành, vượt quá nguồn lực của một đồ án tốt nghiệp. Đồ án chọn Google Gemini, gọi qua REST từ backend, vì (i) không cần hạ tầng GPU, (ii) có gói miễn phí đủ cho giai đoạn phát triển, (iii) hỗ trợ đầu ra theo lược đồ JSON, và (iv) có Batch API cho các tác vụ sinh hàng loạt\todo{CẦN TRÍCH DẪN: tài liệu Gemini API về structured output và Batch API}. Mô hình đang dùng là Gemini 3.5 Flash-Lite; theo ghi nhận khi đo ngày 2026-11-01, các phiên bản mới hơn không phản hồi hoặc quá tải. Khóa API chỉ nằm ở backend, giao diện không gọi dịch vụ AI trực tiếp. Đồ án chưa có số liệu so sánh chất lượng giữa Gemini và mô hình chạy cục bộ.
+
+\subsection{Sinh sẵn và duyệt so với gọi AI trực tiếp mỗi lượt}
+\label{subsection:3.4.2}
+
+Cách đơn giản nhất để cung cấp giải thích là gọi mô hình mỗi khi học viên bấm xem. Cách này có hai nhược điểm so với yêu cầu ở mục \ref{subsection:2.3.3} và \ref{subsection:2.4.5}: chi phí tăng theo số lượt xem, và nội dung đến tay học viên mà không qua kiểm tra của người có chuyên môn. Đồ án chọn cách sinh sẵn và duyệt. Một công cụ dòng lệnh sinh lời giải thích một lần cho mỗi cặp câu hỏi và lựa chọn sai, mặc định gửi theo lô qua Batch API; kết quả được lưu ở trạng thái chờ duyệt kèm mô hình, phiên bản prompt và số token. Giáo viên sửa, duyệt hoặc loại từng lời giải thích, và học viên chỉ đọc được bản đã duyệt. Với cách này, chi phí phụ thuộc kích thước ngân hàng câu hỏi chứ không phụ thuộc số học viên hay số lượt xem. Đánh đổi là cần công duyệt của giáo viên, và câu hỏi mới thêm vào chưa có lời giải thích AI cho tới khi được sinh và duyệt; trong thời gian đó học viên thấy giải thích soạn sẵn của câu.
+
+Nhận xét cá nhân hóa sau bài là ngoại lệ: nội dung phụ thuộc kết quả riêng của từng lượt làm nên không sinh sẵn được. Chức năng này gọi dịch vụ AI trực tiếp với các giới hạn nêu ở mục \ref{subsection:2.4.5}: mỗi lượt chỉ gọi tối đa một lần thành công và kết quả được lưu lại, mỗi học viên có tối đa 5 lần gọi mới mỗi ngày, thời gian chờ tối đa 15 giây, và đầu vào chỉ gồm số liệu thống kê, không có thông tin cá nhân. Khi vượt giới hạn hoặc dịch vụ lỗi, hệ thống trả nhận xét dựng từ số liệu thống kê.
+
+Chương này đã trình bày cấu trúc bài thi TOEIC Reading và các lựa chọn công nghệ của hệ thống, gồm Next.js cho giao diện, NestJS cho backend, PostgreSQL và Prisma cho lưu trữ, JWT trong cookie HttpOnly và bcrypt cho xác thực, cùng mô hình Gemini được dùng theo cách sinh sẵn và duyệt. Mỗi lựa chọn được gắn với yêu cầu cụ thể ở Chương 2 và có nêu các đánh đổi. Chương 4 trình bày cách các công nghệ này được kết hợp trong thiết kế kiến trúc, thiết kế chi tiết và quá trình xây dựng hệ thống.
+
+\end{document}

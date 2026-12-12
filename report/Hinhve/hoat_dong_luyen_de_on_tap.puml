@@ -1,0 +1,61 @@
+' Biểu đồ hoạt động: luyện đề – xem lỗi – nhận giải thích – ôn tập
+@startuml hoat_dong_luyen_de_on_tap
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+
+|Học viên|
+start
+:Chọn đề trong danh sách;
+|Hệ thống|
+:Tạo lượt làm mới
+hoặc trả lượt đang làm;
+repeat
+  |Học viên|
+  :Làm bài: chọn đáp án, đánh dấu câu;
+  |Hệ thống|
+  :Tự động lưu bài;
+repeat while (Học viên nộp bài hoặc hết giờ?) is (chưa) not (rồi)
+:Chấm điểm theo các câu đã lưu;
+:Trả kết quả: điểm ước lượng,
+kết quả theo Part và chủ đề;
+|Học viên|
+:Xem lại các câu làm sai;
+:Bấm "Giải thích bằng AI" ở một câu sai;
+note left
+  Giải thích AI được sinh sẵn và
+  giáo viên duyệt trước (use case
+  "Duyệt giải thích AI").
+end note
+|Hệ thống|
+if (Có giải thích AI đã được giáo viên duyệt?) then (có)
+  :Hiện giải thích AI;
+  |Học viên|
+  :Đánh giá Hữu ích / Chưa hữu ích
+  (không bắt buộc);
+else (chưa)
+  |Hệ thống|
+  :Hiện giải thích soạn sẵn kèm dòng
+  "Chưa có giải thích AI cho lựa chọn này";
+endif
+|Học viên|
+:Mở trang "Ôn tập gợi ý", bấm tạo bộ ôn tập;
+|Hệ thống|
+if (Còn bộ ôn tập chưa làm xong?) then (có)
+  :Mở lại bộ đó;
+else (không)
+  :Chọn chủ đề yếu và câu chưa làm;
+  if (Tạo được bộ ôn tập?) then (được)
+    :Tạo bộ ôn tập;
+  else (không)
+    :Báo lý do: chưa có chủ đề yếu
+    hoặc đã làm hết câu;
+    stop
+  endif
+endif
+|Học viên|
+:Làm bộ ôn tập như một đề thi;
+stop
+@enduml

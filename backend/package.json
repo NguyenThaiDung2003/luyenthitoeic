@@ -23,9 +23,19 @@
     "seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate",
     "import:questions": "tsx scripts/import-questions.ts",
-    "ai-eval:generate": "tsx scripts/generate-ai-eval.ts",
-    "ai-eval:export": "tsx scripts/export-ai-eval.ts",
-    "ai-eval:score": "tsx scripts/score-ai-eval.ts"
+    "export:bank": "tsx scripts/export-bank.ts",
+    "import:bank": "tsx scripts/import-bank.ts",
+    "perf:setup": "tsx scripts/perf-data.ts setup",
+    "perf:cleanup": "tsx scripts/perf-data.ts cleanup",
+    "perf:report": "tsx scripts/perf-report.ts",
+    "user-test:report": "tsx scripts/user-test-report.ts",
+    "report:tests": "tsx scripts/test-catalog.ts",
+    "eval:export": "tsx scripts/eval-export.ts",
+    "eval:report": "tsx scripts/eval-report.ts",
+    "generate:questions": "tsx scripts/generate-questions.ts",
+    "review:sample": "tsx scripts/sample-review.ts",
+    "review:score": "tsx scripts/score-review.ts",
+    "generate:explanations": "tsx scripts/generate-explanations.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

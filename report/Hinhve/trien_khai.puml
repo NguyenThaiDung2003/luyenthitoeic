@@ -1,0 +1,46 @@
+' Mô hình triển khai theo docker-compose.prod.yml, deploy/Caddyfile và deploy/backup-db.sh
+@startuml trien_khai
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam nodesep 30
+skinparam ranksep 45
+
+node "Máy người dùng" as client {
+  artifact "Trình duyệt" as browser
+}
+
+cloud "Google Gemini API" as gemini
+
+node "Máy chủ VPS Ubuntu" as vps {
+  node "Docker Compose (docker-compose.prod.yml)" as compose {
+    node "caddy\n(caddy:2-alpine)" as caddy
+    node "frontend\n(Next.js, node:26)" as frontend
+    node "backend\n(NestJS, node:26)" as backend
+    database "postgres\n(postgres:18-alpine)" as postgres
+    node "migrate\n(chạy một lần khi deploy)" as migrate
+  }
+  storage "volume postgres-data" as pgdata
+  storage "volume caddy-data\n(chứng chỉ TLS)" as caddydata
+  folder "/var/backups/luyenthitoeic\n(giữ 14 ngày)" as backups
+  component "cron: backup-db.sh\n(hằng ngày)" as cron
+}
+
+browser --> caddy : "HTTPS 443\n(HTTP 80 chuyển hướng)"
+caddy --> frontend : "HTTP 3002"
+frontend --> backend : "HTTP 3001\n/api/*"
+backend --> postgres : "TCP 5432"
+migrate --> postgres : "prisma migrate deploy, seed"
+backend --> gemini : "HTTPS"
+postgres -- pgdata
+caddy -- caddydata
+cron --> postgres : "pg_dump"
+cron --> backups
+
+note bottom of backend
+  TRUST_PROXY_HOPS=2:
+  trình duyệt → Caddy → Next.js → backend
+end note
+@enduml

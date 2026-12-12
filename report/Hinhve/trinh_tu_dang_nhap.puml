@@ -1,0 +1,40 @@
+' Biểu đồ trình tự: đăng nhập, JWT đặt trong cookie HttpOnly
+@startuml trinh_tu_dang_nhap
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign left
+autonumber
+
+actor "Người dùng" as U
+participant "AuthForm\n(trình duyệt)" as UI
+participant "Next.js\n(rewrites /api)" as N
+participant "Guard" as G
+participant "AuthController" as C
+participant "AuthService" as S
+database "PostgreSQL" as DB
+
+U -> UI : Nhập email, mật khẩu
+UI -> N : POST /api/auth/login
+N -> G : chuyển tiếp tới backend
+G -> G : JwtAuthGuard bỏ qua (@Public);\nThrottlerGuard: giới hạn theo IP;\nLoginThrottleGuard: giới hạn theo email
+alt vượt giới hạn
+  G --> UI : 429
+end
+G -> C : login(dto) (DTO đã được kiểm tra)
+C -> S : login(dto)
+S -> DB : Tìm users theo email
+S -> S : bcrypt.compare(mật khẩu,\nhash thật hoặc hash giả nếu không có email)
+alt sai email hoặc mật khẩu
+  S --> C : 401 Email hoặc mật khẩu không đúng
+  C --> UI : 401 (cùng thông báo cho cả hai trường hợp)
+else đúng
+  S -> S : jwt.signAsync({ sub, role })
+  S --> C : { token, user }
+  C -> C : Đặt cookie access_token\nHttpOnly, SameSite=Lax, Secure (production),\nmaxAge = JWT_EXPIRES_IN_SECONDS
+  C --> UI : 200 { user } (không trả token trong thân)
+  UI -> UI : setUser(user),\nchuyển tới trang chủ theo vai trò
+end
+@enduml

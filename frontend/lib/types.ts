@@ -189,3 +189,62 @@ export interface Page<T> {
   page: number;
   pageSize: number;
 }
+
+export type ExplanationStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export const EXPLANATION_STATUS_LABELS: Record<ExplanationStatus, string> = {
+  PENDING: "Chờ duyệt",
+  APPROVED: "Đã duyệt",
+  REJECTED: "Đã loại",
+};
+
+export interface ExplanationContent {
+  whyCorrect: string;
+  whyWrong: string;
+  keyPoint: string;
+  similarExample: string;
+}
+
+export const EXPLANATION_SECTIONS = [
+  ["whyCorrect", "Vì sao đáp án đúng"],
+  ["whyWrong", "Vì sao lựa chọn này sai"],
+  ["keyPoint", "Điểm cần nhớ"],
+  ["similarExample", "Ví dụ tương tự"],
+] as const;
+
+// Học viên chỉ nhận bản đã duyệt; chưa có thì explanation là null và kèm giải thích soạn sẵn
+export interface StudentExplanation {
+  explanation: { id: string; content: ExplanationContent; helpful: boolean | null } | null;
+  prepared: string | null;
+}
+
+export interface ReviewExplanation {
+  id: string;
+  selectedOption: OptionKey;
+  content: ExplanationContent;
+  status: ExplanationStatus;
+  model: string;
+  promptVersion: string;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  helpfulCount: number;
+  notHelpfulCount: number;
+  reviewedAt: string | null;
+  reviewedBy: { fullName: string } | null;
+  question: {
+    id: string;
+    part: Part;
+    content: string;
+    options: string[];
+    correctOption: OptionKey;
+    explanation: string | null;
+    topic: Topic;
+    passage: { title: string; content: string } | null;
+  };
+}
+
+// Nhận xét sau bài: AI là bản do mô hình viết, FALLBACK là bản dựng từ thống kê khi không gọi được AI
+export interface AttemptFeedback {
+  content: string;
+  source: "AI" | "FALLBACK";
+}

@@ -46,7 +46,10 @@ File `.gitkeep` chỉ để giữ thư mục rỗng trong git; xóa khi thư m�
 - Comment trong code viết bằng tiếng Việt.
 - Viết test cho logic quan trọng.
 - Không đưa khóa API vào code. Dùng biến môi trường; `.env` không được đưa lên git.
+- Mọi lời gọi AI chỉ nằm ở backend; frontend không gọi AI trực tiếp.
+- Prompt cho AI để trong `backend/prompts/`, không viết cứng trong code.
 - Không tự thêm thư viện hay đổi kiến trúc khi chưa hỏi.
+- Mã nguồn đã đóng băng từ v1.0: chỉ sửa lỗi, không thêm tính năng.
 
 ## Quy ước đặt tên
 | Đối tượng | Quy ước | Ví dụ |
@@ -87,3 +90,15 @@ Dùng bản ổn định mới nhất. Các ngoại lệ hiện tại:
 - TypeScript 6: Nest CLI và typescript-eslint chưa hỗ trợ TS 7.
 - Prisma 7: tag `latest` của gói `prisma` đang là bản rc của Prisma 8.
 - Gemini 3.5 Flash-Lite: các bản mới hơn không phản hồi hoặc quá tải khi đo ngày 2026-11-01; gói miễn phí giới hạn 20 lượt mỗi ngày trên `gemini-3.5-flash`.
+
+## Quy tắc viết báo cáo
+- Báo cáo nằm ở `report/`, viết bằng LaTeX theo template của trường (bản gốc giữ ở `report/template/`, không sửa). Giữ đúng cấu trúc file của template để dùng được trên Overleaf: file gốc `report/DoAn.tex`, mỗi chương một file trong `report/Chuong/` theo tên của template (`1_Gioi_thieu.tex` đến `6_Ket_luan.tex`, `Phu_luc_B.tex`), nạp bằng `\subfile`; hình ở `report/Hinhve/`, tài liệu tham khảo ở `report/Danh_sach_tai_lieu_tham_khao.bib`.
+- Biên dịch: `cd report && latexmk -pdf DoAn.tex`; từng chương biên dịch riêng được nhờ `subfiles` (MiKTeX). Số `\todo` còn lại in ở trang đầu bản PDF và ở cuối log.
+- Viết văn xuôi tiếng Việt theo văn phong khoa học. Không dùng gạch đầu dòng; khi cần liệt kê thì dùng (i), (ii), (iii) trong câu. Không dùng từ cảm xúc hay phóng đại.
+- Mỗi chương có đoạn tổng quan ở đầu (liên kết với chương trước) và đoạn kết chương ở cuối (dẫn sang chương sau).
+- Mọi hình, bảng, công thức có `\label` và được nhắc tới bằng `\ref` ít nhất một lần trong bài.
+- Chỉ mô tả những gì có thật trong code và tài liệu của repo. Không bịa số liệu: chỗ thiếu ghi `\todo{CẦN SỐ LIỆU: mô tả}`.
+- Không tự tạo `\cite` hay mục trong `Danh_sach_tai_lieu_tham_khao.bib`. Chỗ cần nguồn ghi `\todo{CẦN TRÍCH DẪN: loại nguồn cần tìm}`.
+- Không đưa Wikipedia, slide bài giảng hay blog thông thường làm tài liệu tham khảo.
+- Sau mỗi lần viết: biên dịch thử, báo lỗi LaTeX, và liệt kê các câu cần người dùng kiểm tra lại.
+- Tên đề tài dùng thống nhất: "Hệ thống luyện thi TOEIC Reading có AI giải thích và gợi ý ôn tập".

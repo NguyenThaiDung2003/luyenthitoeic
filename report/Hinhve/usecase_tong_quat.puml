@@ -1,0 +1,37 @@
+' Biểu đồ use case tổng quát của hệ thống
+' Tên ba use case in đậm trùng với tiêu đề ba biểu đồ phân rã
+@startuml usecase_tong_quat
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+left to right direction
+
+actor "Học viên" as HV
+actor "Giáo viên" as GV
+
+rectangle "Hệ thống luyện thi TOEIC Reading" {
+  usecase "Đăng ký tài khoản" as UC_DK
+  usecase "Đăng nhập" as UC_DN
+  usecase "Đăng xuất" as UC_DX
+  usecase "**Làm bài thi**" as UC_LBT
+  usecase "**Xem kết quả và ôn tập**" as UC_KQ
+  usecase "**Quản lý câu hỏi và đề thi**" as UC_QL
+  usecase "Duyệt giải thích AI" as UC_DUYET
+  usecase "Xem thống kê lớp học" as UC_TK
+}
+
+HV --> UC_DK
+HV --> UC_DN
+HV --> UC_DX
+HV --> UC_LBT
+HV --> UC_KQ
+
+UC_DN <-- GV
+UC_DX <-- GV
+UC_QL <-- GV
+UC_DUYET <-- GV
+UC_TK <-- GV
+@enduml

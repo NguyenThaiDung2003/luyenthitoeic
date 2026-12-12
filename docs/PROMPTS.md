@@ -44,4 +44,4 @@ Bộ prompt đã điều chỉnh từ phần B ban đầu. Phần AI (B7, B10) t
 Đã làm với Google Gemini. Prompt nằm ở `backend/prompts`.
 
 ## B10. Bộ đánh giá phần AI
-Đã làm bằng các lệnh `npm run ai-eval:generate`, `ai-eval:export`, `ai-eval:score` trong `backend/`. Điểm rubric do người chấm tay.
+Thay bằng bộ đánh giá mù P2.2: `npm run eval:export -- [số-cặp]` sinh lời giải thích theo cấu hình A (`explain-answer`, có chủ đề và giải thích soạn sẵn) và B (`explain-answer-short`, không có hai thông tin này), xuất `data/eval/<ngày>.csv` để chấm tay và file khóa `<ngày>.key.json`; `npm run eval:report -- <file-csv>` ghi `report/tables/eval.tex` và `docs/eval-results.md`. Bộ cũ `ai-eval:*` đã xóa vì ghi bản PENDING vào hàng đợi duyệt. Điểm do người chấm tay.

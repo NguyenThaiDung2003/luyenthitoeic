@@ -1,6 +1,6 @@
 # Hướng dẫn dựng hạ tầng AWS
 
-Tài liệu này hướng dẫn tự dựng hạ tầng cho bản production: một máy EC2 chạy `docker-compose.prod.yml`, image lấy từ ECR, secret lấy từ SSM Parameter Store, GitHub Actions deploy qua OIDC. Mỗi bước có cách làm trên giao diện web (Console) và lệnh AWS CLI tương đương; chọn một trong hai. Mọi lệnh do người quản trị tự chạy. Phần sao lưu S3 và giám sát CloudWatch nằm ở mục 10 trở đi (bổ sung ở C5); quy trình deploy tự động ở `deploy/README.md` (C4).
+Tài liệu này hướng dẫn tự dựng hạ tầng cho bản production: một máy EC2 chạy `docker-compose.prod.yml`, image lấy từ ECR, secret lấy từ SSM Parameter Store, GitHub Actions deploy qua OIDC. Mỗi bước có cách làm trên giao diện web (Console) và lệnh AWS CLI tương đương; chọn một trong hai. Mọi lệnh do người quản trị tự chạy. Sao lưu S3 ở mục 10, log CloudWatch ở mục 11, cảnh báo ở mục 12; quy trình deploy tự động ở `deploy/README.md` (C4).
 
 ```
 GitHub Actions ──OIDC──▶ IAM GitHubDeployRole ──push──▶ ECR (tp-backend, tp-frontend)
@@ -18,6 +18,10 @@ Người dùng ──DNS A──▶ Elastic IP
 | `deploy/aws/github-trust.json`, `deploy/aws/github-deploy-policy.json` | Trust policy OIDC và quyền của `GitHubDeployRole` |
 | `deploy/aws/user-data.sh` | Cài Docker, compose plugin, AWS CLI, swap, lấy mã nguồn |
 | `deploy/fetch-env.sh` | Chạy trên EC2: đọc SSM thành `.env.production` quyền 600 |
+| `deploy/backup.sh`, `deploy/restore.sh` | Sao lưu lên S3, khôi phục (vào CSDL tạm để thử, hoặc ghi đè CSDL thật) |
+| `deploy/systemd/toeic-backup.service`, `.timer` | Chạy sao lưu hằng ngày lúc 02:30 giờ Việt Nam |
+| `deploy/aws/s3-lifecycle.json`, `deploy/aws/s3-bucket-policy.json` | Xóa bản sao lưu sau 14 ngày; chỉ cho truy cập qua HTTPS |
+| `deploy/aws/docker-daemon-awslogs.json` | Log driver `awslogs` cho Docker trên EC2 |
 
 ## 0. Quy ước
 - Region: `ap-southeast-1` (Singapore). Mọi lệnh CLI dưới đây ghi rõ `--region`, trừ IAM (dịch vụ toàn cục) và Budgets (chỉ chạy ở `us-east-1`).
@@ -127,7 +131,7 @@ Role `toeic-ec2-role` gắn vào máy qua instance profile `toeic-ec2-profile`, 
   - đọc tham số `GetParametersByPath`, `GetParameters`, `GetParameter` chỉ dưới `/toeic/prod`; ARN `parameter/toeic/prod` (không có `/*`) cần cho `GetParametersByPath`;
   - S3 chỉ trong tiền tố `db/` của bucket sao lưu: `PutObject` để `backup.sh` ghi bản sao lưu; `GetObject` và `ListBucket` (lọc theo tiền tố `db/`) để `restore.sh` tìm và tải bản sao lưu về khi khôi phục. Không có quyền xóa: bản cũ do lifecycle của bucket xóa, nên máy bị chiếm quyền cũng không xóa được bản sao lưu;
   - không cần `kms:Decrypt` vì SecureString dùng khóa mặc định `aws/ssm`; nếu đổi sang khóa KMS riêng thì thêm `kms:Decrypt` trên ARN của khóa đó.
-- Quyền ghi CloudWatch Logs được thêm ở mục 11 (C5).
+  - ghi log container: `logs:CreateLogStream`, `logs:PutLogEvents` chỉ trên log group `/toeic/prod` (mục 11); không có quyền tạo hay xóa log group.
 
 Trust policy (`deploy/aws/ec2-trust.json`):
 ```json
@@ -183,7 +187,10 @@ Permission policy (`deploy/aws/ec2-policy.json`):
     {
       "Sid": "WriteAndReadBackups",
       "Effect": "Allow",
-      "Action": ["s3:PutObject", "s3:GetObject"],
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject"
+      ],
       "Resource": "arn:aws:s3:::<BUCKET>/db/*"
     },
     {
@@ -191,7 +198,22 @@ Permission policy (`deploy/aws/ec2-policy.json`):
       "Effect": "Allow",
       "Action": "s3:ListBucket",
       "Resource": "arn:aws:s3:::<BUCKET>",
-      "Condition": { "StringLike": { "s3:prefix": ["db/*"] } }
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "db/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "WriteContainerLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:ap-southeast-1:<ACCOUNT_ID>:log-group:/toeic/prod:*"
     }
   ]
 }
@@ -356,7 +378,7 @@ Script đọc mọi tham số dưới `/toeic/prod/` (giải mã SecureString), 
 - `IMAGE_TAG` lấy từ biến môi trường nếu có, không thì giữ giá trị trong file cũ;
 - không in giá trị nào ra màn hình.
 
-Spec ban đầu ghi file đích là `.env`; dùng `.env.production` cho khớp với `docker-compose.prod.yml` (C2), `backup-db.sh`, `restore-db.sh` và tài liệu triển khai. Đổi bằng biến `ENV_FILE` nếu cần.
+Spec ban đầu ghi file đích là `.env`; dùng `.env.production` cho khớp với `docker-compose.prod.yml` (C2), `backup.sh`, `restore.sh` và tài liệu triển khai. Đổi bằng biến `ENV_FILE` nếu cần.
 
 Chạy thử (trong Session Manager):
 ```bash
@@ -524,10 +546,196 @@ aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-bat
 - [ ] Billing → **Bills** sau vài ngày: chỉ có các dịch vụ trong mục "Chi phí dự kiến".
 
 ## 10. Sao lưu lên S3
-Bổ sung ở C5. Bucket dùng tên `$BUCKET`; role EC2 ở bước 3 đã có quyền ghi và đọc tiền tố `db/` của bucket này.
+Mỗi ngày lúc 02:30 (giờ Việt Nam), systemd timer chạy `deploy/backup.sh` trên máy:
+1. `pg_dump` từ container postgres, định dạng custom (nén gzip mức 6);
+2. kiểm tra bản vừa tạo bằng `pg_restore --list`;
+3. đẩy lên `s3://$BUCKET/db/toeic-<ngày>_<giờ>.dump`, mã hóa SSE-S3;
+4. so kích thước trên S3 với bản trên máy, khác nhau thì báo lỗi.
 
-## 11. Log và cảnh báo trên CloudWatch
-Bổ sung ở C5.
+Bản trên máy giữ 3 ngày (`KEEP_DAYS=3`) để không làm đầy ổ đĩa. Bản trên S3 do lifecycle của bucket xóa sau 14 ngày. Role EC2 (bước 3) chỉ ghi và đọc được trong tiền tố `db/`, không có quyền xóa.
+
+### 10.1. Tạo bucket
+Cấu hình:
+- chặn mọi truy cập công khai (Block Public Access đủ 4 mục);
+- mã hóa mặc định SSE-S3;
+- bucket policy từ chối mọi yêu cầu không dùng HTTPS;
+- lifecycle xóa object trong `db/` sau 14 ngày và huỷ các lần tải lên dở dang sau 1 ngày;
+- không bật versioning: khi có versioning, lifecycle chỉ đặt delete marker, các phiên bản cũ vẫn nằm lại và vẫn tính phí.
+
+Lifecycle (`deploy/aws/s3-lifecycle.json`):
+```json
+{
+  "Rules": [
+    {
+      "ID": "xoa-ban-sao-luu-cu",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "db/" },
+      "Expiration": { "Days": 14 },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
+    }
+  ]
+}
+```
+
+Bucket policy (`deploy/aws/s3-bucket-policy.json`):
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyInsecureTransport",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::<BUCKET>",
+        "arn:aws:s3:::<BUCKET>/*"
+      ],
+      "Condition": { "Bool": { "aws:SecureTransport": "false" } }
+    }
+  ]
+}
+```
+
+**Console:**
+1. S3 → **Create bucket**: tên `toeic-backup-<ACCOUNT_ID>` (trùng `$BUCKET`), region `ap-southeast-1`, Object Ownership **ACLs disabled**, giữ **Block all public access**, Bucket Versioning **Disable**, Default encryption **SSE-S3** → **Create bucket**.
+2. Mở bucket → **Permissions** → **Bucket policy** → **Edit** → dán `s3-bucket-policy.json` đã thay `<BUCKET>` → **Save**.
+3. **Management** → **Create lifecycle rule**: tên `xoa-ban-sao-luu-cu`, Prefix `db/`, chọn **Expire current versions of objects** sau `14` ngày và **Delete expired object delete markers or incomplete multipart uploads** → incomplete multipart uploads sau `1` ngày → **Create rule**.
+
+**CLI:**
+```bash
+aws s3api create-bucket --region "$REGION" --bucket "$BUCKET" \
+  --create-bucket-configuration LocationConstraint="$REGION"
+aws s3api put-public-access-block --region "$REGION" --bucket "$BUCKET" \
+  --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+aws s3api put-bucket-encryption --region "$REGION" --bucket "$BUCKET" \
+  --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+aws s3api put-bucket-policy --region "$REGION" --bucket "$BUCKET" --policy "file://$(fill s3-bucket-policy.json)"
+aws s3api put-bucket-lifecycle-configuration --region "$REGION" --bucket "$BUCKET" \
+  --lifecycle-configuration file://deploy/aws/s3-lifecycle.json
+```
+
+### 10.2. Chạy thử một lần
+Trong Session Manager:
+```bash
+cd /opt/toeic
+sudo BACKUP_BUCKET=<tên bucket> KEEP_DAYS=3 deploy/backup.sh
+# Đã sao lưu /var/backups/luyenthitoeic/toeic-...dump (... byte)
+# Đã đẩy lên s3://<tên bucket>/db/toeic-...dump
+```
+
+### 10.3. Chạy hằng ngày bằng systemd timer
+`deploy/systemd/toeic-backup.service` chạy `backup.sh` một lần (`Type=oneshot`). `toeic-backup.timer` gọi service này lúc 02:30 giờ Việt Nam, lùi ngẫu nhiên tối đa 10 phút; `Persistent=true` cho chạy bù nếu máy tắt đúng giờ chạy. Log nằm trong journald. Chọn systemd timer thay cho cron vì xem được lần chạy gần nhất, trạng thái thành công hay thất bại, và có chạy bù.
+```bash
+cd /opt/toeic
+sudo cp deploy/systemd/toeic-backup.service deploy/systemd/toeic-backup.timer /etc/systemd/system/
+sudo sed -i "s/^Environment=BACKUP_BUCKET=.*/Environment=BACKUP_BUCKET=<tên bucket>/" /etc/systemd/system/toeic-backup.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now toeic-backup.timer
+sudo systemctl start toeic-backup.service      # chạy ngay một lần để thử
+```
+
+### 10.4. Thử khôi phục vào một CSDL tạm
+Bản sao lưu chưa từng khôi phục thử thì chưa thể tin là dùng được. `deploy/restore.sh` có chế độ khôi phục vào CSDL tạm trong cùng container postgres: không dừng backend, không đụng CSDL `toeic`. Sau khi khôi phục, script in số dòng của các bảng chính ở bản khôi phục cạnh số dòng ở CSDL thật để đối chiếu. Nên làm mỗi tháng một lần và sau mỗi lần đổi cấu hình sao lưu.
+```bash
+cd /opt/toeic
+aws s3 ls "s3://<tên bucket>/db/" --region ap-southeast-1 | tail -n 3     # chọn bản mới nhất
+sudo deploy/restore.sh "s3://<tên bucket>/db/toeic-<ngày>_<giờ>.dump" --target-db toeic_restore_test --drop-after
+# Số dòng (bảng | bản khôi phục | CSDL thật hiện tại):
+#   answers ...  attempts ...  exams ...  questions ...  users ...
+```
+Bản khôi phục được tạo trước thời điểm kiểm tra, nên CSDL thật có thể nhiều dòng hơn; chênh lệch phải nhỏ và hợp lý với số lượt dùng trong khoảng đó. Bỏ `--drop-after` nếu muốn giữ CSDL tạm để truy vấn thêm (`sudo docker compose -f docker-compose.prod.yml --env-file .env.production exec postgres psql -U toeic -d toeic_restore_test`), rồi xóa bằng `dropdb -U toeic toeic_restore_test`.
+
+Khôi phục thật (ghi đè CSDL `toeic`, dừng backend trong lúc khôi phục, hỏi xác nhận): `sudo deploy/restore.sh "s3://<tên bucket>/db/<file>"`.
+
+**Checklist**
+- [ ] `aws s3api get-public-access-block --region $REGION --bucket $BUCKET` có cả 4 mục `true`; `aws s3api get-bucket-lifecycle-configuration --region $REGION --bucket $BUCKET` có quy tắc 14 ngày.
+- [ ] `aws s3 ls s3://$BUCKET/db/ --region $REGION` có bản sao lưu sau lần chạy thử.
+- [ ] `systemctl list-timers toeic-backup.timer` có thời điểm chạy tiếp theo (19:30 UTC); `systemctl status toeic-backup.service` của lần chạy gần nhất là `status=0/SUCCESS`; `journalctl -u toeic-backup.service -n 20` có dòng "Đã đẩy lên s3://".
+- [ ] `restore.sh ... --target-db toeic_restore_test --drop-after` chạy xong, số dòng hợp lý.
+- [ ] Sau 15 ngày: bản cũ nhất trên S3 không quá 14 ngày tuổi.
+
+## 11. Log container lên CloudWatch Logs
+Docker trên máy dùng log driver `awslogs` làm mặc định, nên mọi container gửi log lên log group `/toeic/prod`, mỗi container một log stream đặt theo tên container (`toeic-backend-1`, `toeic-caddy-1`, ...). Cách này không phải sửa `docker-compose.prod.yml` và không ảnh hưởng tới máy phát triển. Log group giữ log 7 ngày. Chế độ `non-blocking` với bộ đệm 4 MB để ứng dụng không bị treo khi CloudWatch chậm (nếu bộ đệm đầy, dòng log mới bị bỏ thay vì chặn ứng dụng). Docker vẫn giữ bản sao log trên máy nên `docker compose logs` vẫn dùng được. Role EC2 có `logs:CreateLogStream`, `logs:PutLogEvents` trên log group này (bước 3); log group được tạo sẵn nên role không cần quyền tạo log group.
+
+Cấu hình Docker (`deploy/aws/docker-daemon-awslogs.json`):
+```json
+{
+  "log-driver": "awslogs",
+  "log-opts": {
+    "awslogs-region": "ap-southeast-1",
+    "awslogs-group": "/toeic/prod",
+    "tag": "{{.Name}}",
+    "mode": "non-blocking",
+    "max-buffer-size": "4m"
+  }
+}
+```
+
+### 11.1. Tạo log group
+**Console:** CloudWatch → **Logs** → **Log groups** → **Create log group** → tên `/toeic/prod`, Retention setting **1 week (7 days)**, Log class **Standard** → **Create**.
+
+**CLI:**
+```bash
+aws logs create-log-group --region "$REGION" --log-group-name /toeic/prod
+aws logs put-retention-policy --region "$REGION" --log-group-name /toeic/prod --retention-in-days 7
+```
+
+### 11.2. Chuyển Docker sang awslogs
+Trong Session Manager. Cấu hình này thay cho cấu hình xoay vòng log `json-file` mà user data đã ghi. Container chỉ dùng log driver mới khi được tạo lại, nên phải `--force-recreate`; ứng dụng gián đoạn vài giây.
+```bash
+cd /opt/toeic
+sudo cp deploy/aws/docker-daemon-awslogs.json /etc/docker/daemon.json
+sudo systemctl restart docker
+sudo docker compose -f docker-compose.prod.yml --env-file .env.production up -d --no-build --force-recreate
+```
+Nếu container không khởi động được với lỗi từ `awslogs` (ví dụ `AccessDeniedException` hoặc `ResourceNotFoundException`), kiểm tra log group đã tạo đúng tên và inline policy của role đã có quyền ở bước 3. Muốn quay lại log trên máy: xóa `/etc/docker/daemon.json`, restart Docker, tạo lại container.
+
+**Checklist**
+- [ ] Trên máy: `docker info --format '{{.LoggingDriver}}'` trả `awslogs`; `docker inspect -f '{{.HostConfig.LogConfig.Type}}' toeic-backend-1` trả `awslogs`.
+- [ ] `aws logs describe-log-streams --region $REGION --log-group-name /toeic/prod --query 'logStreams[].logStreamName'` có stream của các container.
+- [ ] `aws logs tail /toeic/prod --region $REGION --since 10m --follow`, mở trang web: thấy log mới của caddy và backend.
+- [ ] `aws logs describe-log-groups --region $REGION --log-group-name-prefix /toeic/prod --query 'logGroups[0].retentionInDays'` trả `7`.
+
+## 12. Cảnh báo CPU và máy không phản hồi
+Hai CloudWatch alarm gửi email qua SNS topic `toeic-alerts`, cả khi chuyển sang trạng thái báo động lẫn khi trở lại bình thường:
+- **`toeic-cpu-high`:** CPU trung bình trên 80% trong 10 phút, tức 2 chu kỳ liên tiếp 5 phút. Dùng chu kỳ 5 phút vì giám sát cơ bản (miễn phí) của EC2 chỉ có số liệu 5 phút một lần.
+- **`toeic-status-check-failed`:** kiểm tra trạng thái của EC2 (hệ thống hoặc instance) thất bại trong 2 phút liên tiếp. Dữ liệu bị thiếu cũng tính là lỗi (`treat-missing-data breaching`), để máy dừng hẳn và không gửi số liệu cũng được báo. Hệ quả: dừng máy chủ động cũng nhận email, nên tắt alarm trước khi dừng máy có kế hoạch. Alarm có thêm hành động `ec2:recover`: khi lỗi do phần cứng của AWS, máy được chuyển sang phần cứng khác, giữ nguyên ID, Elastic IP và ổ EBS.
+
+### 12.1. SNS topic và email
+**Console:** Simple Notification Service → **Topics** → **Create topic** → Type **Standard**, tên `toeic-alerts` → **Create topic** → **Create subscription** → Protocol **Email**, Endpoint là email nhận cảnh báo → **Create subscription**. Mở email và bấm **Confirm subscription**; chưa xác nhận thì không nhận được cảnh báo.
+
+**CLI:**
+```bash
+TOPIC_ARN=$(aws sns create-topic --region "$REGION" --name toeic-alerts --query TopicArn --output text)
+aws sns subscribe --region "$REGION" --topic-arn "$TOPIC_ARN" --protocol email --notification-endpoint "$ALERT_EMAIL"
+```
+
+### 12.2. Hai alarm
+**Console:** CloudWatch → **Alarms** → **Create alarm** → **Select metric** → EC2 → **Per-Instance Metrics** → `CPUUtilization` của `INSTANCE_ID` → Statistic **Average**, Period **5 minutes** → Conditions **Greater** than `80` → **Additional configuration**: Datapoints to alarm `2 out of 2` → Notification: **In alarm** gửi tới `toeic-alerts`, thêm **OK** gửi tới `toeic-alerts` → tên `toeic-cpu-high` → **Create alarm**. Lặp lại với metric `StatusCheckFailed`: Statistic **Maximum**, Period **1 minute**, **Greater/Equal** `1`, `2 out of 2`, Missing data treatment **Treat missing data as bad (breaching threshold)**, thêm **EC2 action** → **Recover this instance**, tên `toeic-status-check-failed`.
+
+**CLI:**
+```bash
+aws cloudwatch put-metric-alarm --region "$REGION" --alarm-name toeic-cpu-high \
+  --alarm-description "CPU EC2 toeic-prod trên 80% trong 10 phút" \
+  --namespace AWS/EC2 --metric-name CPUUtilization --dimensions Name=InstanceId,Value="$INSTANCE_ID" \
+  --statistic Average --period 300 --evaluation-periods 2 --datapoints-to-alarm 2 \
+  --threshold 80 --comparison-operator GreaterThanThreshold --treat-missing-data missing \
+  --alarm-actions "$TOPIC_ARN" --ok-actions "$TOPIC_ARN"
+
+aws cloudwatch put-metric-alarm --region "$REGION" --alarm-name toeic-status-check-failed \
+  --alarm-description "EC2 toeic-prod không qua kiểm tra trạng thái hoặc không gửi số liệu" \
+  --namespace AWS/EC2 --metric-name StatusCheckFailed --dimensions Name=InstanceId,Value="$INSTANCE_ID" \
+  --statistic Maximum --period 60 --evaluation-periods 2 --datapoints-to-alarm 2 \
+  --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --treat-missing-data breaching \
+  --alarm-actions "$TOPIC_ARN" "arn:aws:automate:$REGION:ec2:recover" --ok-actions "$TOPIC_ARN"
+```
+
+**Checklist**
+- [ ] `aws sns list-subscriptions-by-topic --region $REGION --topic-arn $TOPIC_ARN --query 'Subscriptions[].SubscriptionArn'` không còn `PendingConfirmation`.
+- [ ] `aws cloudwatch describe-alarms --region $REGION --alarm-name-prefix toeic- --query 'MetricAlarms[].[AlarmName,StateValue]' --output table` có hai alarm ở trạng thái `OK` (alarm mới tạo có thể ở `INSUFFICIENT_DATA` vài phút).
+- [ ] Thử gửi cảnh báo mà không cần làm máy quá tải: `aws cloudwatch set-alarm-state --region $REGION --alarm-name toeic-cpu-high --state-value ALARM --state-reason "Thử cảnh báo"`. Email báo động tới trong vài phút; chu kỳ đánh giá kế tiếp tự đưa alarm về `OK` và gửi email trở lại bình thường.
+- [ ] Giới hạn: hai alarm này không phát hiện ổ đĩa đầy hay ứng dụng lỗi trong khi máy vẫn chạy. Cảnh báo dung lượng ổ đĩa cần cài CloudWatch agent; cảnh báo ứng dụng lỗi có thể dùng Route 53 health check hoặc dịch vụ giám sát gọi `/api/health` từ bên ngoài. Hai việc này để mở rộng sau.
 
 ## Chi phí dự kiến
 Chỉ liệt kê các dịch vụ có tính phí trong cấu hình này, không ghi giá vì giá thay đổi theo thời gian và theo region. Trước khi dựng, kiểm tra bảng giá hiện hành của từng dịch vụ cho region `ap-southeast-1` và ước tính bằng AWS Pricing Calculator; sau khi dựng, theo dõi bằng Budgets ở bước 1.3 và Cost Explorer.
@@ -536,15 +744,15 @@ Chỉ liệt kê các dịch vụ có tính phí trong cấu hình này, không 
 - **Địa chỉ IPv4 công khai và Elastic IP**: tính theo giờ cho mọi IPv4 công khai, kể cả khi đang gắn vào máy; Elastic IP không gắn vào máy nào vẫn bị tính.
 - **ECR**: dung lượng image lưu trữ (lifecycle giữ 10 image mỗi repository để giới hạn phần này); quét `scanOnPush` cơ bản.
 - **Dữ liệu ra Internet** (data transfer out) từ EC2 và ECR: tính theo GB vượt mức miễn phí.
-- **S3** (C5): dung lượng bản sao lưu, số request; lifecycle xóa bản cũ sau 14 ngày.
-- **CloudWatch** (C5): dung lượng log nhập vào và lưu trữ, số alarm; **SNS**: email thông báo.
+- **S3**: dung lượng bản sao lưu, số request; lifecycle xóa bản cũ sau 14 ngày.
+- **CloudWatch**: dung lượng log nhập vào (ingestion) và lưu trữ (giữ 7 ngày), số alarm; giám sát cơ bản của EC2 không tính phí, giám sát chi tiết (1 phút) có tính phí và không bật ở đây. **SNS**: số thông báo email.
 - **Route 53** (nếu dùng): hosted zone theo tháng và số truy vấn; phí đăng ký hoặc gia hạn tên miền nếu mua qua AWS.
 - **Parameter Store**: bậc Standard không tính phí; bậc Advanced hoặc gọi API với thông lượng cao thì có tính phí. **KMS**: khóa mặc định `aws/ssm` không tính phí lưu khóa; khóa riêng thì có.
 - Không tính phí: IAM, OIDC provider, Session Manager, Run Command trên máy EC2, hai ngân sách Budgets đầu tiên (kiểm tra lại điều kiện miễn phí hiện hành).
 
 ## Dọn dẹp
 Xóa theo thứ tự dưới đây để không còn tài nguyên tính phí và không bị lỗi phụ thuộc. Trước khi xóa, sao lưu CSDL lần cuối về máy cá nhân nếu cần giữ dữ liệu.
-1. **Dừng ứng dụng và sao lưu:** trong Session Manager, `cd /opt/toeic && sudo deploy/backup-db.sh`, tải bản sao lưu về (`aws s3 cp` sau C5), rồi `sudo docker compose -f docker-compose.prod.yml --env-file .env.production down`.
+1. **Dừng ứng dụng và sao lưu:** trong Session Manager, `cd /opt/toeic && sudo systemctl disable --now toeic-backup.timer && sudo BACKUP_BUCKET=$BUCKET deploy/backup.sh`, tải bản sao lưu về máy cá nhân (`aws s3 cp s3://$BUCKET/db/<file> . --region $REGION`), rồi `sudo docker compose -f docker-compose.prod.yml --env-file .env.production down`.
 2. **GitHub:** tắt workflow deploy hoặc xóa secret `AWS_DEPLOY_ROLE_ARN` để không còn lần deploy nào chạy.
 3. **DNS:** xóa bản ghi A trỏ về `EIP` (tránh tên miền trỏ vào IP mà người khác có thể nhận lại sau này).
 4. **EC2:** `aws ec2 terminate-instances --region $REGION --instance-ids $INSTANCE_ID`, rồi `aws ec2 wait instance-terminated ...`. Ổ EBS gốc xóa theo vì `DeleteOnTermination=true`; kiểm tra **Volumes** và **Snapshots** không còn gì của `toeic-prod`.
@@ -552,7 +760,7 @@ Xóa theo thứ tự dưới đây để không còn tài nguyên tính phí và
 6. **Security group:** `aws ec2 delete-security-group --region $REGION --group-id $SG_ID` (chỉ xóa được sau khi máy đã terminate).
 7. **ECR:** `aws ecr delete-repository --region $REGION --repository-name tp-backend --force` và tương tự `tp-frontend` (`--force` xóa luôn image bên trong).
 8. **Parameter Store:** `aws ssm get-parameters-by-path --region $REGION --path /toeic/prod/ --query 'Parameters[].Name' --output text | xargs -n 10 aws ssm delete-parameters --region $REGION --names`.
-9. **S3, CloudWatch, SNS** (C5): làm rỗng rồi xóa bucket (`aws s3 rb s3://$BUCKET --force`; nếu bật versioning thì phải xóa cả các phiên bản cũ), xóa log group, alarm, SNS topic.
+9. **S3, CloudWatch, SNS:** `aws s3 rb s3://$BUCKET --force --region $REGION` (xóa mọi object rồi xóa bucket); `aws cloudwatch delete-alarms --region $REGION --alarm-names toeic-cpu-high toeic-status-check-failed`; `aws logs delete-log-group --region $REGION --log-group-name /toeic/prod`; `aws sns delete-topic --region $REGION --topic-arn $TOPIC_ARN`.
 10. **IAM:** `aws iam remove-role-from-instance-profile --instance-profile-name toeic-ec2-profile --role-name toeic-ec2-role`; `aws iam delete-instance-profile --instance-profile-name toeic-ec2-profile`; xóa inline policy rồi role: `aws iam delete-role-policy --role-name toeic-ec2-role --policy-name toeic-ec2-policy`, `aws iam detach-role-policy --role-name toeic-ec2-role --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore`, `aws iam delete-role --role-name toeic-ec2-role`; `aws iam delete-role-policy --role-name GitHubDeployRole --policy-name github-deploy-policy`, `aws iam delete-role --role-name GitHubDeployRole`; cuối cùng `aws iam delete-open-id-connect-provider --open-id-connect-provider-arn arn:aws:iam::$ACCOUNT_ID:oidc-provider/token.actions.githubusercontent.com`.
 11. **Budgets:** giữ lại để tiếp tục nhận cảnh báo nếu tài khoản còn dùng; nếu không, `aws budgets delete-budget --region us-east-1 --account-id $ACCOUNT_ID --budget-name toeic-5usd` (và `toeic-10usd`).
 12. **Kiểm tra cuối:** Billing → **Bills** tháng sau không còn dòng phí nào của các dịch vụ trên; nếu còn, tìm tài nguyên bằng **Tag Editor** (lọc tag `Name=toeic-prod`) hoặc **Resource Explorer**.

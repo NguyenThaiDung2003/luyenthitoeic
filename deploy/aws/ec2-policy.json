@@ -36,7 +36,10 @@
     {
       "Sid": "WriteAndReadBackups",
       "Effect": "Allow",
-      "Action": ["s3:PutObject", "s3:GetObject"],
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject"
+      ],
       "Resource": "arn:aws:s3:::<BUCKET>/db/*"
     },
     {
@@ -44,7 +47,22 @@
       "Effect": "Allow",
       "Action": "s3:ListBucket",
       "Resource": "arn:aws:s3:::<BUCKET>",
-      "Condition": { "StringLike": { "s3:prefix": ["db/*"] } }
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "db/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "WriteContainerLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:ap-southeast-1:<ACCOUNT_ID>:log-group:/toeic/prod:*"
     }
   ]
 }

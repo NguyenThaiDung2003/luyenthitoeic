@@ -1,0 +1,12 @@
+# Chạy toeic-backup.service lúc 02:30 giờ Việt Nam mỗi ngày.
+# Persistent=true: nếu máy tắt đúng giờ chạy thì chạy bù ngay khi máy bật lại.
+[Unit]
+Description=Sao lưu CSDL TOEIC hằng ngày
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Asia/Ho_Chi_Minh
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

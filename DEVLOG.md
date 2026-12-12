@@ -1,5 +1,51 @@
 # Nhật ký phát triển
 
+## 2026-12-13: C5. Sao lưu và giám sát trên EC2
+
+**Đã làm**
+- `deploy/backup-db.sh` đổi thành `deploy/backup.sh`:
+  - `pg_dump` định dạng custom, nén gzip mức 6; kiểm tra bằng `pg_restore --list`;
+  - nếu có `BACKUP_BUCKET` thì đẩy lên `s3://<bucket>/db/` (SSE-S3), rồi `head-object` so kích thước, khác thì báo lỗi;
+  - bản trên máy giữ `KEEP_DAYS` ngày.
+- `deploy/restore-db.sh` đổi thành `deploy/restore.sh`:
+  - nhận file trên máy hoặc `s3://...`;
+  - `--target-db` khôi phục vào CSDL tạm, không đụng backend và CSDL thật, rồi in số dòng 5 bảng chính bên cạnh số dòng của CSDL thật; `--drop-after` xóa CSDL tạm sau đó; từ chối nếu CSDL tạm đã tồn tại;
+  - không có `--target-db` thì giữ luồng ghi đè cũ.
+- `deploy/systemd/toeic-backup.service` (oneshot, `KEEP_DAYS=3`) và `toeic-backup.timer` (02:30 giờ Việt Nam, `Persistent=true`, lùi ngẫu nhiên tối đa 10 phút).
+- `deploy/aws/`:
+  - `s3-lifecycle.json`: xóa `db/` sau 14 ngày, huỷ multipart dở dang sau 1 ngày;
+  - `s3-bucket-policy.json`: từ chối kết nối không dùng TLS;
+  - `docker-daemon-awslogs.json`: log driver `awslogs`, group `/toeic/prod`, stream theo tên container, chế độ `non-blocking`;
+  - `ec2-policy.json` thêm `logs:CreateLogStream`, `logs:PutLogEvents` trên `/toeic/prod`.
+- `docs/AWS_SETUP.md`:
+  - mục 10: tạo bucket, chạy thử, systemd timer, thử khôi phục vào CSDL tạm;
+  - mục 11: log group giữ 7 ngày, chuyển Docker sang awslogs;
+  - mục 12: SNS `toeic-alerts`, alarm CPU trên 80% trong 10 phút, alarm kiểm tra trạng thái thất bại kèm `ec2:recover`.
+  
+  Mỗi mục có Console, CLI và checklist. Cũng cập nhật bảng file, mục 3, Chi phí, Dọn dẹp, và đồng bộ lại cả 8 khối JSON với file nguồn.
+- `docs/DEPLOYMENT.md`: đổi tên script; thêm cách khôi phục thử vào CSDL tạm.
+
+**Quyết định**
+- Đặt `awslogs` làm log driver mặc định của Docker daemon trên EC2, thay vì khai trong compose: máy phát triển và CI không cần AWS, file compose giữ nguyên. Log group tạo sẵn nên role không cần quyền tạo log group.
+- Alarm CPU dùng chu kỳ 300 giây vì giám sát cơ bản miễn phí chỉ có số liệu 5 phút một lần.
+- Alarm trạng thái tính dữ liệu thiếu là lỗi, để phát hiện cả khi máy dừng hẳn. Hệ quả: dừng máy có kế hoạch cũng có email.
+- Không bật versioning cho bucket: khi có versioning, lifecycle chỉ đặt delete marker.
+- Dùng systemd timer thay cho cron: xem được trạng thái lần chạy gần nhất và có chạy bù.
+- Báo cáo §4.5 còn nhắc `backup-db.sh`; để C7 viết lại cả mục.
+
+**Kiểm tra**
+- shellcheck không báo lỗi `backup.sh`, `restore.sh`; 8 file JSON trong `deploy/aws/` và 8 khối JSON trong tài liệu hợp lệ; mọi lệnh `aws` (trừ IAM, Budgets, Route 53) có `--region`.
+- `systemd-analyze verify` cho hai unit trong `ubuntu:26.04` không có lỗi nào ngoài hai cảnh báo do môi trường thử: quyền thực thi do mount từ Windows, và container không có `docker.service`. `systemd-analyze calendar` cho 19:30 UTC, tức 02:30 giờ Việt Nam.
+- Chạy thật trên máy local (project `toeic`: postgres, migrate, backend; nạp 10 câu mẫu; lệnh `aws` giả lưu "S3" vào thư mục):
+  - `backup.sh` tạo bản 35.886 byte và đẩy lên, kích thước khớp;
+  - `head-object` trả sai kích thước thì thoát 1;
+  - `restore.sh s3://... --target-db toeic_restore_test --drop-after`: số dòng 5 bảng khớp (users 1, questions 10, ...), CSDL tạm bị xóa;
+  - CSDL tạm đã tồn tại thì từ chối;
+  - xóa 3 câu hỏi (còn 7) rồi `restore.sh s3://... --yes`: trở lại 10 câu, backend healthy;
+  - tham số sai thoát 2.
+- Đã dọn project thử, xóa image thử và file môi trường thử.
+- Chưa chạy trên AWS thật: S3 thật, awslogs, SNS và alarm chỉ được kiểm tra cú pháp.
+
 ## 2026-12-13: C4. CD tự động deploy lên EC2
 
 **Đã làm**

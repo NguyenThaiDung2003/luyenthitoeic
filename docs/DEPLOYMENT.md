@@ -24,7 +24,7 @@ Internet ──443/80──▶ caddy ──▶ frontend (Next.js :3002) ──/a
 | `docker-compose.prod.yml` | Năm dịch vụ: postgres, migrate, backend, frontend, caddy |
 | `deploy/Caddyfile` | Reverse proxy HTTPS |
 | `deploy/.env.production.example` | Mẫu `.env.production`, liệt kê mọi biến |
-| `deploy/backup-db.sh`, `deploy/restore-db.sh` | Sao lưu và khôi phục CSDL |
+| `deploy/backup.sh`, `deploy/restore.sh` | Sao lưu (đẩy lên S3 nếu có `BACKUP_BUCKET`) và khôi phục CSDL, kể cả khôi phục thử vào CSDL tạm |
 | `deploy/smoke-test.sh` | Kiểm tra nhanh sau deploy |
 | `perf/load-test.js`, `backend/scripts/perf-data.ts`, `perf-report.ts` | Đo hiệu năng (mục 2.8) |
 | `backend/scripts/export-bank.ts`, `import-bank.ts` | Chuyển ngân hàng câu hỏi và lời giải thích đã duyệt sang CSDL production |
@@ -100,21 +100,22 @@ dc run --rm -v "$PWD/data:/data:ro" backend npm run import:bank -- /data/bank/<n
 ### 2.5. Sao lưu hằng ngày
 ```bash
 sudo mkdir -p /var/backups/luyenthitoeic && sudo chown $USER: /var/backups/luyenthitoeic
-deploy/backup-db.sh                      # chạy thử một lần, in đường dẫn và dung lượng bản sao lưu
+deploy/backup.sh                      # chạy thử một lần, in đường dẫn và dung lượng bản sao lưu
 crontab -e
 ```
 Thêm dòng sau (02:30 mỗi ngày, giữ 14 ngày, ghi log):
 ```
-30 2 * * * /opt/luyenthitoeic/deploy/backup-db.sh >> /var/backups/luyenthitoeic/backup.log 2>&1
+30 2 * * * /opt/luyenthitoeic/deploy/backup.sh >> /var/backups/luyenthitoeic/backup.log 2>&1
 ```
 - Script ghi ra file tạm, kiểm tra bằng `pg_restore --list`, rồi mới đổi tên. Lỗi thì thoát mã khác 0 và ghi vào log.
 - Đổi thư mục và số ngày giữ bằng `BACKUP_DIR`, `KEEP_DAYS`.
 - Bản sao lưu nằm trên cùng máy chủ chưa đủ an toàn. Chép ra nơi khác, ví dụ thêm dòng cron thứ hai: `0 3 * * * rsync -a /var/backups/luyenthitoeic/ <user>@<máy-khác>:backups/luyenthitoeic/`.
 - Khôi phục (ghi đè dữ liệu hiện tại, script hỏi xác nhận và dừng backend trong lúc khôi phục):
   ```bash
-  deploy/restore-db.sh /var/backups/luyenthitoeic/toeic-<ngày>_<giờ>.dump
+  deploy/restore.sh /var/backups/luyenthitoeic/toeic-<ngày>_<giờ>.dump
   ```
-- Thử khôi phục định kỳ, vì bản sao lưu chưa từng khôi phục thì chưa thể tin cậy.
+- Thử khôi phục định kỳ vào một CSDL tạm, không đụng dữ liệu thật: `deploy/restore.sh <file.dump> --target-db toeic_restore_test --drop-after` (in số dòng các bảng chính để đối chiếu). Bản sao lưu chưa từng khôi phục thì chưa thể tin cậy.
+- Trên EC2: sao lưu lên S3 bằng systemd timer, xem `docs/AWS_SETUP.md` mục 10.
 
 ### 2.6. Kiểm tra sau deploy
 Chạy smoke test từ máy chủ hoặc máy cá nhân:
@@ -136,13 +137,13 @@ Checklist làm tay trên trình duyệt:
 - [ ] Mở công cụ nhà phát triển, cookie `access_token` có `HttpOnly`, `Secure`, `SameSite=Lax`.
 - [ ] Học viên mở `/teacher/stats` bị chuyển đi.
 - [ ] Đăng nhập sai 5 lần với cùng một email: lần thứ 6 nhận thông báo khóa 15 phút; email khác vẫn đăng nhập được.
-- [ ] `deploy/backup-db.sh` chạy được; khôi phục thử một lần (có thể trên một VPS khác hoặc máy phát triển).
+- [ ] `deploy/backup.sh` chạy được; khôi phục thử một lần (có thể trên một VPS khác hoặc máy phát triển).
 - [ ] `git ls-files` không có `.env.production`.
 
 ### 2.7. Cập nhật phiên bản mới
 ```bash
 cd /opt/luyenthitoeic
-deploy/backup-db.sh          # sao lưu trước, nhất là khi có migration
+deploy/backup.sh          # sao lưu trước, nhất là khi có migration
 git pull
 dc up -d --build             # migrate chạy trước, backend khởi động lại sau khi migrate thành công
 dc image prune -f            # xóa image cũ
@@ -153,7 +154,7 @@ Kịch bản k6 ở `perf/load-test.js`. k6 chạy bằng image Docker `grafana/
 
 1. Trên máy chủ, tạo dữ liệu test và nới giới hạn theo IP (mọi người dùng ảo đi ra từ một IP):
    ```bash
-   deploy/backup-db.sh
+   deploy/backup.sh
    dc run --rm -T backend npm run -s perf:setup > perf-data.json   # 50 học viên @perf.test, 2 đề [PERF], token hết hạn sau 2 giờ
    chmod 600 perf-data.json
    sed -i 's/^GLOBAL_RATE_LIMIT=.*/GLOBAL_RATE_LIMIT=100000/' .env.production

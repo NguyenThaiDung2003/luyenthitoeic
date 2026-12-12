@@ -1,5 +1,137 @@
 # Nhật ký phát triển
 
+## 2026-12-12: P5.2. Chuẩn bị bảo vệ
+
+**Đã làm**
+- `report/bao-ve/dan-y-slide.md`: 17 slide, khoảng 15 phút (12 phút trình bày, 3 phút demo). Mỗi slide ghi ý chính, hình hoặc bảng của báo cáo kèm số hiệu, lời nói gợi ý và thời lượng. Có kịch bản demo và phương án dự phòng.
+- `report/bao-ve/cau-hoi-hoi-dong.md`: 20 câu chia 7 nhóm (nghiệp vụ, kiến trúc, phòng thi, bảo mật, gợi ý ôn tập, AI, kiểm thử và quy trình). Mỗi câu có gợi ý trả lời, bằng chứng trong repo (file, hàm, hằng số, tên ca test) và lưu ý. Câu 14–18 về giới hạn của AI, câu 20 về việc dùng công cụ hỗ trợ.
+
+**Kiểm tra**
+- Script xác nhận mọi đường dẫn được nhắc tới đều tồn tại; đủ 17 slide và 20 câu.
+- Đã đối chiếu bằng grep: `lockAttempt`, `attempts_one_in_progress`, `estimateScore`, `targetDifficulty` (50/75), `numbersAreGrounded`, `COPY_WORDS = 8`, `DUPLICATE_THRESHOLD = 0.7`, `AI_FEEDBACK_DAILY_LIMIT` (5), thời gian chờ 15 giây, `temperature` 0,3, xử lý 429, câu chống prompt injection trong `backend/prompts/`, chuỗi "Mất kết nối, sẽ thử lưu lại", tên ca test đồng thời và ca test bảo mật.
+
+**Còn thiếu**
+- Slide 3 (Bảng 2.1), slide 9 (ảnh chụp màn hình dự phòng), slide 15 (hiệu năng, SUS, A/B): đánh dấu `[CẦN SỐ LIỆU]` hoặc `[CẦN BỔ SUNG]`.
+- Câu 15, 16: cập nhật khi có kết quả chấm và bảng giá token.
+
+## 2026-12-12: P5.1. Rà soát tự động báo cáo
+
+**Kết quả rà soát** (chỉ đọc, bằng script Python/grep trên `report/`, `DoAn.toc`, `DoAn.log`)
+- (i) 56 `\todo`: bìa 5, bìa lót 5, lời cảm ơn 3, tóm tắt 1, abstract 1, C1 5, C2 4, C3 13, C4 7, C5 7, C6 1, phụ lục B 1.
+- (ii) Không có itemize, enumerate hay dòng gạch đầu dòng. Có một chỗ đánh số (1)…(6) ở C5.
+- (iii) Mọi hình, bảng, công thức có nhãn đều được `\ref`. Bốn `\ref` tới `table:perf`, `table:eval`, `table:user_test_*` nằm trong nhánh `\IfFileExists`, chỉ được biên dịch khi đã có bảng sinh tự động.
+- (iv), (v) Chưa có `\cite`, file bib trống; các nguồn còn ở dạng `\todo` CẦN TRÍCH DẪN.
+- (vi) Các số 419 (387 + 32), 96,18%, 40,02%, 48 endpoint, 14 bảng, 14 trang, 45 + 3 route khớp giữa các chương. **Lệch:** Bảng 4.5 ghi 26 tệp test và 2 tệp hỗ trợ (28 tệp); Bảng 4.9 và `git ls-files` cho 27 tệp test (29 tệp tính cả tệp hỗ trợ). Chưa sửa.
+- (vii) C2, C3 có đoạn kết nhưng thiếu tiêu đề `Kết chương` và ghi số chương cứng.
+- (viii) Sáu cụm văn nói hoặc nhấn mạnh ở C3, C5, C6.
+- (ix) C1 khoảng 4,5 trang (3–6), C2 khoảng 13 (9–11, dài hơn), C3 khoảng 6 (≤10), mục 4.2.2 khoảng 6 (3–4, dài hơn), C5 khoảng 10 (≥5).
+- (x) Tên đề tài trên bìa và bìa lót đúng với tên quy định; repo không có phiếu giao nhiệm vụ để đối chiếu.
+
+**Đã sửa** (mỗi chương một commit)
+- C2: thêm `\section*{Kết chương}`, dùng `\ref` thay cho số chương.
+- C3: thêm `\section*{Kết chương}`, dùng `\ref` thay cho số chương; sửa "rất nhiều" thành "một số lượng lớn".
+- C5: đánh số (i)…(vi); thay "mất mạng thì", "dùng nhầm thì", "còn chặt hơn", "khó hơn vẻ ngoài".
+- C6: thay "tưởng như thành công" bằng "được báo là thành công".
+
+**Chưa sửa, chờ quyết định**
+- Số tệp và số dòng test ở Bảng 4.5.
+- Độ dài của C2 và mục 4.2.2.
+- Cụm "mất mạng" trong tên mục 5.1.
+- Đối chiếu tên đề tài với phiếu giao nhiệm vụ.
+
+**Kiểm tra**
+- Biên dịch sau mỗi chương: 0 lỗi, không có tham chiếu treo, không có dòng tràn lề mới, số `\todo` giữ 56.
+- Chạy lại các kiểm tra (ii), (vii), (viii): các chỗ trên đã hết.
+
+## 2026-12-12: P4.4. Viết Chương 6, Tóm tắt, Lời cảm ơn
+
+**Đã làm**
+- `report/Chuong/6_Ket_luan.tex` (trang 64–66):
+  - §6.1: so sánh theo tiêu chí của Bảng 2.1; đã làm được; chưa làm được (hiệu năng trên VPS, người dùng thử, chấm A/B và tỷ lệ lỗi, ngân hàng 10 câu, trang giao diện chưa có test, lỗi bảo mật mức trung bình); bốn đóng góp; bốn bài học kinh nghiệm.
+  - §6.2: hoàn thiện (bảo mật còn mở theo `SECURITY_REVIEW.md` §3, mở rộng ngân hàng câu hỏi, lớp học, kiểm thử giao diện đầu cuối) rồi hướng mới (Listening với TTS, hỏi đáp ngữ pháp bằng RAG, quy đổi điểm theo dữ liệu thật).
+- `report/Chuong/0_3_Tom_tat_noi_dung.tex`: một đoạn 333 từ theo bốn ý của template.
+- `report/Chuong/0_2_Loi_cam_on.tex`: bản nháp 137 từ, chưa tính các `\todo` tên người.
+- Không viết Abstract; giữ `\todo` cũ.
+
+**Nguồn**
+- Bài học kinh nghiệm từ các sự cố trong DEVLOG:
+  - giới hạn theo IP qua Vercel (2026-11-01, Deploy production);
+  - hết hạn mức Gemini do chạy sinh dữ liệu đánh giá (B7, B10);
+  - các bản Gemini mới hơn không dùng được (B7, B10);
+  - image dùng lại lớp cache khi `next build` lỗi (P4.1).
+- Số liệu lấy lại từ Chương 4: 48 endpoint, 14 bảng, 14 trang, 419 ca, độ phủ dòng 96,18% và 40,02%.
+
+**Còn thiếu (để `\todo`)**
+- So sánh cụ thể với các sản phẩm, chờ Bảng 2.1.
+- Câu kết quả bổ sung cho Tóm tắt khi có số liệu hiệu năng, người dùng thử và eval.
+- Tên giảng viên hướng dẫn, khoa và trường, người cần cảm ơn.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex`: 0 lỗi, không có tham chiếu treo, không có dòng tràn lề mới; còn 56 `\todo` (thêm 5, bỏ 3 của khung cũ).
+- Đếm từ bằng script (tách theo khoảng trắng, bỏ lệnh LaTeX và `\todo`).
+- Đã xuất ảnh các trang Lời cảm ơn, Tóm tắt và Chương 6 để kiểm tra trình bày.
+
+## 2026-12-12: P4.3. Viết Chương 1
+
+**Đã làm**
+- `report/Chuong/1_Gioi_thieu.tex`: đoạn tổng quan, §1.1–1.4 và kết chương. Chương dài khoảng 4,3 trang (trang 1–5).
+  - §1.1 chỉ nêu vấn đề: vai trò của TOEIC, áp lực thời gian của phần Reading (45 giây mỗi câu), bốn khó khăn của người tự học, khó khăn của giáo viên, ý nghĩa của việc giải quyết.
+  - §1.2: tiêu chí so sánh của Bảng 2.1, mục tiêu, chức năng chính của hai vai trò, phạm vi; phần ngoài phạm vi lấy theo `docs/PRD.md` §5.
+  - §1.3: hướng tiếp cận (ba tầng; luật tất định cho phần cần chính xác, LLM có người duyệt cho phần sinh văn bản), giải pháp tóm tắt, bốn đóng góp có `\ref` sang §5.1–5.4, kết quả lấy từ Chương 4.
+  - §1.4: mỗi chương 2–6 một đoạn văn.
+- `report/MAPPING.md`: trạng thái các mục của Chương 1.
+
+**Nguồn số liệu**
+- 48 endpoint, 14 bảng, 14 trang: Bảng 4.5. 419/419 ca đạt, độ phủ dòng backend 96,18%: Bảng 4.9. NB10, PQ01–PQ03 (45 route), PQ06 (7 endpoint): mục 4.4.
+- Tiêu chí tạo đề ngẫu nhiên (phần, chủ đề, mức độ) theo `RandomCriterionDto`.
+
+**Còn thiếu (để `\todo`)**
+- Trích dẫn về chuẩn đầu ra TOEIC tại Việt Nam; số lượt dự thi.
+- Kết quả khảo sát người học (`docs/survey-notes.md` chưa có).
+- Hạn chế chung của các sản phẩm đã khảo sát, chờ mục 2.1.
+- Câu kết quả về hiệu năng, người dùng thử, đánh giá AI.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex`: 0 lỗi, không có tham chiếu treo, không có dòng tràn lề mới; còn 54 `\todo` (thêm 5, bỏ 2 của khung cũ).
+- Đã xuất ảnh các trang Chương 1 để kiểm tra trình bày.
+
+## 2026-12-12: P4.2. Viết Chương 5
+
+**Đã làm**
+- `report/Chuong/5_Giai_phap_dong_gop.tex`: bốn mục, mỗi mục gồm giới thiệu vấn đề, giải pháp, kết quả. Chương dài từ trang 50 đến 59.
+  - §5.1 `section:chong_nop_trung`: khóa dòng, chỉ mục duy nhất một phần, đồng hồ máy chủ, tự lưu chỉ phần thay đổi, gia hạn phiên. Bảng 5.1 ghép tình huống lỗi, cơ chế và ca kiểm thử.
+  - §5.2 `section:chong_lo_dap_an`: Bảng 5.2 so sánh "đọc cả dòng rồi xóa trường" với "chỉ đọc trường được phép".
+  - §5.3 `section:goi_y_on_tap`: công thức phần dư lớn nhất `eq:chia_cau`, Bảng 5.3 (ví dụ 5/4/1), ví dụ đối chứng 65/65/70% khi làm tròn thông thường cho 11 câu, năm lý do không dùng AI.
+  - §5.4 `section:quy_trinh_ai`: sinh sẵn bằng Batch API, duyệt, nhận xét có lưu và giới hạn, dự phòng, lọc câu hỏi sinh tự động, đánh giá mù A/B, công thức chi phí `eq:chi_phi`.
+- Rút gọn chỗ lặp, thêm `\ref` sang Chương 5:
+  - Chương 2: 2.4.1, 2.4.2, 2.4.5, bước 4 của use case gợi ý. Hai `\todo` về chi phí và giá Batch API chuyển sang §5.4.
+  - Chương 4: đoạn chỉ mục duy nhất một phần ở §4.2, §4.4.3, đoạn kết chương.
+  - Chương 3 giữ nguyên.
+- `report/MAPPING.md`: trạng thái các mục của Chương 5.
+
+**Nguồn số liệu**
+- Kết quả test lần chạy ngày 2026-12-12: NB01–NB14, PQ01–PQ11 (94 ca), OT01–OT16, 6 ca `ExamRoom`, 19 ca `ai.e2e-spec.ts`, 8 ca `attempt-feedback.e2e-spec.ts`.
+- Hằng số lấy từ code:
+  - `AUTOSAVE_INTERVAL_MS` = 5000;
+  - `SESSION_REFRESH_INTERVAL_MS` = 15 phút;
+  - `DEFAULT_SYNC_LIMIT` = 15;
+  - `MAX_FEEDBACK_CHARS` = 1200;
+  - `COPY_WORDS` = 8;
+  - `DUPLICATE_THRESHOLD` = 0,7.
+- Số token minh họa đọc từ CSDL phát triển bằng `psql`: 4 lời giải thích PENDING ngày 2026-12-09, `gemini-3.5-flash`, trung bình 657 token vào và 986 token ra. Mẫu nhỏ, chỉ dùng để minh họa.
+
+**Còn thiếu (để `\todo`)**
+- Kết quả chấm A/B (`tables/eval.tex`).
+- Tỷ lệ lỗi câu sinh tự động: `data/review/2026-12-10.csv` chưa chấm, nên chưa có `docs/data-quality.md`.
+- Giá token: `data/eval/pricing.json` còn trống.
+- Số câu thực tế của ngân hàng, token của một lần nhận xét, bảng chi phí theo số học viên.
+- Số đo tải cho thao tác nộp bài.
+- Nguồn giá Batch API.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex`: không lỗi, không tham chiếu treo, 91 trang, 51 todo. Còn một dòng tràn lề cũ ở Chương 2.
+- Đã xem ảnh các trang của Chương 5.
+
 ## 2026-12-12: P4.1. Đóng băng code
 
 **Kiểm tra ban đầu (commit `54a9390`)**

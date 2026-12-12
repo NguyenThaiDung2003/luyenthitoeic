@@ -2,20 +2,60 @@
 \begin{document}
 % Template: 3--6 trang.
 
-\todo[inline]{CẦN VIẾT: đoạn tổng quan đầu chương}
+Chương này giới thiệu đề tài ``Hệ thống luyện thi TOEIC Reading có AI giải thích và gợi ý ôn tập''. Nội dung gồm bốn phần: (i) vấn đề thực tế mà đề tài hướng tới ở mục \ref{section:1.1}, (ii) mục tiêu, các chức năng chính và phạm vi của hệ thống ở mục \ref{section:1.2}, (iii) định hướng giải pháp, các đóng góp chính và kết quả đạt được ở mục \ref{section:1.3}, và (iv) bố cục của các chương còn lại ở mục \ref{section:1.4}.
 
 \section{Đặt vấn đề}
 \label{section:1.1}
 
+TOEIC là bài thi đánh giá năng lực tiếng Anh trong môi trường làm việc. Tại Việt Nam, chứng chỉ TOEIC được nhiều trường đại học dùng làm chuẩn đầu ra ngoại ngữ và được nhiều doanh nghiệp dùng làm tiêu chí tuyển dụng \todo{CẦN TRÍCH DẪN: văn bản quy định chuẩn đầu ra ngoại ngữ của trường đại học hoặc báo cáo chính thức về việc sử dụng TOEIC tại Việt Nam}. Số người cần đạt một mức điểm TOEIC nhất định vì thế lớn và lặp lại hằng năm \todo{CẦN SỐ LIỆU: số lượt dự thi TOEIC tại Việt Nam theo năm, từ nguồn chính thức của IIG Việt Nam hoặc ETS}.
+
+Phần Reading của bài thi gồm 100 câu trắc nghiệm làm trong 75 phút, chia thành ba phần với các dạng câu hỏi khác nhau (mục \ref{section:3.1}). Trung bình mỗi câu chỉ có 45 giây, trong đó Part 7 yêu cầu đọc các đoạn văn dài. Kết quả của phần thi vì thế phụ thuộc vào cả kiến thức ngữ pháp, từ vựng lẫn khả năng phân bổ thời gian. Người học muốn cải thiện điểm cần luyện tập trên nhiều đề, trong điều kiện gần với phòng thi, và cần biết mình sai ở đâu để ôn tập có trọng tâm.
+
+Người tự luyện TOEIC Reading thường gặp bốn khó khăn. Thứ nhất, sau khi làm đề, người học biết mình sai câu nào nhưng khó biết mình yếu ở dạng kiến thức nào, vì kết quả chỉ là tổng số câu đúng. Thứ hai, luyện đề không bấm giờ hoặc tự bấm giờ không tạo được điều kiện như phòng thi thật, nên người học khó tập phân bổ thời gian. Thứ ba, người học không biết nên ôn gì tiếp theo và với mức độ khó nào, nên thường làm thêm đề mới thay vì luyện lại phần còn yếu. Thứ tư, nhiều nguồn đề chỉ có đáp án mà không giải thích vì sao phương án đã chọn sai; để có lời giải thích cho mọi phương án sai của một ngân hàng câu hỏi, người soạn phải bỏ ra khối lượng công việc lớn. \todo{CẦN SỐ LIỆU: kết quả khảo sát người học theo docs/survey-notes.md (số người trả lời, tỷ lệ gặp từng khó khăn)}
+
+Ở phía người dạy, giáo viên hoặc trung tâm luyện thi cần theo dõi kết quả của nhiều học viên cùng lúc. Khi bài làm nằm rải rác trên giấy hoặc trên nhiều công cụ khác nhau, giáo viên khó xác định chủ đề mà cả lớp còn yếu và những học viên cần được hỗ trợ thêm. Việc soạn câu hỏi và đề thi mới cũng tốn thời gian, nhất là khi cần bảo đảm câu hỏi không chép lại từ đề có bản quyền.
+
+Nếu các vấn đề trên được giải quyết, người học có thể luyện tập độc lập với phản hồi chi tiết ngay sau mỗi bài và tập trung thời gian vào phần còn yếu. Giáo viên giảm được công soạn lời giải thích và có số liệu để điều chỉnh việc giảng dạy. Cách tiếp cận này không chỉ áp dụng cho TOEIC Reading mà còn có thể mở rộng sang các bài thi trắc nghiệm khác có cấu trúc theo chủ đề.
+
 \section{Mục tiêu và phạm vi đề tài}
 \label{section:1.2}
+
+Các sản phẩm luyện thi hiện có được khảo sát ở mục \ref{section:2.1}, gồm Prep, Duolingo, Azota và một trang web luyện TOEIC. Bảng \ref{table:2.1} so sánh các sản phẩm này theo bảy tiêu chí xuất phát từ bốn khó khăn ở mục \ref{section:1.1}: (i) có luyện đề theo từng phần của TOEIC Reading và bấm giờ hay không, (ii) có giải thích đáp án hay không, và nếu giải thích bằng AI thì nội dung có được kiểm duyệt trước khi hiển thị hay không, (iii) có thống kê điểm yếu theo chủ đề và gợi ý câu ôn tập hay không, và (iv) có công cụ cho giáo viên quản lý ngân hàng câu hỏi, tạo đề và theo dõi lớp hay không. \todo{CẦN SỐ LIỆU: tóm tắt hạn chế chung của các sản phẩm đã khảo sát, sau khi hoàn tất Bảng 2.1 và phần phân tích ở mục 2.1}
+
+Trên cơ sở đó, đề tài đặt mục tiêu xây dựng một ứng dụng web luyện thi TOEIC Reading cho hai nhóm người dùng là học viên và giáo viên, giải quyết bốn khó khăn đã nêu. Hệ thống phải bảo đảm tính công bằng của bài thi, tức là thời gian làm bài do máy chủ quyết định và đáp án không bị lộ trước khi nộp. Nội dung do AI sinh ra chỉ đến được học viên sau khi giáo viên duyệt, và chi phí gọi dịch vụ AI phải có giới hạn trên.
+
+Đối với học viên, hệ thống có các chức năng chính sau: (i) làm đề trong thời gian giới hạn, với đồng hồ do máy chủ quản lý và bài làm được tự động lưu; (ii) xem kết quả gồm điểm ước lượng, độ chính xác theo từng phần và từng chủ đề, và xem lại từng câu; (iii) xem giải thích cho phương án đã chọn sai, do AI sinh sẵn và đã được giáo viên duyệt; (iv) nhận nhận xét cá nhân hóa ngắn sau mỗi bài; và (v) nhận bộ 10 câu ôn tập tập trung vào các chủ đề yếu, ở mức độ phù hợp với độ chính xác hiện tại. Đối với giáo viên, hệ thống cung cấp (i) quản lý ngân hàng câu hỏi và đoạn văn, (ii) tạo đề thi bằng cách chọn tay hoặc chọn ngẫu nhiên theo phần, chủ đề và mức độ, (iii) duyệt, sửa hoặc loại lời giải thích do AI sinh, và (iv) thống kê lớp gồm điểm trung bình theo chủ đề, các câu bị làm sai nhiều nhất và danh sách học viên cần hỗ trợ.
+
+Phạm vi của đề tài là phần Reading của bài thi TOEIC, gồm Part 5, Part 6 và Part 7, trên một ứng dụng web có giao diện tiếng Việt. Câu hỏi trong hệ thống là câu hỏi tự soạn hoặc do AI sinh rồi được kiểm tra trước khi đưa vào ngân hàng; đề thi và nhãn có bản quyền của ETS không được sử dụng. Các nội dung sau nằm ngoài phạm vi: (i) phần Listening, tuy cơ sở dữ liệu đã chừa sẵn trường cho tệp âm thanh và lời thoại để mở rộng; (ii) quản lý lớp học, gửi thông báo, hỏi đáp và tài liệu giảng dạy; (iii) quên mật khẩu và đăng nhập bằng tài khoản Google; (iv) xuất báo cáo PDF hoặc Excel và nhập tệp trên giao diện, do dữ liệu được nạp bằng script; (v) chuỗi ngày học và xếp hạng giữa các học viên; và (vi) quy đổi điểm chính thức, do hệ thống chỉ hiển thị điểm ước lượng.
 
 \section{Định hướng giải pháp}
 \label{section:1.3}
 
+Về hướng tiếp cận, đề tài xây dựng một ứng dụng web theo kiến trúc nhiều tầng, gồm giao diện Next.js, API NestJS và cơ sở dữ liệu PostgreSQL truy cập qua Prisma. Next.js được chọn để trình duyệt chỉ làm việc với một nguồn nhờ cơ chế chuyển tiếp yêu cầu tới API; NestJS cung cấp cơ chế kiểm tra quyền toàn cục và dùng chung ngôn ngữ TypeScript với giao diện; PostgreSQL cung cấp khóa dòng và chỉ mục duy nhất một phần, là hai cơ chế cần cho phòng thi. Đối với phần trí tuệ nhân tạo, đề tài tách bài toán thành hai loại: các quyết định cần chính xác và kiểm chứng được, như chấm điểm và chọn câu ôn tập, được giải quyết bằng luật tất định; còn việc sinh văn bản tự nhiên, như lời giải thích và nhận xét, được giao cho mô hình ngôn ngữ lớn Gemini gọi qua REST, với giáo viên đóng vai trò kiểm duyệt. Lý do lựa chọn từng công nghệ được trình bày ở Chương \ref{chapter:Methodology}.
+
+Theo hướng tiếp cận này, giải pháp của đề tài gồm ba phần chính. Phòng thi do máy chủ giữ thời hạn và trạng thái bài làm, còn trình duyệt chỉ hiển thị và gửi các thay đổi. Lời giải thích đáp án được sinh sẵn theo lô cho từng cặp câu hỏi và phương án sai, rồi được giáo viên duyệt trước khi học viên xem. Bộ câu ôn tập được tính từ thống kê bài làm của từng học viên theo một thuật toán xác định.
+
+Đồ án có bốn đóng góp chính, được trình bày chi tiết ở Chương \ref{chapter:SolutionAndContribution}. Thứ nhất là cơ chế giữ đúng bài làm khi học viên nộp bài đồng thời từ nhiều nơi, khi hết giờ và khi mất mạng, dựa trên khóa dòng, chỉ mục duy nhất một phần, đồng hồ phía máy chủ và tự lưu theo phần thay đổi (mục \ref{section:chong_nop_trung}). Thứ hai là cách bảo đảm đáp án không bị lộ trước khi nộp bằng việc chỉ đọc các trường được phép ở tầng truy vấn (mục \ref{section:chong_lo_dap_an}). Thứ ba là thuật toán gợi ý ôn tập dựa trên luật, chia số câu cho các chủ đề yếu bằng phương pháp phần dư lớn nhất (mục \ref{section:goi_y_on_tap}). Thứ tư là quy trình AI sinh, người duyệt và đánh giá, kèm các biện pháp kiểm soát chi phí và phương án dự phòng khi dịch vụ AI lỗi (mục \ref{section:quy_trinh_ai}).
+
+Về kết quả, hệ thống hoàn chỉnh gồm 48 endpoint API, 14 bảng cơ sở dữ liệu và 14 trang giao diện cho hai vai trò (mục \ref{section:4.3}). Toàn bộ 419 ca kiểm thử tự động đều đạt, độ phủ dòng của mã backend là 96,18\% (mục \ref{section:4.4}). Các ca kiểm thử cho thấy năm yêu cầu nộp cùng một bài gửi đồng thời chỉ được chấm một lần, kiểm tra phân quyền bao phủ toàn bộ 45 route cần đăng nhập, và phản hồi của bảy endpoint mà học viên đọc trước khi nộp bài không chứa đáp án hay lời giải thích. Hệ thống được đóng gói bằng Docker Compose và có cấu hình triển khai với HTTPS (mục \ref{section:4.5}). \todo{CẦN SỐ LIỆU: bổ sung một câu về kết quả đo hiệu năng, người dùng thử và đánh giá chất lượng lời giải thích AI khi có số liệu ở mục 4.5.3, 4.5.4 và 5.4}
+
 \section{Bố cục đồ án}
 \label{section:1.4}
 
-\todo[inline]{CẦN VIẾT: đoạn kết chương, dẫn sang Chương 2}
+Phần còn lại của báo cáo đồ án tốt nghiệp này được tổ chức như sau.
+
+Chương \ref{chapter:Related_works} trình bày kết quả khảo sát các sản phẩm luyện thi hiện có và phân tích yêu cầu của hệ thống. Từ khảo sát, chương xác định các chức năng cần có, mô tả chúng qua biểu đồ use case tổng quát, các biểu đồ use case phân rã và quy trình nghiệp vụ, đặc tả chi tiết năm use case quan trọng nhất, và nêu các yêu cầu phi chức năng về bảo mật, độ tin cậy, công bằng thời gian, giao diện và chi phí vận hành AI.
+
+Chương \ref{chapter:Methodology} trình bày nền tảng lý thuyết và công nghệ sử dụng. Chương bắt đầu bằng cấu trúc bài thi TOEIC Reading, là kiến thức nghiệp vụ quyết định cách lưu câu hỏi và cách tính điểm. Sau đó, chương trình bày các công nghệ phát triển ứng dụng, kỹ thuật xác thực và lưu mật khẩu, và cách sử dụng mô hình ngôn ngữ lớn; với mỗi công nghệ, chương nêu yêu cầu mà công nghệ đáp ứng, các lựa chọn thay thế đã cân nhắc và lý do lựa chọn.
+
+Chương \ref{chapter:Experiment} trình bày quá trình phân tích thiết kế, xây dựng, kiểm thử và triển khai hệ thống. Phần thiết kế gồm kiến trúc tổng thể, thiết kế gói, thiết kế giao diện, thiết kế lớp và thiết kế cơ sở dữ liệu. Phần xây dựng liệt kê các thư viện sử dụng, số liệu định lượng về sản phẩm và minh họa các chức năng chính. Phần kiểm thử trình bày các ca kiểm thử của ba chức năng quan trọng và kết quả tổng hợp, còn phần triển khai mô tả mô hình triển khai, quy trình vận hành, kết quả đo hiệu năng và kết quả người dùng thử.
+
+Chương \ref{chapter:SolutionAndContribution} trình bày bốn giải pháp và đóng góp nổi bật của đồ án đã nêu ở mục \ref{section:1.3}. Mỗi giải pháp được trình bày theo ba phần: vấn đề cần giải quyết, giải pháp đề xuất cùng các lựa chọn đã cân nhắc, và kết quả đạt được dựa trên các ca kiểm thử và thực nghiệm.
+
+Chương \ref{chapter:conclusion} tổng kết đồ án. Chương so sánh hệ thống với các sản phẩm đã khảo sát ở Chương \ref{chapter:Related_works}, nêu những việc đã làm được, chưa làm được và các bài học kinh nghiệm, sau đó đề xuất hướng phát triển, gồm các việc để hoàn thiện hệ thống và các hướng mở rộng mới.
+
+\section*{Kết chương}
+
+Chương này đã xác định vấn đề của người tự luyện TOEIC Reading và của giáo viên, gồm việc thiếu thống kê điểm yếu theo chủ đề, thiếu điều kiện làm bài như phòng thi, thiếu định hướng ôn tập và thiếu lời giải thích cho các phương án sai. Từ đó, đề tài đặt mục tiêu xây dựng một ứng dụng web cho hai vai trò học viên và giáo viên trong phạm vi TOEIC Reading, kết hợp luật tất định cho các quyết định cần chính xác với mô hình ngôn ngữ lớn có người duyệt cho việc sinh nội dung. Để chuyển các mục tiêu này thành yêu cầu cụ thể cho phần mềm, Chương \ref{chapter:Related_works} sẽ trình bày kết quả khảo sát hiện trạng và phân tích yêu cầu của hệ thống.
 
 \end{document}

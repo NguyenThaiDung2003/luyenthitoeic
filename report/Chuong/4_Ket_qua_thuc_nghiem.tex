@@ -312,7 +312,7 @@ Một số quy tắc nghiệp vụ được đặt thành ràng buộc ngay tron
 
 Thứ nhất, hai ràng buộc CHECK được viết bằng SQL trong migration vì Prisma chưa biểu diễn được trong lược đồ: \path{questions_four_options} yêu cầu \texttt{cardinality(options) = 4}, bảo đảm mọi câu có đúng bốn lựa chọn để việc ánh xạ chỉ số sang A, B, C, D luôn hợp lệ; \path{exams_duration_positive} yêu cầu thời lượng đề lớn hơn 0, vì thời điểm hết hạn của lượt làm bài được tính từ thời lượng này.
 
-Thứ hai, chỉ mục duy nhất một phần \path{attempts_one_in_progress} trên cặp \path{(user_id,} \path{exam_id)}, chỉ áp dụng cho các dòng có \texttt{status = 'IN\_PROGRESS'}. Ràng buộc này cho phép một học viên làm lại một đề nhiều lần, nhưng tại mỗi thời điểm chỉ có một lượt đang làm. Khi hai yêu cầu bắt đầu làm bài đến cùng lúc, yêu cầu thứ hai vi phạm chỉ mục, Prisma báo mã lỗi P2002 và \path{AttemptsService.start} trả về lượt đang có thay vì tạo lượt thứ hai.
+Thứ hai, chỉ mục duy nhất một phần \path{attempts_one_in_progress} trên cặp \path{(user_id,} \path{exam_id)}, chỉ áp dụng cho các dòng có \texttt{status = 'IN\_PROGRESS'}, cho phép làm lại một đề nhiều lần nhưng mỗi lúc chỉ có một lượt đang làm; cách dùng chỉ mục này khi có yêu cầu đồng thời được trình bày ở mục \ref{section:chong_nop_trung}.
 
 Thứ ba, các khóa duy nhất ngăn dữ liệu trùng: \path{(exam_id,} \path{position)} để hai câu trong một đề không cùng vị trí; \path{(question_id,} \path{selected_option,} \path{prompt_version)} để mỗi cặp câu hỏi và lựa chọn sai chỉ có một lời giải thích cho mỗi phiên bản prompt, nhờ đó chạy lại script sinh giải thích không tạo bản trùng; khóa chính \path{(explanation_id,} \path{user_id)} để mỗi người chỉ có một phiếu đánh giá cho một lời giải thích; khóa chính \path{(user_id,} \path{date)} của \path{ai_usage} để việc tăng bộ đếm lượt gọi AI dùng được câu lệnh \texttt{INSERT ... ON CONFLICT DO UPDATE} một cách nguyên tử.
 
@@ -596,7 +596,7 @@ PQ11 & Đổi vai trò trong cơ sở dữ liệu rồi gia hạn phiên & Cooki
 \subsection{Gợi ý ôn tập}
 \label{subsection:4.4.3}
 
-Logic gợi ý ôn tập được tách thành bốn hàm thuần trong \path{recommend.ts}: chọn chủ đề yếu, chọn mức độ khó, chia số câu cho các chủ đề và chọn câu. Nhờ vậy phần lớn ca kiểm thử là test đơn vị, chỉ các ca cần dữ liệu lịch sử thật mới chạy qua API (Bảng \ref{table:4.8}). Hàm chọn mức độ khó được kiểm tra tại và sát hai ngưỡng 50\% và 75\%. Hàm chia câu được kiểm tra với tỷ lệ sai 80\%, 60\%, 20\%, tương ứng phần chia 5,0; 3,75; 1,25 câu cho bộ 10 câu, trường hợp cần phân phối phần dư. Các phân vùng của kho câu gồm đủ câu đúng mức độ, thiếu câu ở mức độ phù hợp, thiếu câu ở chủ đề yếu, và cả kho ít hơn 10 câu.
+Logic gợi ý ôn tập được tách thành bốn hàm thuần trong \path{recommend.ts}: chọn chủ đề yếu, chọn mức độ khó, chia số câu cho các chủ đề và chọn câu; thuật toán được trình bày ở mục \ref{section:goi_y_on_tap}. Nhờ vậy phần lớn ca kiểm thử là test đơn vị, chỉ các ca cần dữ liệu lịch sử thật mới chạy qua API (Bảng \ref{table:4.8}). Hàm chọn mức độ khó được kiểm tra tại và sát hai ngưỡng 50\% và 75\%. Hàm chia câu được kiểm tra với tỷ lệ sai 80\%, 60\%, 20\%, tương ứng phần chia 5,0; 3,75; 1,25 câu cho bộ 10 câu, trường hợp cần phân phối phần dư. Các phân vùng của kho câu gồm đủ câu đúng mức độ, thiếu câu ở mức độ phù hợp, thiếu câu ở chủ đề yếu, và cả kho ít hơn 10 câu.
 
 \begin{table}[htbp]
 \centering
@@ -749,6 +749,6 @@ Bảng \ref{table:user_test_sus} và Bảng \ref{table:user_test_ai} trình bày
 
 \section*{Kết chương}
 
-Chương này đã trình bày thiết kế kiến trúc, thiết kế chi tiết, quá trình xây dựng, kiểm thử và triển khai hệ thống. Hệ thống gồm 48 endpoint API trên 14 bảng cơ sở dữ liệu và 14 trang giao diện cho hai vai trò học viên và giáo viên. Toàn bộ 419 ca kiểm thử tự động đều đạt, trong đó các ca kiểm thử đồng thời và kiểm thử phân quyền trên toàn bộ endpoint cho thấy các bất biến quan trọng của phòng thi được giữ đúng. Hệ thống được đóng gói bằng Docker Compose và triển khai trên máy chủ ảo với HTTPS, sao lưu hằng ngày và kiểm tra tự động sau triển khai. Chương \ref{chapter:SolutionAndContribution} sẽ trình bày chi tiết các giải pháp kỹ thuật nổi bật được nhắc tới trong chương này, gồm cơ chế chống nộp trùng, cơ chế không lộ đáp án và quy trình sinh, duyệt lời giải thích bằng AI.
+Chương này đã trình bày thiết kế kiến trúc, thiết kế chi tiết, quá trình xây dựng, kiểm thử và triển khai hệ thống. Hệ thống gồm 48 endpoint API trên 14 bảng cơ sở dữ liệu và 14 trang giao diện cho hai vai trò học viên và giáo viên. Toàn bộ 419 ca kiểm thử tự động đều đạt, trong đó các ca kiểm thử đồng thời và kiểm thử phân quyền trên toàn bộ endpoint cho thấy các bất biến quan trọng của phòng thi được giữ đúng. Hệ thống được đóng gói bằng Docker Compose và triển khai trên máy chủ ảo với HTTPS, sao lưu hằng ngày và kiểm tra tự động sau triển khai. Chương \ref{chapter:SolutionAndContribution} sẽ trình bày chi tiết các giải pháp kỹ thuật nổi bật được nhắc tới trong chương này, gồm cơ chế giữ đúng bài làm khi nộp đồng thời, hết giờ và mất mạng, cơ chế không lộ đáp án, thuật toán gợi ý ôn tập và quy trình sinh, duyệt, đánh giá nội dung bằng AI.
 
 \end{document}

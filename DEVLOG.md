@@ -1,5 +1,42 @@
 # Nhật ký phát triển
 
+## 2026-12-12: P4.2. Viết Chương 5
+
+**Đã làm**
+- `report/Chuong/5_Giai_phap_dong_gop.tex`: bốn mục, mỗi mục gồm giới thiệu vấn đề, giải pháp, kết quả. Chương dài từ trang 50 đến 59.
+  - §5.1 `section:chong_nop_trung`: khóa dòng, chỉ mục duy nhất một phần, đồng hồ máy chủ, tự lưu chỉ phần thay đổi, gia hạn phiên. Bảng 5.1 ghép tình huống lỗi, cơ chế và ca kiểm thử.
+  - §5.2 `section:chong_lo_dap_an`: Bảng 5.2 so sánh "đọc cả dòng rồi xóa trường" với "chỉ đọc trường được phép".
+  - §5.3 `section:goi_y_on_tap`: công thức phần dư lớn nhất `eq:chia_cau`, Bảng 5.3 (ví dụ 5/4/1), ví dụ đối chứng 65/65/70% khi làm tròn thông thường cho 11 câu, năm lý do không dùng AI.
+  - §5.4 `section:quy_trinh_ai`: sinh sẵn bằng Batch API, duyệt, nhận xét có lưu và giới hạn, dự phòng, lọc câu hỏi sinh tự động, đánh giá mù A/B, công thức chi phí `eq:chi_phi`.
+- Rút gọn chỗ lặp, thêm `\ref` sang Chương 5:
+  - Chương 2: 2.4.1, 2.4.2, 2.4.5, bước 4 của use case gợi ý. Hai `\todo` về chi phí và giá Batch API chuyển sang §5.4.
+  - Chương 4: đoạn chỉ mục duy nhất một phần ở §4.2, §4.4.3, đoạn kết chương.
+  - Chương 3 giữ nguyên.
+- `report/MAPPING.md`: trạng thái các mục của Chương 5.
+
+**Nguồn số liệu**
+- Kết quả test lần chạy ngày 2026-12-12: NB01–NB14, PQ01–PQ11 (94 ca), OT01–OT16, 6 ca `ExamRoom`, 19 ca `ai.e2e-spec.ts`, 8 ca `attempt-feedback.e2e-spec.ts`.
+- Hằng số lấy từ code:
+  - `AUTOSAVE_INTERVAL_MS` = 5000;
+  - `SESSION_REFRESH_INTERVAL_MS` = 15 phút;
+  - `DEFAULT_SYNC_LIMIT` = 15;
+  - `MAX_FEEDBACK_CHARS` = 1200;
+  - `COPY_WORDS` = 8;
+  - `DUPLICATE_THRESHOLD` = 0,7.
+- Số token minh họa đọc từ CSDL phát triển bằng `psql`: 4 lời giải thích PENDING ngày 2026-12-09, `gemini-3.5-flash`, trung bình 657 token vào và 986 token ra. Mẫu nhỏ, chỉ dùng để minh họa.
+
+**Còn thiếu (để `\todo`)**
+- Kết quả chấm A/B (`tables/eval.tex`).
+- Tỷ lệ lỗi câu sinh tự động: `data/review/2026-12-10.csv` chưa chấm, nên chưa có `docs/data-quality.md`.
+- Giá token: `data/eval/pricing.json` còn trống.
+- Số câu thực tế của ngân hàng, token của một lần nhận xét, bảng chi phí theo số học viên.
+- Số đo tải cho thao tác nộp bài.
+- Nguồn giá Batch API.
+
+**Kiểm tra**
+- `latexmk -pdf DoAn.tex`: không lỗi, không tham chiếu treo, 91 trang, 51 todo. Còn một dòng tràn lề cũ ở Chương 2.
+- Đã xem ảnh các trang của Chương 5.
+
 ## 2026-12-12: P4.1. Đóng băng code
 
 **Kiểm tra ban đầu (commit `54a9390`)**

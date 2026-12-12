@@ -38,15 +38,15 @@ Tệp này chỉ ánh xạ, không viết lại nội dung.
 | 4.1 Tổ chức mã nguồn | Bảng quy mô mã; `npm run dev` | C4 §4.3.2 Kết quả đạt được | Đã viết ngày 2026-12-12 (P3.5): Bảng 4.5, số đo lại |
 | 4.2 Xác thực và phân quyền | Guard toàn cục, `@Public()`, chống dò email | C4 §4.3 (tóm lược) + C5 | Ứng viên C5: mặc định khóa mọi endpoint |
 | 4.3 Nạp dữ liệu câu hỏi | Kiểm tra toàn bộ, báo số dòng, giao dịch | C4 §4.3.3 Minh họa các chức năng chính | Chưa đưa vào §4.3.3 (§4.3.3 chọn bảy màn hình chính); quy trình nạp được tóm tắt ở §4.5.2 |
-| 4.4.1 Đếm giờ phía máy chủ | `expires_at`, `performance.now()` | C5 | Ứng viên chính của C5 (phòng thi chịu lỗi) |
-| 4.4.2 Tự lưu | Lưu mỗi 5 giây, giữ câu chưa lưu khi mất mạng | C5 | Gộp với 4.4.1 thành một giải pháp |
-| 4.4.3 Không lộ đáp án | `select` liệt kê trường | C5 | C4 §4.2.2 tóm lược và trỏ tới khung C5 §`section:chong_lo_dap_an` |
+| 4.4.1 Đếm giờ phía máy chủ | `expires_at`, `performance.now()` | C5 §5.1 | Đã viết ngày 2026-12-12 (P4.2): cơ chế đồng hồ máy chủ ở `section:chong_nop_trung` |
+| 4.4.2 Tự lưu | Lưu mỗi 5 giây, giữ câu chưa lưu khi mất mạng | C5 §5.1 | Đã viết ngày 2026-12-12 (P4.2): gộp vào §5.1 |
+| 4.4.3 Không lộ đáp án | `select` liệt kê trường | C5 §5.2 | Đã viết ngày 2026-12-12 (P4.2): Bảng 5.2 so sánh hai cách lọc trường |
 | 4.4.4 Chấm một lần | Sơ đồ tuần tự, khóa dòng | C5 | Sơ đồ đã vẽ lại thành `trinh_tu_nop_bai` (C4 §4.2.2); C4 chỉ tóm lược và trỏ tới khung C5 §`section:chong_nop_trung` |
-| 4.4.5 Gia hạn phiên | Refresh mỗi 15 phút | C5 hoặc C4 §4.4 Kiểm thử | Là lỗi tìm được khi rà soát bảo mật |
+| 4.4.5 Gia hạn phiên | Refresh mỗi 15 phút | C5 §5.1 | Đã viết ngày 2026-12-12 (P4.2): cơ chế thứ năm ở §5.1 |
 | 4.5 Chấm điểm | `gradeAnswers`, công thức điểm ước lượng | C4 §4.3.3 | Đã viết ngày 2026-12-12 (P3.5): công thức `eq:diem_uoc_luong` ở §4.4.1 |
 | 4.6 Thống kê | SQL `GROUP BY`, `FILTER`, CTE | C4 §4.3.3 | Chỉ mô tả giao diện ở §4.3.3 (`fig:man_hinh_thong_ke`); chưa trình bày SQL |
-| 4.7 Thuật toán gợi ý ôn tập | 5 bước, ví dụ phần dư lớn nhất | C5 | Ứng viên chính của C5; có thể dùng `algorithm2e` có sẵn trong template |
-| 4.8 Giải thích bằng AI | Luồng 5 bước, cache, giới hạn lượt, chọn model | C5 | Ứng viên chính của C5; phần chọn model có thể để C4 §4.3.1 |
+| 4.7 Thuật toán gợi ý ôn tập | 5 bước, ví dụ phần dư lớn nhất | C5 §5.3 | Đã viết ngày 2026-12-12 (P4.2): công thức `eq:chia_cau`, Bảng 5.3; viết bằng văn xuôi, không dùng `algorithm2e` |
+| 4.8 Giải thích bằng AI | Luồng 5 bước, cache, giới hạn lượt, chọn model | C5 §5.4 | Đã viết ngày 2026-12-12 (P4.2): `section:quy_trinh_ai`, công thức chi phí `eq:chi_phi`; còn thiếu giá token và kết quả chấm |
 | 4.9 Triển khai | Docker, Vercel, Render | C4 §4.5 Triển khai | Đã viết ngày 2026-12-12 (P3.5) theo VPS + Caddy; Vercel, Render là phương án cũ ở DEPLOYMENT.md mục 6, không đưa vào báo cáo |
 | 5 (đoạn mở đầu) | Ngày đo 2026-11-01 | C4 §4.4 Kiểm thử | Thay bằng số đo mới ngày 2026-12-12 (P3.5) |
 | 5.1 Phương pháp | Bảng loại test, công cụ | C4 §4.4 | Đã viết ngày 2026-12-12 (P3.5): đoạn ba lớp test và ba kỹ thuật ở đầu §4.4 |
@@ -54,7 +54,7 @@ Tệp này chỉ ánh xạ, không viết lại nội dung.
 | 5.3 Ca kiểm thử nghiệp vụ | Bảng 14 ca | C4 §4.4 | Đã viết ngày 2026-12-12 (P3.5): Bảng 4.6–4.8 (134 ca), 285 ca còn lại ở phụ lục B sinh tự động |
 | 5.4 Kiểm thử toàn luồng | Luồng 6 bước, hai lỗi tìm được | C4 §4.4 | Xem mâu thuẫn ở mục 3 |
 | 5.5 Đánh giá bảo mật | Lỗi đã sửa và còn mở | C4 §4.4 | Lỗi giới hạn đăng nhập qua Vercel là ứng viên C5 |
-| 5.6 Đánh giá giải thích AI | Phương pháp, trạng thái 11/60 | C4 §4.4 hoặc phần kết quả của giải pháp AI ở C5 | Thiếu số liệu |
+| 5.6 Đánh giá giải thích AI | Phương pháp, trạng thái 11/60 | C5 §5.4 | Thiếu số liệu; §5.4 tự nạp `tables/eval.tex` khi có |
 | 5.7 Đánh giá với người dùng | Chưa thực hiện | C4 §4.4 | Thiếu số liệu |
 | 5.8 Đánh giá hiệu năng | Chưa đo | C4 §4.4 | Thiếu số liệu |
 | 5.9 Giới hạn của kiểm thử | 4 giới hạn | C4 §4.4 (cuối mục) và C6 §6.1 | |
@@ -85,7 +85,7 @@ Tệp này chỉ ánh xạ, không viết lại nội dung.
 | C4 §4.2.2 Thiết kế lớp (thuộc tính, phương thức, biểu đồ trình tự) | Không có; chỉ có một sơ đồ tuần tự ở 4.4.4 |
 | C4 §4.2.3 Thiết kế chi tiết từng bảng (cột, kiểu, khóa) | Chỉ có ERD và vai trò bảng |
 | C4 §4.3.3 Ảnh minh họa chức năng chính | Không có |
-| C5 Cấu trúc mỗi giải pháp gồm vấn đề, giải pháp, kết quả | Nội dung có ở chương 4 cũ nhưng chưa tổ chức theo cấu trúc này |
+| C5 Cấu trúc mỗi giải pháp gồm vấn đề, giải pháp, kết quả | Đã viết ngày 2026-12-12 (P4.2) theo đúng cấu trúc |
 | C6 §6.1 So sánh với sản phẩm tương tự và bài học kinh nghiệm | Không có |
 | Phụ lục đặc tả use case | Không có |
 | Việc mới sau ngày 2026-11-01: CI GitHub Actions (lint, test, build), workflow `keep-awake.yml`, `AuthProvider` thử lại khi máy chủ khởi động nguội | Không có trong bản nháp; có trong `DEVLOG.md` và git log |

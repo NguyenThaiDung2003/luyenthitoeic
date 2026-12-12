@@ -1,35 +1,194 @@
 \documentclass[../DoAn.tex]{subfiles}
 \begin{document}
-% Template: tối thiểu 5 trang. Mỗi giải pháp là một mục riêng gồm ba mục con:
-% (i) giới thiệu vấn đề, (ii) giải pháp, (iii) kết quả đạt được.
 
-\todo[inline]{CẦN VIẾT: đoạn tổng quan đầu chương, liên kết với Chương 4}
+Chương \ref{chapter:Experiment} đã trình bày thiết kế, quá trình xây dựng, kiểm thử và triển khai hệ thống. Trong quá trình đó, bốn vấn đề đòi hỏi giải pháp riêng thay vì chỉ ghép các chức năng có sẵn của thư viện: (i) giữ bài làm đúng khi có nhiều yêu cầu đồng thời, khi hết giờ và khi mất mạng; (ii) bảo đảm đáp án không đến được trình duyệt trước khi nộp bài; (iii) chọn câu ôn tập theo điểm yếu của từng học viên; (iv) dùng mô hình ngôn ngữ lớn mà vẫn kiểm soát được chất lượng nội dung và chi phí. Mỗi mục dưới đây trình bày một vấn đề theo ba phần: giới thiệu vấn đề, giải pháp, và kết quả đạt được. Kết quả dựa trên các ca kiểm thử tự động của lần chạy ngày 12/12/2026, trong đó toàn bộ 419 ca đều đạt (mục \ref{subsection:4.4.4}).
 
-% Hai mục dưới đây được tạo sẵn để Chương 4 trỏ tới; nhãn đặt theo nghĩa nên không đổi khi sắp xếp lại thứ tự
-\section{Chống nộp trùng khi chấm bài}
+\section{Phòng thi chịu được nộp đồng thời, hết giờ và mất mạng}
 \label{section:chong_nop_trung}
 
 \subsection{Giới thiệu vấn đề}
-\todo[inline]{CẦN VIẾT: hai yêu cầu nộp cùng lúc hoặc nộp lại sau khi tự nộp}
+
+Mục \ref{subsection:2.4.2} và \ref{subsection:2.4.3} yêu cầu mỗi lượt làm bài chỉ được chấm một lần, thời gian làm bài do máy chủ quyết định, và sự cố mạng tạm thời không làm mất bài. Các yêu cầu này bị đe dọa trong những tình huống thường gặp khi học viên làm bài thật. Thứ nhất, học viên có thể bấm nộp nhiều lần, mở cùng một đề ở hai tab, hoặc bấm nộp đúng lúc đồng hồ về 0 khiến giao diện tự gửi thêm một yêu cầu nộp; nếu hai yêu cầu cùng đọc thấy bài chưa nộp thì bài bị chấm hai lần và yêu cầu chấm sau có thể ghi đè kết quả của yêu cầu chấm trước. Thứ hai, bấm bắt đầu làm đề hai lần liên tiếp có thể tạo hai lượt đang làm cho cùng một đề. Thứ ba, đồng hồ trên máy học viên có thể bị chỉnh, nên không thể dùng nó để quyết định thời điểm hết giờ. Thứ tư, một đề có thể dài tới 300 phút trong khi mã thông báo đăng nhập chỉ có hiệu lực 2 giờ, và kết nối mạng có thể gián đoạn trong lúc làm bài.
 
 \subsection{Giải pháp}
-\todo[inline]{CẦN VIẾT: giao dịch, SELECT ... FOR UPDATE, lưu nháp khóa cùng dòng, 409}
+
+Giải pháp gồm năm cơ chế, phân bố ở cả cơ sở dữ liệu, backend và giao diện.
+
+Cơ chế thứ nhất là khóa dòng của lượt làm bài. Mọi thao tác thay đổi trạng thái của một lượt, gồm lưu nháp và chấm bài, đều chạy trong một giao dịch và bắt đầu bằng câu lệnh \texttt{SELECT id FROM attempts WHERE id = \$1 FOR UPDATE} trong hàm \path{lockAttempt}. Việc chấm bài chỉ nằm ở một phương thức duy nhất là \path{finalize}, được dùng chung cho nộp chủ động và tự nộp khi hết giờ. Sau khi giành được khóa, \path{finalize} kiểm tra lại trạng thái: nếu lượt không còn ở trạng thái đang làm thì phương thức trả về rỗng và \path{submit} trả mã 409. Vì yêu cầu thứ hai phải chờ yêu cầu thứ nhất kết thúc giao dịch mới đọc được dòng, nó luôn thấy trạng thái đã nộp. Lưu nháp giữ cùng khóa, nên không thể chen vào giữa lúc đọc câu trả lời và lúc ghi kết quả chấm, và bị từ chối với mã 409 sau khi bài đã nộp.
+
+Cơ chế thứ hai xử lý trường hợp khóa dòng không áp dụng được: khi bấm bắt đầu hai lần, dòng cần khóa chưa tồn tại. Chỉ mục duy nhất một phần \path{attempts_one_in_progress} trên cặp (học viên, đề thi), chỉ áp dụng cho các dòng có trạng thái đang làm, khiến cơ sở dữ liệu từ chối lượt đang làm thứ hai nhưng vẫn cho phép nhiều lượt đã nộp. Phương thức \path{start} tìm lượt đang làm trước khi tạo; nếu hai yêu cầu cùng vượt qua bước tìm, yêu cầu tạo sau vi phạm chỉ mục, Prisma báo mã lỗi P2002, và \path{start} trả về lượt mà yêu cầu kia vừa tạo.
+
+Cơ chế thứ ba là đồng hồ máy chủ. Thời điểm hết hạn \path{expiresAt} được tính bằng thời điểm bắt đầu cộng thời lượng đề và lưu ngay khi tạo lượt. Trình duyệt chỉ nhận số giây còn lại, rồi đếm ngược theo \path{performance.now()}, một đồng hồ đơn điệu không thay đổi khi người dùng chỉnh giờ hệ thống; mỗi lần lưu thành công, máy chủ trả lại số giây còn lại để giao diện đồng bộ. Máy chủ từ chối mọi yêu cầu lưu khi đã quá \path{expiresAt}. Hệ thống không có tác vụ chạy nền để chấm các lượt quá hạn; thay vào đó, lượt quá hạn được chấm ở yêu cầu kế tiếp liên quan tới nó (mở đề, xem kết quả, xem danh sách lượt làm, bắt đầu lại đề), theo các câu đã lưu trước hạn, với cờ tự nộp và thời điểm nộp bằng \path{expiresAt}. Cách này không cần bộ lập lịch và vẫn cho kết quả như chấm đúng lúc hết giờ, vì không câu trả lời nào được ghi sau hạn.
+
+Cơ chế thứ tư là tự lưu chỉ phần thay đổi. Giao diện phòng thi giữ một tập các câu đã thay đổi nhưng chưa lưu. Cứ sau 5 giây, và ngay khi học viên chuyển sang tab khác, giao diện gửi đúng các câu trong tập đó qua \path{PUT /attempts/{id}/answers} rồi xóa tập. Nếu yêu cầu lỗi, các câu được đưa trở lại tập để gửi lại ở chu kỳ sau, và thanh trên cùng hiện ``Mất kết nối, sẽ thử lưu lại''. Các lần lưu được xếp nối tiếp nhau, lần sau chờ lần trước xong, nên câu trả lời mới không bị lần lưu cũ đến muộn ghi đè. Máy chủ ghi từng câu bằng thao tác \texttt{upsert} theo cặp (lượt, câu hỏi), nên gửi lại cùng một câu nhiều lần không tạo dữ liệu trùng. Khi nộp, giao diện gửi nốt các câu chưa lưu rồi mới gọi nộp; khi đồng hồ về 0, giao diện tự nộp đúng một lần, và nếu lần lưu cuối bị từ chối vì đã hết giờ thì vẫn nộp để máy chủ chấm theo các câu đã lưu.
+
+Cơ chế thứ năm là gia hạn phiên. Trong lúc làm bài, phòng thi gọi \path{POST /auth/refresh} mỗi 15 phút để nhận mã thông báo mới, nên phiên không hết hạn giữa chừng dù đề dài hơn 2 giờ. Bảng \ref{table:5.1} tổng hợp các tình huống lỗi, cơ chế xử lý tương ứng và ca kiểm thử xác nhận.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Tình huống lỗi ở phòng thi, cơ chế xử lý và ca kiểm thử}
+\label{table:5.1}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{6.4cm}|>{\raggedright\arraybackslash}p{2.6cm}|}
+\hline
+\textbf{Tình huống} & \textbf{Cơ chế xử lý} & \textbf{Ca kiểm thử} \\
+\hline
+Nhiều yêu cầu nộp cùng lúc cho một lượt & Khóa dòng trong \path{finalize}; yêu cầu đến sau thấy bài đã nộp và nhận 409 & NB09, NB10 \\
+\hline
+Lưu nháp trong lúc chấm hoặc sau khi nộp & Lưu nháp giữ cùng khóa dòng và kiểm tra trạng thái & NB09 \\
+\hline
+Bấm bắt đầu làm đề nhiều lần & Chỉ mục duy nhất một phần, bắt lỗi P2002 & NB03, NB04 \\
+\hline
+Chỉnh đồng hồ trên máy học viên & Hạn nộp lưu ở máy chủ, giao diện đếm bằng đồng hồ đơn điệu, máy chủ từ chối lưu sau hạn & NB05, NB11 \\
+\hline
+Đóng trình duyệt khi chưa nộp và đã quá giờ & Chấm ở yêu cầu kế tiếp theo các câu đã lưu, đánh dấu tự nộp & NB12, NB13, NB14 \\
+\hline
+Mất mạng tạm thời & Giữ các câu chưa lưu, gửi lại ở chu kỳ sau & Giao diện, ca 2 \\
+\hline
+Đề dài hơn thời hạn mã thông báo & Gia hạn phiên mỗi 15 phút & Giao diện, ca 3; PQ11 \\
+\hline
+\end{tabular}
+\end{table}
 
 \subsection{Kết quả đạt được}
-\todo[inline]{CẦN VIẾT: kiểm thử nộp đồng thời}
 
-\section{Chống lộ đáp án trong phòng thi}
+Các ca NB01 đến NB14 ở Bảng \ref{table:4.6} đều đạt. Vì test e2e chạy trên PostgreSQL thật thay vì cơ sở dữ liệu giả lập, khóa dòng và chỉ mục duy nhất được kiểm tra đúng như khi vận hành. Hai ca đồng thời cho kết quả xác định: ở ca NB04, 5 yêu cầu bắt đầu làm gửi cùng lúc đều nhận cùng một mã lượt và cơ sở dữ liệu có đúng 1 lượt; ở ca NB10, trong 5 yêu cầu nộp gửi cùng lúc cho một lượt, đúng 1 yêu cầu nhận mã 200 và 4 yêu cầu nhận mã 409. Về thời gian, ca NB05 cho thấy số giây còn lại của đề 30 phút ngay sau khi bắt đầu nằm trong khoảng (1790, 1800]; ca NB11 xác nhận lưu nháp sau hạn bị từ chối và không câu trả lời nào được ghi; ca NB12 và NB13 xác nhận lượt quá hạn được chấm theo các câu đã lưu và được đánh dấu tự nộp.
+
+Ở giao diện, 6 ca kiểm thử thành phần phòng thi đều đạt, theo thứ tự trong tệp test: (1) tự lưu sau chu kỳ và chỉ gửi câu đã thay đổi; (2) mất mạng thì báo lỗi và gửi lại ở chu kỳ sau; (3) gia hạn phiên trong lúc làm bài; (4) đồng hồ đếm theo số giây máy chủ trả về; (5) nộp bài lưu câu còn lại trước rồi mới nộp; (6) hết giờ thì tự nộp một lần. Các ca đồng thời mới gửi 5 yêu cầu trên một máy; hành vi khi nhiều học viên cùng nộp được đo bằng kịch bản tải ở mục \ref{subsection:4.5.3}.
+\IfFileExists{tables/perf.tex}{Kết quả đo ở Bảng \ref{table:perf} cho thấy \todo{CẦN VIẾT: nhận xét độ trễ thao tác nộp bài khi 20 người nộp đồng thời}}{\todo{CẦN SỐ LIỆU: độ trễ và tỷ lệ lỗi của thao tác nộp bài khi nhiều người nộp đồng thời, đo trên máy chủ triển khai}}
+
+\section{Không lộ đáp án trước khi nộp}
 \label{section:chong_lo_dap_an}
 
 \subsection{Giới thiệu vấn đề}
-\todo[inline]{CẦN VIẾT: đáp án có thể lộ qua phản hồi API khi đang làm bài}
+
+Mỗi dòng của bảng \path{questions} chứa cả nội dung câu hỏi, bốn lựa chọn, đáp án đúng và lời giải thích soạn sẵn. Phòng thi cần nội dung và các lựa chọn, nhưng không được nhận đáp án hay lời giải thích (mục \ref{subsection:2.4.1}). Phản hồi của API hiển thị được trong công cụ dành cho nhà phát triển của trình duyệt, nên giao diện không hiện đáp án là chưa đủ: chỉ cần một endpoint trả thừa một trường là học viên đọc được đáp án. Rủi ro này không chỉ nằm ở endpoint phòng thi mà ở mọi endpoint học viên gọi được trong lúc làm bài, và tăng dần khi hệ thống được mở rộng, vì mỗi endpoint mới hay mỗi cột mới thêm vào bảng câu hỏi đều là một chỗ có thể bỏ sót.
 
 \subsection{Giải pháp}
-\todo[inline]{CẦN VIẾT: select liệt kê trường được phép, kết quả chỉ trả sau khi nộp}
+
+Có hai cách lọc dữ liệu trả về. Cách thứ nhất đọc cả dòng từ cơ sở dữ liệu rồi xóa các trường nhạy cảm trước khi trả về, tức dùng danh sách các trường bị cấm. Cách thứ hai chỉ đọc các trường được phép bằng mệnh đề \texttt{select} của Prisma, tức dùng danh sách các trường được phép. Bảng \ref{table:5.2} so sánh hai cách theo các tiêu chí liên quan tới rủi ro lộ dữ liệu.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{So sánh hai cách lọc trường trả về cho học viên}
+\label{table:5.2}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{4.9cm}|>{\raggedright\arraybackslash}p{4.9cm}|}
+\hline
+\textbf{Tiêu chí} & \textbf{Đọc cả dòng rồi xóa trường} & \textbf{Chỉ đọc trường được phép} \\
+\hline
+Đáp án có được đọc ra khỏi cơ sở dữ liệu & Có, nằm trong bộ nhớ của backend cho tới khi bị xóa & Không \\
+\hline
+Thêm một cột nhạy cảm mới vào bảng câu hỏi & Cột mới được trả ra nếu quên thêm vào danh sách xóa & Cột mới không được trả ra cho tới khi được liệt kê \\
+\hline
+Viết endpoint mới hoặc trả kèm dữ liệu lồng nhau & Phải nhớ xóa ở mọi endpoint và mọi cấp lồng & Chỉ các trường được liệt kê có trong kết quả \\
+\hline
+Kiểm tra khi biên dịch & Kiểu dữ liệu vẫn có trường đáp án, mã dùng nhầm không bị báo lỗi & Kiểu do Prisma suy ra không có trường đáp án, dùng nhầm thì TypeScript báo lỗi \\
+\hline
+Độ dài mã & Ngắn hơn & Phải liệt kê từng trường \\
+\hline
+\end{tabular}
+\end{table}
+
+Đồ án chọn cách thứ hai. Khi quên một bước, cách thứ nhất làm lộ dữ liệu, còn cách thứ hai chỉ làm thiếu dữ liệu và lỗi lộ ra ngay khi phát triển. Cụ thể, phương thức \path{paper} trả đề đang làm chỉ chọn mã, Part, nội dung, các lựa chọn của câu hỏi và mã, tiêu đề, nội dung của đoạn văn; câu trả lời chỉ gồm lựa chọn và cờ đánh dấu, không có kết quả đúng sai. Phản hồi của lưu nháp chỉ gồm thời điểm lưu và số giây còn lại. Danh sách đề của học viên chỉ đọc Part của từng câu để đếm số câu. Phương thức \path{result} là nơi duy nhất chọn đáp án đúng và lời giải thích cho học viên, và chỉ trả về khi lượt đã nộp, nếu chưa thì trả mã 409. Lời giải thích bằng AI còn chặt hơn: chỉ trả cho câu học viên chọn sai, qua lượt của chính học viên và sau khi lượt đã nộp. Các endpoint của giáo viên như chi tiết đề và ngân hàng câu hỏi đọc đầy đủ dữ liệu, nhưng được chặn bằng kiểm tra vai trò ở backend.
+
+Lớp bảo vệ thứ hai nằm ở kiểm thử. Bộ test bảo mật khai báo bảng quyền của mọi route và so sánh với danh sách route mà ứng dụng thật đăng ký, nên một endpoint mới chưa khai báo quyền làm test thất bại. Ca kiểm tra đáp án không xét một trường cụ thể mà tìm trên toàn bộ nội dung phản hồi thô cả tên trường \path{correctOption} lẫn văn bản lời giải thích, nên phát hiện được đáp án lọt ra ở bất kỳ vị trí nào.
 
 \subsection{Kết quả đạt được}
-\todo[inline]{CẦN VIẾT: kiểm thử bảo mật xác nhận phản hồi không chứa đáp án}
 
-\todo[inline]{CẦN VIẾT: đoạn kết chương, dẫn sang Chương 6}
+Toàn bộ 94 ca ở Bảng \ref{table:4.7} đều đạt. Bảng quyền khớp hoàn toàn với ứng dụng ở 45 route cần đăng nhập và 3 route công khai (PQ01); 45 ca xác nhận mã 401 khi chưa đăng nhập (PQ02) và 40 ca xác nhận mã 403 khi gọi bằng vai trò không được phép (PQ03). Ở ca PQ06, học viên đang làm bài gọi 7 endpoint (danh sách đề, chi tiết đề, chi tiết câu hỏi, đề đang làm, kết quả, danh sách lượt làm, thống kê theo chủ đề) và không phản hồi nào chứa tên trường đáp án hay văn bản lời giải thích. Ở phần AI, ca ``chưa nộp bài thì không xem được, kể cả khi đã có bản duyệt'' xác nhận lời giải thích đã duyệt cũng không đọc được trước khi nộp. Ngoài ra, nếu mã nguồn dùng tới đáp án trên kết quả của truy vấn phòng thi thì lỗi bị TypeScript phát hiện khi biên dịch, vì kiểu trả về không có trường này; bước kiểm tra kiểu trong lần đóng băng mã nguồn ở phiên bản 1.0 không báo lỗi nào.
+
+\section{Gợi ý ôn tập dựa trên luật}
+\label{section:goi_y_on_tap}
+
+\subsection{Giới thiệu vấn đề}
+
+Sau khi làm bài, học viên cần biết nên ôn gì tiếp theo. Bộ ôn tập phải (i) tập trung vào các chủ đề học viên làm sai nhiều nhất, (ii) có mức độ khó vừa với năng lực hiện tại ở từng chủ đề, (iii) chỉ gồm câu học viên chưa làm, và (iv) luôn có đúng số câu dự kiến, mặc định là 10. Yêu cầu cuối khó hơn vẻ ngoài: nếu chia 10 câu theo tỷ lệ sai rồi làm tròn từng phần thì tổng có thể là 9 hoặc 11. Ví dụ, ba chủ đề có độ chính xác 65\%, 65\% và 70\% cho các phần chia 3,5; 3,5 và 3,0 câu; làm tròn thông thường cho 4, 4, 3, tức 11 câu.
+
+\subsection{Giải pháp}
+
+Thuật toán gồm bốn hàm thuần trong \path{recommend.ts}. Bước thứ nhất, hàm \path{selectWeakTopics} giữ lại các chủ đề còn câu làm sai, sắp xếp theo độ chính xác tăng dần và chọn tối đa 3 chủ đề; khi hai chủ đề bằng nhau, chủ đề có nhiều câu đã làm hơn được ưu tiên vì độ chính xác của nó đáng tin hơn. Bước thứ hai, hàm \path{targetDifficulty} chọn mức độ theo độ chính xác $a$ của chủ đề: Dễ nếu $a < 50\%$, Trung bình nếu $a < 75\%$, Khó trong trường hợp còn lại; khi thiếu câu ở mức phù hợp, hệ thống lấy ở mức gần nhất trước.
+
+Bước thứ ba, hàm \path{allocateSlots} chia $N$ câu cho $k$ chủ đề yếu bằng phương pháp phần dư lớn nhất. Gọi $a_i$ là độ chính xác (theo phần trăm) của chủ đề thứ $i$, với các chủ đề đã được sắp theo $a_i$ tăng dần. Trọng số của chủ đề là tỷ lệ sai $w_i$, phần chia lý tưởng là $q_i$, và số câu được cấp $n_i$ tính theo công thức \eqref{eq:chia_cau}:
+\begin{equation}
+w_i = 100 - a_i, \qquad
+q_i = \frac{N\,w_i}{\sum_{j=1}^{k} w_j}, \qquad
+n_i = \lfloor q_i \rfloor + \begin{cases} 1 & \text{nếu } i \in R,\\ 0 & \text{nếu ngược lại,} \end{cases}
+\label{eq:chia_cau}
+\end{equation}
+trong đó $R$ là tập gồm $L = N - \sum_{j} \lfloor q_j \rfloor$ chủ đề có phần lẻ $q_i - \lfloor q_i \rfloor$ lớn nhất; khi phần lẻ bằng nhau, chủ đề đứng trước, tức chủ đề yếu hơn, được ưu tiên. Vì mỗi phần lẻ nhỏ hơn 1 nên $0 \le L < k$, do đó $\sum_i n_i = N$ luôn đúng và mỗi $n_i$ lệch khỏi phần chia lý tưởng $q_i$ chưa tới một câu. Mẫu số luôn dương vì các chủ đề được chọn đều còn câu sai, tức $a_i < 100$. Bảng \ref{table:5.3} minh họa với $N = 10$ và ba chủ đề có độ chính xác 20\%, 40\%, 80\%; đây cũng là dữ liệu của ca kiểm thử OT04. Ở ví dụ ba chủ đề có độ chính xác 65\%, 65\%, 70\% trong phần giới thiệu, phần nguyên cho 3, 3, 3 câu, còn $L = 1$ câu được cấp cho chủ đề thứ nhất, nên kết quả là 4, 3, 3 thay vì 11 câu.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Ví dụ chia 10 câu bằng phương pháp phần dư lớn nhất}
+\label{table:5.3}
+\begin{tabular}{|l|r|r|r|r|r|r|}
+\hline
+\textbf{Chủ đề} & \textbf{$a_i$ (\%)} & \textbf{$w_i$} & \textbf{$q_i$} & \textbf{$\lfloor q_i \rfloor$} & \textbf{Phần lẻ} & \textbf{$n_i$} \\
+\hline
+Chủ đề 1 & 20 & 80 & 5,00 & 5 & 0,00 & 5 \\
+\hline
+Chủ đề 2 & 40 & 60 & 3,75 & 3 & 0,75 & 4 \\
+\hline
+Chủ đề 3 & 80 & 20 & 1,25 & 1 & 0,25 & 1 \\
+\hline
+\textbf{Tổng} & & 160 & 10,00 & 9 & $L = 1$ & 10 \\
+\hline
+\end{tabular}
+\end{table}
+
+Bước thứ tư, hàm \path{buildReviewSet} lấy cho mỗi chủ đề số câu đã được cấp từ các câu học viên chưa làm, theo thứ tự mức độ ưu tiên ở bước thứ hai. Danh sách câu ứng viên được xáo trộn trước khi chọn, nên hai lần tạo bộ ôn tập không cho cùng một bộ. Nếu chủ đề yếu không đủ câu, hệ thống bù từ các chủ đề yếu khác, sau đó từ các chủ đề còn lại. Bộ ôn tập được sắp theo Part, gom các câu cùng đoạn văn và có thời gian làm bài bằng số câu nhân 1,5 phút, làm tròn lên.
+
+Phần này không dùng AI vì năm lý do. Thứ nhất, kết quả của thuật toán theo luật là tất định với cùng dữ liệu đầu vào, nên kiểm thử được bằng giá trị biên như ở Bảng \ref{table:4.8}; đầu ra của mô hình ngôn ngữ thay đổi giữa các lần gọi. Thứ hai, quyết định giải thích được cho học viên: trang gợi ý hiện độ chính xác, mức độ đề xuất và số câu dự kiến của từng chủ đề, đều suy trực tiếp từ công thức \eqref{eq:chia_cau}. Thứ ba, thuật toán không phát sinh chi phí và không có độ trễ gọi mạng. Thứ tư, lịch sử làm bài không phải gửi ra dịch vụ bên ngoài. Thứ năm, chức năng vẫn hoạt động khi dịch vụ AI lỗi hoặc hết hạn mức. AI chỉ được dùng ở bước sau: lời nhận xét sau bài nhận danh sách chủ đề do thuật toán này chọn làm dữ liệu đầu vào, tức AI diễn đạt kết quả chứ không quyết định nội dung ôn tập.
+
+\subsection{Kết quả đạt được}
+
+Toàn bộ 16 ca ở Bảng \ref{table:4.8} đều đạt, gồm 11 ca test đơn vị trên các hàm thuần và 5 ca gọi API trên dữ liệu thật. Các ca biên của hàm chọn mức độ tại độ chính xác 0; 49,9; 50; 74,9 và 75\% cho đúng các mức Dễ, Dễ, Trung bình, Trung bình, Khó (OT03). Ca chia câu với tỷ lệ sai 80\%, 60\%, 20\% cho 5, 4, 1 câu với tổng bằng 10 (OT04), khớp với Bảng \ref{table:5.3}. Các ca phân vùng của kho câu xác nhận thuật toán lấy mức gần nhất khi thiếu câu ở mức phù hợp (OT08), bù từ chủ đề khác cho đủ 10 câu (OT09), và trả về đúng 4 câu khi cả kho chỉ có 4 câu (OT10). Ca OT16 xác nhận bấm tạo bộ ôn tập hai lần chỉ tạo một bộ.
+
+\section{Quy trình AI sinh, người duyệt, đánh giá và kiểm soát chi phí}
+\label{section:quy_trinh_ai}
+
+\subsection{Giới thiệu vấn đề}
+
+Mô hình ngôn ngữ lớn giúp tạo lời giải thích cho từng lựa chọn sai, nhận xét sau bài và câu hỏi mới, nhưng đặt ra bốn vấn đề. Thứ nhất, mô hình có thể sinh nội dung sai mà vẫn trình bày như đúng, trong khi học viên dùng lời giải thích để học. Thứ hai, nếu gọi mô hình mỗi khi học viên bấm xem thì chi phí tăng theo số lượt xem, trái với yêu cầu ở mục \ref{subsection:2.4.5}. Thứ ba, gói miễn phí của Gemini giới hạn số lần gọi mỗi ngày. Thứ tư, dịch vụ có thể quá tải, chậm hoặc trả về đầu ra sai định dạng, và chức năng học tập không được dừng theo.
+
+\subsection{Giải pháp}
+
+Giải pháp tách các tác vụ AI theo thời điểm gọi. Lời giải thích và câu hỏi được sinh sẵn ngoài giờ học viên sử dụng và phải qua người duyệt; chỉ nhận xét sau bài được gọi trực tiếp, với giới hạn và phương án dự phòng.
+
+Với lời giải thích, công cụ dòng lệnh \path{npm run generate:explanations} sinh lời giải thích cho mỗi cặp gồm một câu hỏi chưa lưu trữ và một lựa chọn sai, tức ba cặp cho mỗi câu. Công cụ mặc định gửi một job qua Batch API rồi thu kết quả ở lần chạy sau; cờ \path{--sync} gọi tuần tự từng cặp, mặc định tối đa 15 cặp mỗi lần chạy, cho trường hợp khóa API không dùng được Batch. Các cặp đã có lời giải thích ở bất kỳ trạng thái nào và các cặp đang chờ trong một job Batch chưa xong bị bỏ qua, cộng thêm khóa duy nhất (câu hỏi, lựa chọn sai, phiên bản prompt) ở cơ sở dữ liệu, nên chạy lại công cụ không tạo bản trùng. Kết quả được lưu ở trạng thái chờ duyệt kèm tên mô hình, phiên bản prompt, số token đầu vào và đầu ra. Giáo viên sửa, duyệt hoặc loại từng lời giải thích; học viên chỉ đọc được bản đã duyệt, và khi chưa có bản duyệt thì thấy lời giải thích soạn sẵn của câu. Khi phục vụ học viên, backend không gọi dịch vụ AI.
+
+Với nhận xét sau bài, nội dung phụ thuộc kết quả riêng của từng lượt nên không sinh sẵn được. Endpoint nhận xét được tách khỏi endpoint kết quả để trang kết quả không phải chờ AI. Đầu vào chỉ gồm số liệu đã tính: điểm, tỷ lệ đúng theo chủ đề, xu hướng của tối đa 5 lượt gần nhất và các chủ đề do thuật toán ở mục \ref{section:goi_y_on_tap} chọn; không có tên hay email. Kết quả thành công được lưu ở bảng \path{attempt_feedback}, nên mỗi lượt chỉ gọi AI thành công một lần. Trước khi gọi, hệ thống giữ chỗ một lượt bằng một câu lệnh nguyên tử \texttt{INSERT ... ON CONFLICT DO UPDATE ... RETURNING count} trên bảng \path{ai_usage}; nếu bộ đếm vượt 5 lượt trong ngày thì không gọi. Lời gọi có thời gian chờ tối đa 15 giây và không thử lại. Đầu ra bị loại nếu sai định dạng, dài quá 1200 ký tự, hoặc chứa một con số không có trong dữ liệu đầu vào, nhằm chặn trường hợp mô hình tự đặt ra số liệu.
+
+Phương án dự phòng áp dụng cho mọi trường hợp không có nhận xét của AI, gồm hết lượt, dịch vụ lỗi, quá thời gian chờ, đầu ra bị loại và chưa cấu hình khóa: hệ thống dựng nhận xét từ chính số liệu thống kê, đánh dấu nguồn là dự phòng và không lưu, để lần mở sau còn thử gọi AI. Với các lời gọi được phép thử lại, như khi công cụ sinh lời giải thích chạy ở chế độ tuần tự, lỗi quá tải 500 và 503 được thử lại tối đa 2 lần, còn lỗi hết hạn mức 429 dừng ngay để không tiêu thêm hạn mức.
+
+Với câu hỏi mới, công cụ sinh câu hỏi đưa kết quả qua bộ kiểm tra dữ liệu nhập, các luật riêng theo Part, luật chống chép (không được chép liền 8 từ của văn bản nguồn) và bước loại câu gần giống theo hệ số Jaccard trên tập 3-gram ký tự với ngưỡng 0,7. Trước khi nạp, 25\% số câu được lấy ngẫu nhiên để người chấm tay theo ba tiêu chí: đáp án, ngữ pháp và chủ đề.
+
+Để đánh giá chất lượng lời giải thích, công cụ \path{npm run eval:export} sinh lời giải thích cho cùng một tập cặp bằng hai cấu hình: cấu hình A dùng prompt thật, có chủ đề và lời giải thích soạn sẵn; cấu hình B dùng prompt rút gọn, bỏ hai thông tin này. Các dòng được xáo trộn và gán mã, cấu hình của từng dòng nằm ở một tệp khóa riêng, nên người chấm không biết dòng nào thuộc cấu hình nào. Người chấm cho điểm từ 1 đến 5 theo ba tiêu chí: đúng nội dung, dễ hiểu và hữu ích. Công cụ \path{npm run eval:report} tính trung bình, độ lệch chuẩn, tỷ lệ có lỗi nội dung (điểm đúng nội dung không quá 2), số token trung bình và chi phí của từng cấu hình.
+
+\subsection{Kết quả đạt được}
+
+Các cơ chế trên được xác nhận bằng kiểm thử tự động, đều đạt trong lần chạy ngày 12/12/2026. Tệp test e2e của phần giải thích có 19 ca, trong đó các ca ``duyệt rồi học viên mới thấy'' và ``không trả bản PENDING hay REJECTED'' xác nhận chỉ bản đã duyệt đến được học viên, còn các ca ``chế độ đồng bộ: chạy hai lần không tạo bản trùng'' và ``chế độ Batch: gửi, thu kết quả, lần sau không gửi lại'' xác nhận chạy lại công cụ không sinh trùng. Tệp test e2e của nhận xét sau bài có 8 ca. Ca ``gọi AI một lần rồi dùng bản đã lưu'' xác nhận cơ chế lưu kết quả. Ở ca ``mỗi lượt gọi mới đều bị tính, tới giới hạn thì dừng gọi'', 6 lần mở nhận xét khi dịch vụ lỗi chỉ tạo ra 5 lần gọi AI. Ca ``AI bịa số hoặc trả sai định dạng thì dùng nhận xét dự phòng'' xác nhận bước kiểm tra đầu ra, và ca ``chỉ gửi số liệu, không gửi tên hay email của học viên'' xác nhận dữ liệu gửi đi không chứa thông tin cá nhân.
+
+\IfFileExists{tables/eval.tex}{%
+Kết quả chấm mù hai cấu hình prompt được trình bày ở Bảng \ref{table:eval}.
+\input{tables/eval.tex}
+\todo{CẦN VIẾT: nhận xét kết quả chấm mù A/B, tỷ lệ lỗi nội dung của cấu hình A}%
+}{\todo[inline]{CẦN SỐ LIỆU: kết quả chấm mù A/B (chạy eval:export, chấm tệp CSV, rồi chạy eval:report để sinh bảng).}}
+
+Về chất lượng câu hỏi sinh tự động, tệp mẫu chấm tay đã được xuất ở thư mục \path{data/review} nhưng chưa được chấm. \todo{CẦN SỐ LIỆU: tỷ lệ câu sinh tự động có lỗi đáp án, ngữ pháp, chủ đề theo docs/data-quality.md}
+
+Về chi phí, gọi $Q$ là số câu trong ngân hàng, $H$ là số học viên sử dụng trong ngày, $p_{\text{vào}}$ và $p_{\text{ra}}$ là giá cho mỗi token đầu vào và đầu ra, $\bar{t}_{\text{vào}}$ và $\bar{t}_{\text{ra}}$ là số token trung bình của một lời giải thích, $\bar{t}'_{\text{vào}}$ và $\bar{t}'_{\text{ra}}$ là số token trung bình của một lần gọi nhận xét. Chi phí sinh lời giải thích $C_{\text{gt}}$, trả một lần cho cả ngân hàng, và chi phí nhận xét mỗi ngày $C_{\text{nx}}$ thỏa công thức \eqref{eq:chi_phi}:
+\begin{equation}
+C_{\text{gt}} = 3\,Q\,\bigl(\bar{t}_{\text{vào}}\,p_{\text{vào}} + \bar{t}_{\text{ra}}\,p_{\text{ra}}\bigr), \qquad
+C_{\text{nx}} \le 5\,H\,\bigl(\bar{t}'_{\text{vào}}\,p_{\text{vào}} + \bar{t}'_{\text{ra}}\,p_{\text{ra}}\bigr).
+\label{eq:chi_phi}
+\end{equation}
+Chi phí lời giải thích chỉ tăng khi thêm câu hỏi hoặc đổi phiên bản prompt, không phụ thuộc số học viên hay số lượt xem; chi phí nhận xét có cận trên tăng tuyến tính theo số học viên nhờ giới hạn 5 lượt mỗi ngày, và thực tế thấp hơn vì mỗi lượt chỉ được gọi thành công một lần. Batch API có mức giá thấp hơn gọi trực tiếp\todo{CẦN TRÍCH DẪN: tài liệu giá Batch API của Google Gemini}, nên chi phí thực của $C_{\text{gt}}$ còn thấp hơn khi dùng chế độ mặc định. Trên 4 lời giải thích sinh thử ngày 9/12/2026 bằng mô hình \path{gemini-3.5-flash}, số token trung bình là 657 token đầu vào và 986 token đầu ra; với mức này, một ngân hàng 100 câu cần khoảng 197\,100 token đầu vào và 295\,800 token đầu ra. Mẫu này còn nhỏ nên chỉ dùng để minh họa cách tính. \todo[inline]{CẦN SỐ LIỆU: giá token của mô hình đang dùng, số câu thực tế của ngân hàng, số token trung bình của một lần gọi nhận xét, và bảng chi phí ước tính cho 50, 100 và 500 học viên.}
+
+\section*{Kết chương}
+
+Chương này đã trình bày bốn giải pháp nổi bật của đồ án. Phòng thi giữ đúng bất biến chấm một lần nhờ khóa dòng và chỉ mục duy nhất một phần, giữ công bằng thời gian nhờ đồng hồ máy chủ, và không mất bài khi mất mạng nhờ tự lưu phần thay đổi và gia hạn phiên. Đáp án không đến được trình duyệt trước khi nộp vì truy vấn chỉ đọc các trường được phép, và điều này được kiểm tra trên toàn bộ route. Gợi ý ôn tập dùng thuật toán theo luật với phương pháp phần dư lớn nhất, bảo đảm tổng số câu đúng bằng kích thước bộ và kiểm thử được. Phần AI được tổ chức thành quy trình sinh sẵn, người duyệt, đánh giá mù, với chi phí có cận trên và phương án dự phòng khi dịch vụ lỗi. Chương \ref{chapter:conclusion} tổng kết những gì đồ án đã làm được, những hạn chế còn lại và hướng phát triển.
 
 \end{document}

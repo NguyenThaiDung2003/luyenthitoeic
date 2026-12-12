@@ -1,5 +1,30 @@
 # Nhật ký phát triển
 
+## 2026-12-12: C1. CI chạy mỗi khi đẩy code
+
+**Đã làm**
+- Viết lại `.github/workflows/ci.yml` thành bốn job, chạy khi có pull request và khi push lên `master`:
+  - `backend`: lint, typecheck (`tsc --noEmit`), `prisma migrate deploy` lên CSDL test `toeic_test` (service container `postgres:18-alpine`), `npm run test:cov`, tải `coverage/` lên làm artifact.
+  - `frontend`: lint, typecheck (`next typegen` rồi `tsc --noEmit`), `npm run test:cov`, tải lên độ phủ.
+  - `docker`: build image backend và frontend bằng buildx, có cache `gha`, `push: false`; lưu image ra file tar cho job sau.
+  - `security` (chạy sau `docker`): `npm audit --omit=dev --audit-level=high` cho hai phía; Trivy quét hai image, chỉ lỗi mức CRITICAL làm job thất bại, bỏ qua lỗi chưa có bản vá.
+- Có `concurrency` huỷ lần chạy cũ trên cùng nhánh, mỗi job có `timeout-minutes`, `permissions: contents: read`, không dùng secret.
+- `backend/package.json`: thêm `overrides` để `effect` lên `^3.22.1` (cài được 3.22.6). `prisma@7.10.1` → `@prisma/config` ghim `effect@3.20.0`, bản có lỗi ReDoS mức high, làm `npm audit` thất bại. Lockfile chỉ đổi đúng gói này.
+- `README.md`: thêm badge trạng thái CI.
+
+**Quyết định**
+- Dùng nhánh `master` vì repo không có `main`.
+- Postgres dùng `18-alpine`, giống production.
+- Image truyền sang job `security` qua artifact để không phải build lại.
+- Chưa sửa Dockerfile (healthcheck, `.dockerignore`) và `keep-awake.yml`, để lại cho C2 và C4.
+
+**Kiểm tra**
+- `npm audit --omit=dev --audit-level=high`: backend 0 lỗi (trước đó 3 lỗi high), frontend 0 lỗi. Audit chạy được chỉ với lockfile, không cần `node_modules`.
+- `prisma generate`, `prisma validate`, lint, `tsc --noEmit` ở cả hai phía đều đạt. `tsc` ở frontend vẫn đạt khi không có `next-env.d.ts`.
+- Backend `npm run test:cov`: 27/27 tệp, 387/387 ca, độ phủ dòng 96,18%. Frontend: độ phủ dòng 40,02%.
+- actionlint (qua Docker) không báo lỗi.
+- Build image ở máy local thất bại: Docker daemon ngắt kết nối khi ổ C hết chỗ. Lần chạy test đầu tiên cũng báo ENOSPC vì lý do này; chạy lại với `TEMP` trỏ sang ổ D thì đạt. Việc build image được kiểm tra bằng lần chạy CI thật.
+
 ## 2026-12-12: P5.2. Chuẩn bị bảo vệ
 
 **Đã làm**

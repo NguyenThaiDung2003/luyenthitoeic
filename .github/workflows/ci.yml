@@ -1,23 +1,42 @@
 name: CI
 
+# Chạy khi mở hoặc cập nhật pull request, và khi push lên nhánh chính master
 on:
   push:
     branches: [master]
   pull_request:
 
+# CI chỉ cần đọc mã nguồn; không cấp quyền ghi nào cho token của workflow
+permissions:
+  contents: read
+
+# Mỗi nhánh (hoặc mỗi PR) chỉ giữ một lần chạy: push mới sẽ huỷ lần chạy cũ đang dở
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+# Workflow không dùng secret nào. Mật khẩu Postgres bên dưới là giá trị giả
+# chỉ dùng cho CSDL tạm sinh ra rồi huỷ trong mỗi lần chạy.
 jobs:
-  check:
+  backend:
+    name: Backend (lint, typecheck, test)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    # Service container: một PostgreSQL 18 chạy song song với job, chỉ dùng cho test
     services:
       postgres:
         image: postgres:18-alpine
         env:
           POSTGRES_USER: toeic
-          # Mật khẩu chỉ dùng cho CSDL tạm trong CI
           POSTGRES_PASSWORD: toeic_ci
+          # CSDL test riêng, không trùng tên CSDL của ứng dụng
           POSTGRES_DB: toeic_test
         ports:
           - 5432:5432
+        # Job chỉ bắt đầu chạy các bước khi Postgres đã sẵn sàng nhận kết nối
         options: >-
           --health-cmd "pg_isready -U toeic -d toeic_test"
           --health-interval 2s
@@ -25,18 +44,182 @@ jobs:
           --health-retries 30
     env:
       DATABASE_URL: postgresql://toeic:toeic_ci@localhost:5432/toeic_test
+      # test/global-setup.ts đọc biến này và chuyển mọi test sang CSDL test
       TEST_DATABASE_URL: postgresql://toeic:toeic_ci@localhost:5432/toeic_test
     steps:
       - uses: actions/checkout@v7
+
+      # Cài Node 26 và bật cache thư mục npm theo nội dung lockfile của backend
       - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
-          cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
-      - run: npm --prefix backend ci
-      - run: npm --prefix frontend ci
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+          cache-dependency-path: backend/package-lock.json
+
+      # npm ci cài đúng phiên bản trong lockfile; postinstall chạy prisma generate
+      - name: Cài gói
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Kiểm tra kiểu toàn bộ src/ và test/ mà không sinh file
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      # Áp các migration lên CSDL test trống, giống bước migrate khi triển khai thật
+      - name: Migration CSDL test
+        run: npx prisma migrate deploy
+
+      # Chạy unit test và e2e test kèm đo độ phủ (cấu hình ở vitest.config.ts)
+      - name: Test và đo độ phủ
+        run: npm run test:cov
+
+      # Lưu báo cáo độ phủ làm artifact, kể cả khi test lỗi, để xem lại trên trang Actions
+      - name: Tải lên báo cáo độ phủ
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-backend
+          path: backend/coverage/
+          retention-days: 14
+          if-no-files-found: warn
+
+  frontend:
+    name: Frontend (lint, typecheck, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Cài gói
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # next typegen sinh next-env.d.ts và kiểu của các route (file này không có trong git),
+      # sau đó tsc kiểm tra kiểu toàn bộ mã nguồn
+      - name: Typecheck
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+
+      - name: Test và đo độ phủ
+        run: npm run test:cov
+
+      - name: Tải lên báo cáo độ phủ
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-frontend
+          path: frontend/coverage/
+          retention-days: 14
+          if-no-files-found: warn
+
+  docker:
+    name: Build image Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # Buildx cần để dùng cache của GitHub Actions cho các lớp image
+      - uses: docker/setup-buildx-action@v4
+
+      # Build image backend theo backend/Dockerfile. Bước build trong Dockerfile chạy
+      # npm run build nên đây cũng là bước kiểm tra build ứng dụng.
+      # push: false: chỉ kiểm tra build được, không đẩy image đi đâu.
+      # load: true: nạp image vào Docker của runner để lưu ra file cho job security.
+      - name: Build image backend
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          push: false
+          load: true
+          tags: tp-backend:ci
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      # Next.js ghi địa chỉ rewrite /api vào bản build nên phải truyền BACKEND_URL lúc build;
+      # giá trị này là tên dịch vụ backend trong mạng nội bộ của docker compose
+      - name: Build image frontend
+        uses: docker/build-push-action@v7
+        with:
+          context: frontend
+          push: false
+          load: true
+          tags: tp-frontend:ci
+          build-args: |
+            BACKEND_URL=http://backend:3001
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      # Lưu hai image thành file tar để job security quét mà không phải build lại
+      - name: Lưu image ra file
+        run: docker save tp-backend:ci tp-frontend:ci -o images.tar
+
+      - name: Tải lên image
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-images
+          path: images.tar
+          retention-days: 1
+
+  security:
+    name: Kiểm tra bảo mật
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Cần image do job docker build để quét
+    needs: docker
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # Chỉ xét gói chạy trong production (bỏ devDependencies); job lỗi nếu có lỗ hổng mức high trở lên.
+      # npm audit đọc lockfile nên không cần cài gói trước.
+      - name: npm audit backend
+        working-directory: backend
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: npm audit frontend
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Tải image từ job docker
+        uses: actions/download-artifact@v8
+        with:
+          name: docker-images
+
+      - name: Nạp image
+        run: docker load -i images.tar
+
+      # Trivy quét gói hệ điều hành và gói npm trong image. Chỉ lỗi mức CRITICAL làm job thất bại.
+      # ignore-unfixed: bỏ qua lỗ hổng chưa có bản vá, vì không có cách sửa nào ngoài chờ image gốc cập nhật.
+      - name: Quét image backend bằng Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: tp-backend:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Quét image frontend bằng Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: tp-frontend:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'

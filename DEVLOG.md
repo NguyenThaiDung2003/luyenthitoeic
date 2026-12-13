@@ -1,5 +1,37 @@
 # Nhật ký phát triển
 
+## 2026-12-13: C7. Sơ đồ triển khai, CI/CD và mục 4.5 của báo cáo
+
+**Đã làm**
+- `report/Hinhve/trien_khai.puml` vẽ lại cho AWS:
+  - trình duyệt, DNS tới Elastic IP;
+  - máy EC2 `t3.small` (security group chỉ mở 80, 443) chạy Compose gồm caddy, frontend, backend, postgres, migrate; systemd timer sao lưu; script deploy;
+  - ECR, SSM Parameter Store, S3, CloudWatch; Gemini; GitHub Actions.
+  
+  Ghi chú `TRUST_PROXY_HOPS=2` và Session Manager đặt ở chú thích (legend).
+- `report/Hinhve/ci_cd.puml` mới: activity diagram 4 làn (Lập trình viên, GitHub Actions, AWS, Máy EC2), đi từ push qua CI bốn job, tag `v*`, OIDC, ECR, SSM Run Command, `remote-deploy.sh` (health check, rollback) tới smoke test.
+- Viết lại mục 4.5 trong `4_Ket_qua_thuc_nghiem.tex`:
+  - 4.5.1 Mô hình triển khai: Bảng 4.10 điền cấu hình từ `docs/AWS_SETUP.md`;
+  - 4.5.2 CI/CD: Bảng 4.11 các bước kiểm tra tự động;
+  - 4.5.3 Quản lý secret, sao lưu và giám sát: có bảy nhóm kiểm tra của C6;
+  - 4.5.4 Lựa chọn kiến trúc triển khai: Bảng 4.12 so sánh định tính với ECS Fargate kèm RDS, nêu đánh đổi và hướng mở rộng.
+  
+  Phần đo hiệu năng và người dùng thử giữ nguyên, thành 4.5.5 và 4.5.6. Sửa kết chương.
+- Nhãn `subsection:4.5.3` và `4.5.4` đổi thành `subsection:hieu_nang` và `subsection:nguoi_dung_thu`, sửa `\ref` ở chương 5 và 6. Chương 1 và 6 cập nhật câu về triển khai; chương 6.2 thêm hướng chuyển sang ECS Fargate và RDS.
+
+**Quyết định**
+- Không ghi giá AWS nào, giống `AWS_SETUP.md`. Chi phí thực tế, thời gian deploy và rollback để `\todo{CẦN SỐ LIỆU}`. Nguồn về Fargate, RDS và bảng giá để `\todo{CẦN TRÍCH DẪN}`.
+- Bảng 4.10 ghi cấu hình do tài liệu dựng hạ tầng quy định, kèm `\todo` xác nhận khi đã dựng máy thật, vì máy chưa được tạo.
+- Hướng mở rộng nêu rõ hai việc phải làm khi chạy nhiều task:
+  - bộ đếm rate limit đang nằm trong bộ nhớ từng tiến trình, phải chuyển sang kho dùng chung;
+  - `TRUST_PROXY_HOPS` phải đặt lại theo load balancer.
+
+**Kiểm tra**
+- Render hai PNG bằng `plantuml/plantuml`, xem bằng mắt: chữ tiếng Việt đúng, không có đường cắt ngang hình.
+- Đối chiếu nội dung với repo: lint backend là oxlint, frontend là ESLint; test bằng Vitest; giới hạn bộ nhớ 512/384/384/384/128 MB; health check 10 lần cách nhau 6 giây; giữ 3 image; `SEED_TEACHER_EMAIL` là String.
+- `latexmk -pdf DoAn.tex`: không lỗi, không có tham chiếu chưa định nghĩa hay nhãn trùng. Một overfull hbox nằm ở danh sách `\todo` tự sinh.
+- `\todo` của chương 4 tăng từ 7 lên 11: thời gian deploy, chi phí, hai trích dẫn AWS. Cả báo cáo còn 60 mục.
+
 ## 2026-12-13: C6. Kiểm tra môi trường production
 
 **Đã làm**

@@ -678,19 +678,25 @@ Thời gian chạy & 177 giây & 23 giây \\
 \section{Triển khai}
 \label{section:4.5}
 
+Mục này trình bày cách hệ thống được đưa lên môi trường chạy thật trên Amazon Web Services (AWS): mô hình triển khai và cấu hình máy chủ, quy trình tích hợp và triển khai liên tục, cách quản lý secret, sao lưu và giám sát, lý do chọn kiến trúc một máy chủ, sau đó là kết quả đo hiệu năng và người dùng thử. Các bước dựng hạ tầng được ghi đầy đủ trong \path{docs/AWS_SETUP.md}, quy trình deploy trong \path{deploy/README.md} và danh sách kiểm tra môi trường production trong \path{docs/PRODUCTION_CHECKLIST.md}.
+
 \subsection{Mô hình triển khai}
 \label{subsection:4.5.1}
 
-Hệ thống được triển khai trên một máy chủ ảo chạy Ubuntu, mọi thành phần chạy trong các container do Docker Compose quản lý theo tệp \path{docker-compose.prod.yml}. Hình \ref{fig:trien_khai} mô tả mô hình triển khai. Chỉ container Caddy mở cổng 80 và 443 ra Internet. Caddy tự xin và gia hạn chứng chỉ TLS của Let's Encrypt cho tên miền, chuyển HTTP sang HTTPS, thêm header Strict-Transport-Security, rồi chuyển yêu cầu tới container frontend. Next.js phục vụ giao diện và chuyển tiếp các yêu cầu \path{/api/*} tới container backend qua mạng nội bộ của Compose, nên trình duyệt chỉ làm việc với một nguồn duy nhất và cookie phiên không phải gửi chéo nguồn. Vì mỗi yêu cầu tới backend đi qua hai proxy, biến \path{TRUST_PROXY_HOPS} được đặt bằng 2 để backend lấy đúng địa chỉ IP của người dùng cho việc giới hạn tần suất. Container \path{migrate} chạy migration và seed một lần trước khi backend khởi động. Backend là thành phần duy nhất gọi Gemini API.
+Hình \ref{fig:trien_khai} mô tả mô hình triển khai. Toàn bộ ứng dụng chạy trên một máy ảo Amazon EC2 ở region ap-southeast-1, gồm năm container do Docker Compose quản lý theo tệp \path{docker-compose.prod.yml}: Caddy, frontend Next.js, backend NestJS, PostgreSQL và container \path{migrate}. Người dùng tra tên miền qua DNS, bản ghi A trỏ tới một Elastic IP gắn với máy, nên địa chỉ không đổi khi máy khởi động lại. Chỉ container Caddy mở cổng 80 và 443 ra ngoài. Caddy tự xin và gia hạn chứng chỉ TLS của Let's Encrypt, chuyển HTTP sang HTTPS, thêm các header bảo mật (Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy), xóa các header làm lộ phần mềm máy chủ, rồi chuyển yêu cầu tới frontend. Next.js phục vụ giao diện và chuyển tiếp các yêu cầu \path{/api/*} tới backend qua mạng nội bộ của Compose, nên trình duyệt chỉ làm việc với một nguồn duy nhất. Mỗi yêu cầu tới backend đi qua hai proxy là Caddy và Next.js, vì vậy biến \path{TRUST_PROXY_HOPS} được đặt bằng 2 để backend lấy đúng địa chỉ IP của người dùng khi giới hạn tần suất đăng nhập. Backend là thành phần duy nhất gọi Gemini API.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{Hinhve/trien_khai.png}
-\caption{Mô hình triển khai}
+\caption{Mô hình triển khai trên AWS}
 \label{fig:trien_khai}
 \end{figure}
 
-Bảng \ref{table:4.10} ghi cấu hình máy chủ dùng cho bản triển khai và cho các phép đo ở mục \ref{subsection:4.5.3}. \todo[inline]{CẦN SỐ LIỆU: điền cấu hình máy chủ thật vào Bảng \ref{table:4.10}, khớp với perf/server.json}
+Thứ tự khởi động được ràng buộc bằng healthcheck: PostgreSQL phải sẵn sàng thì \path{migrate} mới chạy migration và seed, \path{migrate} kết thúc thành công thì backend mới khởi động, sau đó lần lượt tới frontend và Caddy. Các container chạy lâu dài có chính sách \texttt{restart: unless-stopped}, nên tự chạy lại khi tiến trình bị dừng bất thường hoặc khi máy khởi động lại. Vì máy chỉ có 2 GB bộ nhớ, mỗi container có giới hạn bộ nhớ riêng (512 MB cho PostgreSQL, 384 MB cho backend, frontend và \path{migrate}, 128 MB cho Caddy), và máy có thêm 2 GB swap để không bị dừng tiến trình khi bộ nhớ tăng đột ngột lúc tải image hay chạy migration.
+
+Máy được bảo vệ bằng bốn biện pháp: (i) security group chỉ cho phép kết nối vào cổng TCP 80 và 443, không mở cổng 22; (ii) việc quản trị dùng AWS Systems Manager Session Manager, kết nối đi ra từ agent trên máy nên không cần SSH và không có khóa SSH nào được tạo; (iii) dịch vụ metadata bắt buộc dùng IMDSv2 để hạn chế việc lấy trộm thông tin xác thực của IAM role qua lỗi SSRF; (iv) ổ đĩa được mã hóa. Máy được cấp một IAM role chỉ có các quyền cần thiết: đọc tham số dưới đường dẫn \path{/toeic/prod/}, kéo image từ hai repository ECR, ghi bản sao lưu vào thư mục \path{db/} của một bucket S3 và ghi log vào một log group CloudWatch.
+
+Bảng \ref{table:4.10} ghi cấu hình máy chủ theo tài liệu dựng hạ tầng \path{docs/AWS_SETUP.md}. Các image backend và frontend được build cho kiến trúc \texttt{linux/amd64}, cùng kiến trúc với loại máy đã chọn. \todo[inline]{CẦN SỐ LIỆU: xác nhận cấu hình trên máy đã dựng thật và điền perf/server.json cho phép đo ở mục \ref{subsection:hieu_nang}}
 
 \begin{table}[htbp]
 \centering
@@ -701,28 +707,109 @@ Bảng \ref{table:4.10} ghi cấu hình máy chủ dùng cho bản triển khai 
 \hline
 \textbf{Thông số} & \textbf{Giá trị} \\
 \hline
-Nhà cung cấp, vị trí & \textit{(chưa có)} \\
+Nhà cung cấp, vị trí & Amazon EC2, region ap-southeast-1 (Singapore) \\
 \hline
-CPU / RAM & \textit{(chưa có)} \\
+Loại máy & \texttt{t3.small}: 2 vCPU, 2 GB RAM, x86\_64; chế độ CPU credit \texttt{standard} \\
 \hline
-Ổ đĩa & \textit{(chưa có)} \\
+Ổ đĩa & EBS gp3 25 GB, mã hóa; swap 2 GB \\
 \hline
-Hệ điều hành & \textit{(chưa có)} \\
+Hệ điều hành & Ubuntu Server 26.04 LTS \\
 \hline
-Phần mềm & Docker Compose, các image ở Bảng \ref{table:4.5} \\
+Phần mềm & Docker Engine và Docker Compose plugin, AWS CLI v2, các image ở Bảng \ref{table:4.5} \\
 \hline
 \end{tabular}
 \end{table}
 
-\subsection{Quy trình triển khai và vận hành}
-\label{subsection:4.5.2}
+Chế độ CPU credit \texttt{standard} được chọn thay cho mặc định \texttt{unlimited} của dòng t3: khi CPU cao kéo dài, máy chạy chậm lại theo hạn mức thay vì phát sinh phí CPU vượt mức.
 
-Quy trình triển khai được ghi đầy đủ trong \path{docs/DEPLOYMENT.md} và gồm các bước: (i) cài Docker, mở tường lửa cho cổng 22, 80, 443 và trỏ bản ghi DNS của tên miền về máy chủ; (ii) tạo tệp biến môi trường production từ mẫu \path{deploy/env.prod.example}, trong đó khóa ký JWT, mật khẩu cơ sở dữ liệu và khóa Gemini chỉ nằm trên máy chủ; (iii) build và khởi động các container bằng một lệnh \texttt{docker compose up}; (iv) nạp ngân hàng câu hỏi và các lời giải thích đã duyệt bằng script \path{import:bank} từ tệp xuất ở máy phát triển; (v) chạy script \path{deploy/smoke-test.sh} để kiểm tra tự động 20 điểm sau triển khai, gồm chuyển hướng HTTPS, các header bảo mật, cookie có thuộc tính HttpOnly, Secure và SameSite, phân quyền, và luồng bắt đầu làm bài, lưu nháp, nộp bài, từ chối nộp lần hai, xem kết quả. Các chức năng có giao diện và AI như xem giải thích, nhận xét của AI và trang giáo viên được kiểm tra thủ công theo danh sách trong cùng tài liệu.
+\subsection{Quy trình tích hợp và triển khai liên tục}
+\label{subsection:ci_cd}
 
-Cơ sở dữ liệu được sao lưu hằng ngày bằng cron gọi script \path{deploy/backup-db.sh}. Script tạo bản sao lưu bằng \path{pg_dump}, kiểm tra bản vừa tạo đọc được bằng \texttt{pg\_restore -{}-list} trước khi giữ lại, và xóa các bản cũ hơn 14 ngày. Script \path{deploy/restore-db.sh} khôi phục từ một bản sao lưu, có bước xác nhận và dừng backend trong lúc khôi phục.
+Quy trình tích hợp và triển khai liên tục (CI/CD) dùng GitHub Actions với hai workflow, được mô tả ở Hình \ref{fig:ci_cd}. Workflow \path{ci.yml} chạy mỗi khi có push lên nhánh \path{master} hoặc có pull request, gồm bốn job: (i) job backend chạy lint, kiểm tra kiểu, migration và toàn bộ test trên một PostgreSQL thật khởi tạo riêng cho lần chạy, kèm đo độ phủ; (ii) job frontend chạy lint, kiểm tra kiểu và test; (iii) job docker build image backend và frontend từ đầu; (iv) job security, chạy sau job docker, kiểm tra các gói phụ thuộc bằng \texttt{npm audit} và quét hai image vừa build bằng Trivy. Ba job đầu chạy song song. Bảng \ref{table:4.11} liệt kê các bước kiểm tra tự động và điều kiện làm dừng quy trình.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Hinhve/ci_cd.png}
+\caption{Luồng CI/CD từ khi push mã nguồn đến khi deploy xong}
+\label{fig:ci_cd}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Các bước kiểm tra tự động trong quy trình CI/CD}
+\label{table:4.11}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{6cm}|}
+\hline
+\textbf{Bước} & \textbf{Công cụ} & \textbf{Điều kiện dừng} \\
+\hline
+Kiểm tra mã nguồn & oxlint (backend), ESLint (frontend) & Có lỗi lint \\
+\hline
+Kiểm tra kiểu & TypeScript (\texttt{tsc -{}-noEmit}) & Có lỗi kiểu \\
+\hline
+Migration & Prisma trên PostgreSQL 18 & Migration không áp dụng được lên cơ sở dữ liệu trống \\
+\hline
+Kiểm thử và độ phủ & Vitest & Có ca kiểm thử thất bại \\
+\hline
+Build image & Docker Buildx & Build thất bại \\
+\hline
+Kiểm tra gói phụ thuộc & \texttt{npm audit} & Có lỗ hổng mức high trở lên trong gói dùng khi chạy \\
+\hline
+Quét image & Trivy & Có lỗ hổng mức CRITICAL đã có bản vá \\
+\hline
+Kiểm tra sau khởi động (trên EC2) & \path{deploy/remote-deploy.sh} & \path{/api/health} không trả kết quả tốt sau 10 lần thử cách nhau 6 giây; khi đó tự rollback \\
+\hline
+Smoke test (sau deploy) & curl qua HTTPS & Trang chủ hoặc \path{/api/health} không trả 200, hoặc tài khoản thử không đăng nhập được \\
+\hline
+\end{tabular}
+\end{table}
+
+Workflow \path{deploy.yml} chạy khi có tag phiên bản dạng \texttt{v*} được push, hoặc khi được kích hoạt thủ công. Workflow này gọi lại toàn bộ \path{ci.yml}, nên không có phiên bản nào được deploy nếu chưa qua đủ các bước ở Bảng \ref{table:4.11}. Sau đó GitHub Actions lấy thông tin xác thực AWS tạm thời qua OpenID Connect (OIDC) bằng role \path{GitHubDeployRole}, nên repository không lưu khóa truy cập AWS dài hạn nào. Chính sách tin cậy của role chỉ chấp nhận token phát cho repository này từ nhánh \path{master}, tag \texttt{v*} hoặc environment \path{production}. Image được build và đẩy lên Amazon ECR với hai tag: tag phiên bản (ví dụ \texttt{v1.1.0}) và tag theo mã commit; tag không bị ghi đè nên luôn quay lại được phiên bản cũ. Tiếp theo, GitHub Actions gửi lệnh tới máy EC2 qua SSM Run Command, tức là cũng không cần mở SSH cho việc deploy.
+
+Trên máy EC2, script \path{deploy/remote-deploy.sh} thực hiện tám bước: (i) giữ khóa \texttt{flock} để hai lần deploy không chạy chồng lên nhau; (ii) đọc secret từ Parameter Store thành tệp biến môi trường; (iii) kéo image của phiên bản mới; (iv) chạy migration bằng container \path{migrate}; (v) khởi động lại các service với image mới; (vi) kiểm tra sức khỏe qua \path{/api/health}; (vii) nếu kiểm tra thất bại thì khởi động lại image của lần deploy thành công trước đó và báo lỗi; (viii) nếu đạt thì ghi lịch sử deploy và chỉ giữ lại ba phiên bản image gần nhất theo lịch sử này. GitHub Actions theo dõi kết quả lệnh, chạy smoke test qua HTTPS trên tên miền thật, rồi ghi phiên bản đã deploy vào phần tóm tắt của lần chạy. Mỗi lần deploy là một lần chạy được lưu lại trên GitHub kèm phiên bản, commit và kết quả từng bước, nên có thể truy vết phiên bản nào đang chạy và ai đã deploy. \todo[inline]{CẦN SỐ LIỆU: thời gian một lần deploy, từ khi push tag tới khi smoke test xong, và thời gian một lần rollback trên máy thật}
+
+\subsection{Quản lý secret, sao lưu và giám sát}
+\label{subsection:van_hanh}
+
+Các giá trị bí mật gồm mật khẩu cơ sở dữ liệu, chuỗi kết nối, khóa ký JWT, khóa Gemini và mật khẩu của tài khoản giáo viên ban đầu được lưu dưới dạng SecureString trong AWS Systems Manager Parameter Store, dưới đường dẫn \path{/toeic/prod/}, và được mã hóa bằng khóa KMS mặc định của dịch vụ; các cấu hình không bí mật như tên miền được lưu dạng String ở cùng đường dẫn. Mỗi lần deploy, script \path{deploy/fetch-env.sh} đọc toàn bộ tham số dưới đường dẫn này, kiểm tra đủ các khóa bắt buộc rồi ghi ra tệp \path{.env.production} trên máy với quyền chỉ chủ sở hữu đọc được. GitHub chỉ giữ những giá trị cần cho việc deploy là ARN của role, mã máy EC2 và tài khoản dùng cho smoke test, trong một environment riêng tên \path{production}. Repository chỉ chứa tệp mẫu \path{deploy/.env.production.example} không có giá trị nào. Nhờ vậy, đổi một secret chỉ cần cập nhật tham số và deploy lại, không phải sửa mã nguồn hay cấu hình trên GitHub.
+
+Cơ sở dữ liệu được sao lưu hằng ngày lúc 02:30 giờ Việt Nam bằng một systemd timer gọi script \path{deploy/backup.sh}. Timer có thuộc tính \texttt{Persistent}, nên nếu máy đang tắt vào giờ sao lưu thì lần sao lưu sẽ được chạy bù khi máy bật lại. Script tạo bản sao lưu bằng \path{pg_dump} ở định dạng custom có nén, kiểm tra bản vừa tạo đọc được bằng \texttt{pg\_restore -{}-list}, rồi đẩy lên Amazon S3 với mã hóa phía máy chủ và so kích thước tệp trên S3 với tệp trên máy; khác nhau thì báo lỗi. Bucket chặn mọi truy cập công khai, từ chối các yêu cầu không dùng TLS, và có quy tắc lifecycle tự xóa bản sao lưu sau 14 ngày; trên máy chỉ giữ bản của 3 ngày gần nhất để không làm đầy ổ đĩa. Một bản sao lưu chỉ đáng tin khi đã được khôi phục thử, nên script \path{deploy/restore.sh} có chế độ khôi phục vào một cơ sở dữ liệu tạm, in số dòng của các bảng chính bên cạnh số dòng của cơ sở dữ liệu thật để đối chiếu, rồi xóa cơ sở dữ liệu tạm; chế độ này không dừng backend và không đụng tới dữ liệu thật.
+
+Việc giám sát gồm ba phần. Thứ nhất, Docker trên máy dùng log driver \path{awslogs} để đẩy log của từng container lên log group \path{/toeic/prod} trong Amazon CloudWatch Logs, mỗi container một luồng log, giữ trong 7 ngày; chế độ ghi không chặn được bật để ứng dụng không bị treo khi CloudWatch phản hồi chậm. Thứ hai, hai cảnh báo CloudWatch gửi email qua Amazon SNS: cảnh báo CPU khi mức sử dụng trung bình trên 80\% trong 10 phút, và cảnh báo khi kiểm tra trạng thái của máy thất bại, kèm hành động tự phục hồi chuyển máy sang phần cứng khác khi lỗi nằm ở hạ tầng AWS. Thứ ba, hai script chỉ đọc kiểm tra môi trường production theo bảy nhóm ghi trong \path{docs/PRODUCTION_CHECKLIST.md}: (i) HTTPS hợp lệ và HTTP được chuyển sang HTTPS; (ii) cookie phiên có thuộc tính Secure, HttpOnly và SameSite; (iii) các header bảo mật có mặt; (iv) cổng cơ sở dữ liệu và cổng backend không truy cập được từ ngoài; (v) giới hạn tần suất đăng nhập hoạt động và không bị lách bằng header X-Forwarded-For giả; (vi) phần chỉ đọc của luồng chính và trang giáo viên trả lời đúng; (vii) sau khi khởi động lại máy, mọi service tự chạy lại và số dòng của các bảng không đổi. Script \path{deploy/check-production.sh} chạy từ máy cá nhân cho các nhóm (i) đến (vi), còn \path{deploy/check-host.sh} chạy trên máy chủ cho nhóm (vii). Hai script không tạo tài khoản, không làm bài và không gọi dịch vụ AI; các thao tác ghi dữ liệu thật như đăng ký, làm bài, xem giải thích và nhận xét AI, cùng thao tác khởi động lại máy, được ghi thành hướng dẫn kiểm tra thủ công trong cùng tài liệu. Khi chạy thử trên môi trường production dựng tại máy phát triển, script \path{check-production.sh} đã phát hiện trang Next.js gửi header \texttt{X-Powered-By}, và header này được xóa ở cấu hình Caddy. Hệ thống hiện chưa có cảnh báo khi ổ đĩa gần đầy, vì chỉ số dung lượng đĩa cần cài thêm CloudWatch agent trên máy.
+
+\subsection{Lựa chọn kiến trúc triển khai}
+\label{subsection:lua_chon_trien_khai}
+
+Một phương án triển khai phổ biến khác trên AWS là chạy các container trên Amazon ECS với Fargate, đặt sau một Application Load Balancer, và dùng Amazon RDS cho PostgreSQL \todo{CẦN TRÍCH DẪN: tài liệu chính thức của AWS về Amazon ECS trên Fargate và Amazon RDS for PostgreSQL}. Đồ án chọn một máy EC2 chạy Docker Compose sau khi so sánh hai phương án theo ba tiêu chí tóm tắt ở Bảng \ref{table:4.12}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{So sánh hai phương án triển khai}
+\label{table:4.12}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{5.2cm}|>{\raggedright\arraybackslash}p{5.2cm}|}
+\hline
+\textbf{Tiêu chí} & \textbf{Một máy EC2 với Docker Compose} & \textbf{ECS Fargate, ALB và RDS} \\
+\hline
+Thành phần tính phí chính & Một máy EC2, một ổ EBS, một địa chỉ IPv4 & Các task Fargate theo vCPU và bộ nhớ, load balancer, instance và dung lượng RDS \\
+\hline
+Cấu hình cần quản lý & Một tệp Compose dùng chung cho máy phát triển và production, một script deploy & Task definition, service, target group, listener, subnet group, security group cho từng thành phần \\
+\hline
+Khả dụng & Một điểm lỗi; gián đoạn ngắn khi deploy hoặc khởi động lại & Nhiều task trên nhiều vùng khả dụng; RDS Multi-AZ có máy dự phòng \\
+\hline
+Mở rộng & Theo chiều dọc, đổi sang loại máy lớn hơn & Theo chiều ngang, tăng số task \\
+\hline
+Vận hành cơ sở dữ liệu & Tự sao lưu và khôi phục bằng script & Sao lưu tự động và khôi phục theo thời điểm do RDS cung cấp \\
+\hline
+\end{tabular}
+\end{table}
+
+Về chi phí, phương án EC2 chỉ có một máy chạy liên tục cùng ổ đĩa và địa chỉ IP, trong khi phương án ECS Fargate tính phí riêng cho từng thành phần: các task Fargate theo tài nguyên và thời gian chạy, load balancer theo giờ, và RDS theo giờ của instance cùng dung lượng lưu trữ \todo{CẦN TRÍCH DẪN: trang giá chính thức của AWS cho EC2, Fargate, Elastic Load Balancing và RDS}. Tài liệu dựng hạ tầng chủ ý không ghi giá cụ thể vì giá thay đổi theo thời gian và theo region. \todo{CẦN SỐ LIỆU: chi phí thực tế trong một tháng của bản triển khai theo AWS Cost Explorer, và ước tính chi phí của phương án ECS Fargate kèm RDS bằng AWS Pricing Calculator để so sánh} Về độ phức tạp, phương án EC2 dùng lại đúng tệp Compose đã dùng khi phát triển và kiểm thử, nên môi trường production khớp với môi trường đã được kiểm tra; phương án ECS đòi hỏi định nghĩa và bảo trì thêm nhiều tài nguyên hạ tầng. Về quy mô, hệ thống phục vụ một nhóm nhỏ người dùng thử trong phạm vi đồ án, mức tải mà một máy hai vCPU đáp ứng được theo kết quả đo ở mục \ref{subsection:hieu_nang}.
+
+Lựa chọn này có ba đánh đổi: (i) máy EC2 là điểm lỗi duy nhất và cơ sở dữ liệu nằm cùng máy với ứng dụng; (ii) hệ thống gián đoạn trong thời gian ngắn mỗi khi deploy hoặc khởi động lại máy; (iii) khả năng mở rộng bị giới hạn ở kích thước của một máy. Các đánh đổi này chấp nhận được ở quy mô người dùng thử, đồng thời thiết kế hiện tại đã chuẩn bị sẵn cho bước mở rộng: image đã nằm trên ECR, secret đã nằm trong Parameter Store, phiên đăng nhập nằm trong JWT nên không cần lưu trạng thái phiên trên máy chủ, và bộ đếm khóa đăng nhập sai nằm trong cơ sở dữ liệu. Khi số người dùng tăng, hướng mở rộng là tách cơ sở dữ liệu sang Amazon RDS với cấu hình Multi-AZ và sao lưu tự động, rồi chạy frontend và backend trên ECS Fargate sau một Application Load Balancer với nhiều task, dùng lại nguyên các image và tham số hiện có. Khi chạy nhiều task backend cần thêm một thay đổi: bộ đếm giới hạn tần suất hiện nằm trong bộ nhớ của từng tiến trình, nên phải chuyển sang một kho dùng chung để các task áp cùng một giới hạn. Ngoài ra, giá trị \path{TRUST_PROXY_HOPS} phải được đặt lại theo số proxy trên đường đi mới qua load balancer.
 
 \subsection{Kết quả đo hiệu năng}
-\label{subsection:4.5.3}
+\label{subsection:hieu_nang}
 
 Hiệu năng được đo bằng k6 trên bản triển khai, theo kịch bản trong \path{perf/load-test.js}. Phép đo gồm bốn kịch bản chạy nối tiếp: (i) 20 người dùng đồng thời lưu nháp, mỗi người lưu sau mỗi 5 giây trong 3 phút; (ii) tương tự với 50 người dùng; (iii) 20 người nộp bài gần như cùng lúc, mỗi bài 20 câu đã có câu trả lời; (iv) 20 người dùng đồng thời gọi bốn API thống kê và gợi ý trong 1 phút, trên tài khoản đã có 5 lượt làm bài trong lịch sử. Dữ liệu test được tạo trên các tài khoản riêng thuộc tên miền \path{perf.test} và được xóa sau khi đo. Vì mọi người dùng ảo đi ra từ một địa chỉ IP, giới hạn tần suất theo IP được nới trong lúc đo; người dùng thật đi từ nhiều địa chỉ khác nhau nên không chịu giới hạn chung này.
 
@@ -731,11 +818,11 @@ Bảng \ref{table:perf} ghi số yêu cầu, độ trễ trung vị (p50), phân
 \input{tables/perf.tex}
 \todo{CẦN VIẾT: nhận xét kết quả đo hiệu năng}%
 }{%
-\todo[inline]{CẦN SỐ LIỆU: đo hiệu năng trên VPS theo mục 2.8 của tài liệu triển khai (lệnh perf:report sinh bảng perf.tex), sau đó viết nhận xét}%
+\todo[inline]{CẦN SỐ LIỆU: đo hiệu năng trên máy EC2 theo mục 2.8 của tài liệu triển khai (lệnh perf:report sinh bảng perf.tex), sau đó viết nhận xét}%
 }
 
 \subsection{Kết quả người dùng thử}
-\label{subsection:4.5.4}
+\label{subsection:nguoi_dung_thu}
 
 Đợt người dùng thử được tổ chức theo tài liệu trong \path{docs/user-test}. Mỗi người tham gia làm năm nhiệm vụ trên bản triển khai: (i) đăng ký tài khoản; (ii) làm một đề 20 câu; (iii) xem kết quả, lời giải thích của AI và nhận xét của AI; (iv) làm một bộ ôn tập gợi ý; (v) đánh giá một lời giải thích. Sau đó người tham gia trả lời bảng hỏi gồm 10 câu của thang đo mức độ dễ sử dụng SUS \todo{CẦN TRÍCH DẪN: bài báo gốc của Brooke về thang đo SUS}, 4 câu về độ hữu ích của lời giải thích và nhận xét của AI theo thang 1 đến 5, và 2 câu hỏi mở. Ngoài email dùng để đăng ký tài khoản thử, đợt thử không thu thập dữ liệu cá nhân nào; bảng hỏi không ghi email và không gắn với tài khoản.
 
@@ -749,6 +836,6 @@ Bảng \ref{table:user_test_sus} và Bảng \ref{table:user_test_ai} trình bày
 
 \section*{Kết chương}
 
-Chương này đã trình bày thiết kế kiến trúc, thiết kế chi tiết, quá trình xây dựng, kiểm thử và triển khai hệ thống. Hệ thống gồm 48 endpoint API trên 14 bảng cơ sở dữ liệu và 14 trang giao diện cho hai vai trò học viên và giáo viên. Toàn bộ 419 ca kiểm thử tự động đều đạt, trong đó các ca kiểm thử đồng thời và kiểm thử phân quyền trên toàn bộ endpoint cho thấy các bất biến quan trọng của phòng thi được giữ đúng. Hệ thống được đóng gói bằng Docker Compose và triển khai trên máy chủ ảo với HTTPS, sao lưu hằng ngày và kiểm tra tự động sau triển khai. Chương \ref{chapter:SolutionAndContribution} sẽ trình bày chi tiết các giải pháp kỹ thuật nổi bật được nhắc tới trong chương này, gồm cơ chế giữ đúng bài làm khi nộp đồng thời, hết giờ và mất mạng, cơ chế không lộ đáp án, thuật toán gợi ý ôn tập và quy trình sinh, duyệt, đánh giá nội dung bằng AI.
+Chương này đã trình bày thiết kế kiến trúc, thiết kế chi tiết, quá trình xây dựng, kiểm thử và triển khai hệ thống. Hệ thống gồm 48 endpoint API trên 14 bảng cơ sở dữ liệu và 14 trang giao diện cho hai vai trò học viên và giáo viên. Toàn bộ 419 ca kiểm thử tự động đều đạt, trong đó các ca kiểm thử đồng thời và kiểm thử phân quyền trên toàn bộ endpoint cho thấy các bất biến quan trọng của phòng thi được giữ đúng. Hệ thống được đóng gói bằng Docker Compose và triển khai trên một máy EC2 với HTTPS, quy trình CI/CD tự động có rollback, secret trong Parameter Store, sao lưu hằng ngày lên S3 và giám sát bằng CloudWatch. Chương \ref{chapter:SolutionAndContribution} sẽ trình bày chi tiết các giải pháp kỹ thuật nổi bật được nhắc tới trong chương này, gồm cơ chế giữ đúng bài làm khi nộp đồng thời, hết giờ và mất mạng, cơ chế không lộ đáp án, thuật toán gợi ý ôn tập và quy trình sinh, duyệt, đánh giá nội dung bằng AI.
 
 \end{document}

@@ -1,0 +1,55 @@
+' Luồng CI/CD theo .github/workflows/ci.yml, .github/workflows/deploy.yml và deploy/remote-deploy.sh
+@startuml ci_cd
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+
+|Lập trình viên|
+start
+:Push lên master hoặc mở pull request;
+|GitHub Actions|
+fork
+  :backend: lint, kiểm tra kiểu,
+  migration và test trên PostgreSQL;
+fork again
+  :frontend: lint, kiểm tra kiểu, test;
+fork again
+  :docker: build image backend, frontend;
+  :security: npm audit, quét image bằng Trivy;
+end fork
+if (Có bước thất bại?) then (có)
+  :Báo lỗi trên commit hoặc pull request;
+  stop
+else (không)
+endif
+|Lập trình viên|
+:Gắn tag phiên bản v* và push
+(hoặc chạy deploy thủ công);
+|GitHub Actions|
+:Chạy lại toàn bộ CI (workflow_call);
+:Lấy thông tin xác thực tạm thời qua OIDC
+(role GitHubDeployRole);
+:Build image backend, frontend;
+|AWS|
+:ECR lưu image với tag phiên bản và tag sha;
+:SSM Run Command gửi lệnh tới máy EC2;
+|Máy EC2|
+:Checkout đúng commit, khóa flock;
+:fetch-env.sh đọc secret từ Parameter Store;
+:Kéo image, chạy migrate, khởi động lại service;
+if (Health check đạt?) then (đạt)
+  :Ghi lịch sử deploy, dọn image cũ;
+else (không đạt)
+  :Rollback về image của lần deploy trước;
+  |GitHub Actions|
+  :Báo deploy thất bại;
+  stop
+endif
+|GitHub Actions|
+:Smoke test qua HTTPS: trang chủ,
+/api/health, đăng nhập tài khoản thử;
+:Ghi tóm tắt phiên bản đã deploy;
+stop
+@enduml

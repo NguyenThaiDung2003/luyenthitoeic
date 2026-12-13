@@ -541,6 +541,7 @@ aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-bat
 - [ ] Sau lần deploy đầu tiên (C4): `curl -I http://$DOMAIN` trả 308 sang `https://`, `curl -I https://$DOMAIN` trả 200 với chứng chỉ hợp lệ.
 
 ## 9. Kiểm tra tổng thể sau khi dựng
+Sau lần deploy đầu tiên, chạy toàn bộ `docs/PRODUCTION_CHECKLIST.md`. Các mục dưới đây kiểm tra phần hạ tầng.
 - [ ] Từ máy cá nhân: `nc -vz -w 5 $EIP 22` và `nc -vz -w 5 $EIP 5432` đều thất bại (hết thời gian chờ); `nc -vz -w 5 $EIP 443` kết nối được sau khi Caddy chạy. Có `nmap` thì `nmap -Pn -p 22,80,443,3001,3002,5432 $EIP` chỉ thấy 80 và 443 mở.
 - [ ] IAM → **Access analyzer** (nếu bật) không báo role nào cho phép truy cập từ ngoài tài khoản, trừ `GitHubDeployRole` với nguồn là OIDC provider.
 - [ ] Billing → **Bills** sau vài ngày: chỉ có các dịch vụ trong mục "Chi phí dự kiến".

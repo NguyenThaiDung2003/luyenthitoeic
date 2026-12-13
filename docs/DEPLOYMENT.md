@@ -118,7 +118,9 @@ Thêm dòng sau (02:30 mỗi ngày, giữ 14 ngày, ghi log):
 - Trên EC2: sao lưu lên S3 bằng systemd timer, xem `docs/AWS_SETUP.md` mục 10.
 
 ### 2.6. Kiểm tra sau deploy
-Chạy smoke test từ máy chủ hoặc máy cá nhân:
+Trên EC2, dùng checklist và hai script chỉ đọc ở `docs/PRODUCTION_CHECKLIST.md`: `deploy/check-production.sh` (từ máy cá nhân) và `deploy/check-host.sh` (trên máy chủ).
+
+Trên VPS hoặc môi trường thử, có thể chạy thêm smoke test. Script này **ghi dữ liệu**: tạo học viên và lượt làm bài, nên không chạy trên production đang có người dùng thật.
 ```bash
 BASE_URL=https://<ten-mien> TEACHER_EMAIL=<email> TEACHER_PASSWORD=<mật khẩu> deploy/smoke-test.sh
 ```

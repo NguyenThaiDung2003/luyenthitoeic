@@ -1,5 +1,50 @@
 # Nhật ký phát triển
 
+## 2026-12-13: C6. Kiểm tra môi trường production
+
+**Đã làm**
+- `deploy/check-production.sh`, chạy từ máy cá nhân, chỉ đọc:
+  - (i) DNS so với `EXPECTED_IP`, chứng chỉ được tin cậy và còn hạn trên 14 ngày, TLS 1.1 bị từ chối, HTTP chuyển sang HTTPS;
+  - (iii) sáu header trên cả `/login` và `/api/health`;
+  - (iv) cổng 80, 443 mở; 22, 3001, 3002, 5432 đóng;
+  - (vi) các trang công khai, `/api/health`, API trả 401 khi chưa đăng nhập;
+  - (ii) và (vi) khi có tài khoản giáo viên: cờ cookie khi đăng nhập và đăng xuất, `/api/auth/me`, bốn API thống kê, ngân hàng câu hỏi, đề, đoạn văn;
+  - (v) gửi `AUTH_RATE_LIMIT + 3` lượt đăng nhập rỗng kèm `X-Forwarded-For` giả, phải có 429;
+  - `--login-probe`: gửi một lượt từ mạng khác để xác nhận bộ đếm tách theo IP.
+- `deploy/check-host.sh`, chạy trên EC2:
+  - `docker.service`, `toeic-backup.timer` ở trạng thái enabled và active;
+  - container đang chạy và healthy, restart policy `unless-stopped`, chỉ caddy publish cổng, `migrate` thoát với mã 0;
+  - số dòng 7 bảng đọc bằng phiên `psql` chỉ đọc; `--save` và `--compare` dùng cho lần khởi động lại.
+- `docs/PRODUCTION_CHECKLIST.md`: A chạy script, B luồng chính trên trình duyệt, C rate limit từ hai mạng, D reboot và stop/start EC2, kèm bảng ghi kết quả.
+- Sửa lỗi phát hiện khi chạy script: trang Next.js gửi `X-Powered-By: Next.js`. Thêm `-X-Powered-By` vào `deploy/Caddyfile`.
+- Liên kết tới checklist từ `docs/DEPLOYMENT.md` mục 2.6, `docs/AWS_SETUP.md` mục 9, `deploy/README.md` và `CLAUDE.md`. Ghi rõ `smoke-test.sh` ghi dữ liệu nên không chạy trên production có người dùng thật.
+
+**Quyết định**
+- Kiểm tra rate limit bằng thân `{}`: guard đếm lượt trước khi ValidationPipe trả 400, nên không có truy vấn CSDL. Cái giá là IP của người chạy script bị chặn ở `/api/auth` 1 phút.
+- Kiểm tra `X-Forwarded-For` giả không phát hiện được trường hợp mọi người dùng chung một bộ đếm (`TRUST_PROXY_HOPS` sai), nên giữ bước kiểm tra từ hai mạng thành bước làm tay, kèm `--login-probe` để làm nhanh.
+- Xóa `X-Powered-By` ở Caddy thay vì đặt `poweredByHeader: false` trong `next.config.ts`, để không sửa mã nguồn đã đóng băng và cùng chỗ với các header bảo mật khác.
+- Đăng ký, làm bài, giải thích, nhận xét AI và reboot đều ghi dữ liệu hoặc gây gián đoạn, nên để làm tay.
+
+**Kiểm tra**
+- `shellcheck` hai script: sạch. Tắt SC2016 và SC2034 cho cả file vì điều kiện của `check()` là chuỗi để `eval`, giống `smoke-test.sh`.
+- **Stack production build tại chỗ** (project `toeic-c6`, `DOMAIN=localhost`, `INSECURE=1`, nạp `data/sample-questions.json`):
+  - Lần đầu: 43 đạt, 3 lỗi.
+    - `localhost` trả `::1`: sửa bằng cách tra IP chỉ qua IPv4.
+    - Chứng chỉ nội bộ của Caddy có hạn 12 giờ: chuyển thành BỎ QUA khi `INSECURE=1`.
+    - `X-Powered-By` trên `/login`: sửa ở Caddyfile.
+  - Lần chạy lại: 45 đạt, 0 lỗi, 2 bỏ qua (chứng chỉ nội bộ).
+  - Bước (v) trả `400 400 400 400 429 …`. Ngay sau đó, `--login-probe` từ một container khác trong mạng compose (một IP khác) nhận 400, còn máy vừa chạy nhận 429.
+  - Cổng 5432 trên máy phát triển bị PostgreSQL cài sẵn của Windows chiếm, nên lần chạy đạt dùng `CLOSED_PORTS="22 3001 3002"`.
+- **Cố ý cấu hình sai** (mở cổng 3001, bỏ HSTS, Caddy `trusted_proxies private_ranges` cùng `TRUST_PROXY_HOPS=3`):
+  - script báo 4 lỗi: HSTS trên `/login`, TCP 3001, TCP 5432, và không có 429 vì XFF giả lách được, bước (v) trả 13 lần 400;
+  - `check-host.sh` báo backend publish cổng.
+- **`TRUST_PROXY_HOPS=0`**: script vẫn 0 lỗi, nhưng `--login-probe` từ IP khác nhận 429. Điều này xác nhận mục C phải làm tay.
+- **`check-host.sh`:**
+  - `--save` trước khi chạy script;
+  - sau năm lần chạy `check-production.sh`, một lần tạo lại container và một lần `SIGKILL` tiến trình backend (Docker tự bật lại, restarts=1), `--compare` khớp, `users` vẫn là 1 và `login_failures` vẫn 0;
+  - lệnh `DELETE` trong phiên chỉ đọc bị từ chối; `--compare` với file sai báo lỗi; tham số sai thoát mã 2.
+- Đã dọn project thử và image `:c6`. Chưa chạy trên EC2 hay tên miền thật; chưa thử reboot thật.
+
 ## 2026-12-13: C5. Sao lưu và giám sát trên EC2
 
 **Đã làm**

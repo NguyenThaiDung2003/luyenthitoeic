@@ -16,8 +16,10 @@
 		Referrer-Policy "strict-origin-when-cross-origin"
 		# Tắt các quyền thiết bị mà ứng dụng không dùng
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
-		# Ẩn tên và phiên bản máy chủ
+		# Ẩn tên và phiên bản máy chủ; Next.js mặc định gửi X-Powered-By: Next.js (phát hiện khi chạy check-production.sh).
+		# Lệnh xóa header khiến Caddy áp dụng khối này lúc ghi phản hồi, nên xóa được cả header do upstream gửi
 		-Server
+		-X-Powered-By
 	}
 
 	# Caddy ghi đè X-Forwarded-For bằng IP thật của client (không tin header do client gửi),

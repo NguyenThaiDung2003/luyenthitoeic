@@ -1,5 +1,7 @@
 # Hệ thống luyện thi TOEIC Reading có AI giải thích và gợi ý ôn tập
 
+[![CI](https://github.com/NguyenThaiDung2003/luyenthitoeic/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/NguyenThaiDung2003/luyenthitoeic/actions/workflows/ci.yml)
+
 Đồ án tốt nghiệp. Học viên làm đề TOEIC Reading (Part 5, 6, 7) có tính giờ, xem kết quả theo Part và chủ đề, đọc lời giải thích do AI sinh và giáo viên duyệt, nhận nhận xét sau bài và bộ câu ôn tập gợi ý theo chủ đề yếu. Giáo viên quản lý câu hỏi, đề thi, duyệt giải thích và xem thống kê.
 
 | Phần | Công nghệ |

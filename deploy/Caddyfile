@@ -1,12 +1,25 @@
 # Reverse proxy HTTPS trước frontend Next.js. Caddy tự xin và gia hạn chứng chỉ Let's Encrypt cho {$DOMAIN}
 # và tự chuyển HTTP sang HTTPS. Với DOMAIN=localhost, Caddy dùng chứng chỉ nội bộ để chạy thử.
 {$DOMAIN} {
-	encode zstd gzip
+	encode gzip
 
+	# Header bảo mật cơ bản. Next.js và helmet đã đặt một phần, đặt lại ở đây để mọi phản hồi
+	# (kể cả trang lỗi do Caddy sinh ra) đều có. Lệnh header ghi đè giá trị nên không tạo header trùng.
 	header {
 		# Trình duyệt chỉ dùng HTTPS cho tên miền này trong một năm
 		Strict-Transport-Security "max-age=31536000"
+		# Không đoán kiểu nội dung, chống chạy nhầm file tải lên thành script
+		X-Content-Type-Options "nosniff"
+		# Không cho nhúng trang vào iframe của trang khác (chống clickjacking)
+		X-Frame-Options "DENY"
+		# Chỉ gửi nguồn (không gửi đường dẫn đầy đủ) khi chuyển sang trang khác tên miền
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Tắt các quyền thiết bị mà ứng dụng không dùng
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# Ẩn tên và phiên bản máy chủ; Next.js mặc định gửi X-Powered-By: Next.js (phát hiện khi chạy check-production.sh).
+		# Lệnh xóa header khiến Caddy áp dụng khối này lúc ghi phản hồi, nên xóa được cả header do upstream gửi
 		-Server
+		-X-Powered-By
 	}
 
 	# Caddy ghi đè X-Forwarded-For bằng IP thật của client (không tin header do client gửi),

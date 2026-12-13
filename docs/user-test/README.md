@@ -22,7 +22,7 @@ Bộ tài liệu để tổ chức buổi dùng thử trên bản đã deploy v�
 2. Giáo viên tạo đề **"Đề thử nghiệm"** 20 câu ở mục "Tạo đề & Đề thi" và công bố đề.
 3. Ngân hàng có đủ câu **ngoài** đề thử nghiệm ở các chủ đề của đề (nên ít nhất 20 câu mỗi chủ đề), để nhiệm vụ 4 tạo được bộ ôn tập.
 4. Lời giải thích AI của 20 câu trong đề đã được tạo và duyệt ở mục "Duyệt giải thích AI" (hoặc nạp bằng `import:bank`), để nhiệm vụ 3 không phải chờ AI sinh và không phụ thuộc hạn mức Gemini. Kiểm tra `GEMINI_API_KEY` còn hạn mức cho phần "Nhận xét của AI": mỗi lượt nộp (đề thử nghiệm và bộ ôn tập) gọi AI một lần. Khi lỗi hoặc hết hạn mức, trang kết quả hiện "Nhận xét tự động từ thống kê" thay vì nhận xét AI; ghi lại trường hợp này vì nó ảnh hưởng câu A3, A4.
-5. Nới giới hạn đăng nhập/đăng ký theo IP nếu nhiều người dùng chung một mạng Wi-Fi (cùng IP công khai): trong `.env.prod` tăng `AUTH_RATE_LIMIT` và `GLOBAL_RATE_LIMIT` trong buổi thử, rồi trả lại sau. Các biến này được mô tả ở DEPLOYMENT.md.
+5. Nới giới hạn đăng nhập/đăng ký theo IP nếu nhiều người dùng chung một mạng Wi-Fi (cùng IP công khai): trong `.env.production` tăng `AUTH_RATE_LIMIT` và `GLOBAL_RATE_LIMIT` trong buổi thử, rồi trả lại sau. Các biến này được mô tả ở DEPLOYMENT.md.
 6. Tạo Google Form theo [bang-hoi.md](bang-hoi.md); tự điền thử một phiếu, xuất CSV và chạy script (bên dưới) để chắc các cột được nhận đúng, rồi xóa phiếu thử trong form.
 7. In hoặc chuẩn bị bản gửi: hướng dẫn cho người tham gia, phần nhiệm vụ, phiếu quan sát.
 8. Ghi lại thời điểm bắt đầu đợt thử (để xóa tài khoản thử sau này).

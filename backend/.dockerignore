@@ -1,6 +1,11 @@
 node_modules
 dist
 test
+coverage
+.git
+*.md
+Dockerfile
+.dockerignore
 .env
 .env.*
 !.env.example

@@ -8,9 +8,12 @@ build/
 coverage/
 
 # Biến môi trường và khóa API
+# Policy AWS đã điền số tài khoản, ID máy (docs/AWS_SETUP.md)
+deploy/aws/filled/
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # Log
 *.log

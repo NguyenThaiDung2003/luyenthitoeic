@@ -18,6 +18,7 @@ Hệ thống luyện thi TOEIC Reading có AI giải thích và gợi ý ôn t�
 | `docs/ARCHITECTURE.md`, `docs/openapi.yaml` | Dữ liệu, API, quyết định kỹ thuật |
 | `docs/SECURITY_REVIEW.md` | Kết quả rà soát và lỗi còn mở |
 | `docs/DEPLOYMENT.md` | Triển khai, sao lưu, checklist |
+| `docs/AWS_SETUP.md`, `docs/PRODUCTION_CHECKLIST.md` | Dựng hạ tầng AWS, kiểm tra production |
 
 ## Cấu trúc repo
 | Thư mục | Vai trò |

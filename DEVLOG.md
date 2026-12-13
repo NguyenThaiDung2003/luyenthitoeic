@@ -1,5 +1,278 @@
 # Nhật ký phát triển
 
+## 2026-12-13: C7. Sơ đồ triển khai, CI/CD và mục 4.5 của báo cáo
+
+**Đã làm**
+- `report/Hinhve/trien_khai.puml` vẽ lại cho AWS:
+  - trình duyệt, DNS tới Elastic IP;
+  - máy EC2 `t3.small` (security group chỉ mở 80, 443) chạy Compose gồm caddy, frontend, backend, postgres, migrate; systemd timer sao lưu; script deploy;
+  - ECR, SSM Parameter Store, S3, CloudWatch; Gemini; GitHub Actions.
+  
+  Ghi chú `TRUST_PROXY_HOPS=2` và Session Manager đặt ở chú thích (legend).
+- `report/Hinhve/ci_cd.puml` mới: activity diagram 4 làn (Lập trình viên, GitHub Actions, AWS, Máy EC2), đi từ push qua CI bốn job, tag `v*`, OIDC, ECR, SSM Run Command, `remote-deploy.sh` (health check, rollback) tới smoke test.
+- Viết lại mục 4.5 trong `4_Ket_qua_thuc_nghiem.tex`:
+  - 4.5.1 Mô hình triển khai: Bảng 4.10 điền cấu hình từ `docs/AWS_SETUP.md`;
+  - 4.5.2 CI/CD: Bảng 4.11 các bước kiểm tra tự động;
+  - 4.5.3 Quản lý secret, sao lưu và giám sát: có bảy nhóm kiểm tra của C6;
+  - 4.5.4 Lựa chọn kiến trúc triển khai: Bảng 4.12 so sánh định tính với ECS Fargate kèm RDS, nêu đánh đổi và hướng mở rộng.
+  
+  Phần đo hiệu năng và người dùng thử giữ nguyên, thành 4.5.5 và 4.5.6. Sửa kết chương.
+- Nhãn `subsection:4.5.3` và `4.5.4` đổi thành `subsection:hieu_nang` và `subsection:nguoi_dung_thu`, sửa `\ref` ở chương 5 và 6. Chương 1 và 6 cập nhật câu về triển khai; chương 6.2 thêm hướng chuyển sang ECS Fargate và RDS.
+
+**Quyết định**
+- Không ghi giá AWS nào, giống `AWS_SETUP.md`. Chi phí thực tế, thời gian deploy và rollback để `\todo{CẦN SỐ LIỆU}`. Nguồn về Fargate, RDS và bảng giá để `\todo{CẦN TRÍCH DẪN}`.
+- Bảng 4.10 ghi cấu hình do tài liệu dựng hạ tầng quy định, kèm `\todo` xác nhận khi đã dựng máy thật, vì máy chưa được tạo.
+- Hướng mở rộng nêu rõ hai việc phải làm khi chạy nhiều task:
+  - bộ đếm rate limit đang nằm trong bộ nhớ từng tiến trình, phải chuyển sang kho dùng chung;
+  - `TRUST_PROXY_HOPS` phải đặt lại theo load balancer.
+
+**Kiểm tra**
+- Render hai PNG bằng `plantuml/plantuml`, xem bằng mắt: chữ tiếng Việt đúng, không có đường cắt ngang hình.
+- Đối chiếu nội dung với repo: lint backend là oxlint, frontend là ESLint; test bằng Vitest; giới hạn bộ nhớ 512/384/384/384/128 MB; health check 10 lần cách nhau 6 giây; giữ 3 image; `SEED_TEACHER_EMAIL` là String.
+- `latexmk -pdf DoAn.tex`: không lỗi, không có tham chiếu chưa định nghĩa hay nhãn trùng. Một overfull hbox nằm ở danh sách `\todo` tự sinh.
+- `\todo` của chương 4 tăng từ 7 lên 11: thời gian deploy, chi phí, hai trích dẫn AWS. Cả báo cáo còn 60 mục.
+
+## 2026-12-13: C6. Kiểm tra môi trường production
+
+**Đã làm**
+- `deploy/check-production.sh`, chạy từ máy cá nhân, chỉ đọc:
+  - (i) DNS so với `EXPECTED_IP`, chứng chỉ được tin cậy và còn hạn trên 14 ngày, TLS 1.1 bị từ chối, HTTP chuyển sang HTTPS;
+  - (iii) sáu header trên cả `/login` và `/api/health`;
+  - (iv) cổng 80, 443 mở; 22, 3001, 3002, 5432 đóng;
+  - (vi) các trang công khai, `/api/health`, API trả 401 khi chưa đăng nhập;
+  - (ii) và (vi) khi có tài khoản giáo viên: cờ cookie khi đăng nhập và đăng xuất, `/api/auth/me`, bốn API thống kê, ngân hàng câu hỏi, đề, đoạn văn;
+  - (v) gửi `AUTH_RATE_LIMIT + 3` lượt đăng nhập rỗng kèm `X-Forwarded-For` giả, phải có 429;
+  - `--login-probe`: gửi một lượt từ mạng khác để xác nhận bộ đếm tách theo IP.
+- `deploy/check-host.sh`, chạy trên EC2:
+  - `docker.service`, `toeic-backup.timer` ở trạng thái enabled và active;
+  - container đang chạy và healthy, restart policy `unless-stopped`, chỉ caddy publish cổng, `migrate` thoát với mã 0;
+  - số dòng 7 bảng đọc bằng phiên `psql` chỉ đọc; `--save` và `--compare` dùng cho lần khởi động lại.
+- `docs/PRODUCTION_CHECKLIST.md`: A chạy script, B luồng chính trên trình duyệt, C rate limit từ hai mạng, D reboot và stop/start EC2, kèm bảng ghi kết quả.
+- Sửa lỗi phát hiện khi chạy script: trang Next.js gửi `X-Powered-By: Next.js`. Thêm `-X-Powered-By` vào `deploy/Caddyfile`.
+- Liên kết tới checklist từ `docs/DEPLOYMENT.md` mục 2.6, `docs/AWS_SETUP.md` mục 9, `deploy/README.md` và `CLAUDE.md`. Ghi rõ `smoke-test.sh` ghi dữ liệu nên không chạy trên production có người dùng thật.
+
+**Quyết định**
+- Kiểm tra rate limit bằng thân `{}`: guard đếm lượt trước khi ValidationPipe trả 400, nên không có truy vấn CSDL. Cái giá là IP của người chạy script bị chặn ở `/api/auth` 1 phút.
+- Kiểm tra `X-Forwarded-For` giả không phát hiện được trường hợp mọi người dùng chung một bộ đếm (`TRUST_PROXY_HOPS` sai), nên giữ bước kiểm tra từ hai mạng thành bước làm tay, kèm `--login-probe` để làm nhanh.
+- Xóa `X-Powered-By` ở Caddy thay vì đặt `poweredByHeader: false` trong `next.config.ts`, để không sửa mã nguồn đã đóng băng và cùng chỗ với các header bảo mật khác.
+- Đăng ký, làm bài, giải thích, nhận xét AI và reboot đều ghi dữ liệu hoặc gây gián đoạn, nên để làm tay.
+
+**Kiểm tra**
+- `shellcheck` hai script: sạch. Tắt SC2016 và SC2034 cho cả file vì điều kiện của `check()` là chuỗi để `eval`, giống `smoke-test.sh`.
+- **Stack production build tại chỗ** (project `toeic-c6`, `DOMAIN=localhost`, `INSECURE=1`, nạp `data/sample-questions.json`):
+  - Lần đầu: 43 đạt, 3 lỗi.
+    - `localhost` trả `::1`: sửa bằng cách tra IP chỉ qua IPv4.
+    - Chứng chỉ nội bộ của Caddy có hạn 12 giờ: chuyển thành BỎ QUA khi `INSECURE=1`.
+    - `X-Powered-By` trên `/login`: sửa ở Caddyfile.
+  - Lần chạy lại: 45 đạt, 0 lỗi, 2 bỏ qua (chứng chỉ nội bộ).
+  - Bước (v) trả `400 400 400 400 429 …`. Ngay sau đó, `--login-probe` từ một container khác trong mạng compose (một IP khác) nhận 400, còn máy vừa chạy nhận 429.
+  - Cổng 5432 trên máy phát triển bị PostgreSQL cài sẵn của Windows chiếm, nên lần chạy đạt dùng `CLOSED_PORTS="22 3001 3002"`.
+- **Cố ý cấu hình sai** (mở cổng 3001, bỏ HSTS, Caddy `trusted_proxies private_ranges` cùng `TRUST_PROXY_HOPS=3`):
+  - script báo 4 lỗi: HSTS trên `/login`, TCP 3001, TCP 5432, và không có 429 vì XFF giả lách được, bước (v) trả 13 lần 400;
+  - `check-host.sh` báo backend publish cổng.
+- **`TRUST_PROXY_HOPS=0`**: script vẫn 0 lỗi, nhưng `--login-probe` từ IP khác nhận 429. Điều này xác nhận mục C phải làm tay.
+- **`check-host.sh`:**
+  - `--save` trước khi chạy script;
+  - sau năm lần chạy `check-production.sh`, một lần tạo lại container và một lần `SIGKILL` tiến trình backend (Docker tự bật lại, restarts=1), `--compare` khớp, `users` vẫn là 1 và `login_failures` vẫn 0;
+  - lệnh `DELETE` trong phiên chỉ đọc bị từ chối; `--compare` với file sai báo lỗi; tham số sai thoát mã 2.
+- Đã dọn project thử và image `:c6`. Chưa chạy trên EC2 hay tên miền thật; chưa thử reboot thật.
+
+## 2026-12-13: C5. Sao lưu và giám sát trên EC2
+
+**Đã làm**
+- `deploy/backup-db.sh` đổi thành `deploy/backup.sh`:
+  - `pg_dump` định dạng custom, nén gzip mức 6; kiểm tra bằng `pg_restore --list`;
+  - nếu có `BACKUP_BUCKET` thì đẩy lên `s3://<bucket>/db/` (SSE-S3), rồi `head-object` so kích thước, khác thì báo lỗi;
+  - bản trên máy giữ `KEEP_DAYS` ngày.
+- `deploy/restore-db.sh` đổi thành `deploy/restore.sh`:
+  - nhận file trên máy hoặc `s3://...`;
+  - `--target-db` khôi phục vào CSDL tạm, không đụng backend và CSDL thật, rồi in số dòng 5 bảng chính bên cạnh số dòng của CSDL thật; `--drop-after` xóa CSDL tạm sau đó; từ chối nếu CSDL tạm đã tồn tại;
+  - không có `--target-db` thì giữ luồng ghi đè cũ.
+- `deploy/systemd/toeic-backup.service` (oneshot, `KEEP_DAYS=3`) và `toeic-backup.timer` (02:30 giờ Việt Nam, `Persistent=true`, lùi ngẫu nhiên tối đa 10 phút).
+- `deploy/aws/`:
+  - `s3-lifecycle.json`: xóa `db/` sau 14 ngày, huỷ multipart dở dang sau 1 ngày;
+  - `s3-bucket-policy.json`: từ chối kết nối không dùng TLS;
+  - `docker-daemon-awslogs.json`: log driver `awslogs`, group `/toeic/prod`, stream theo tên container, chế độ `non-blocking`;
+  - `ec2-policy.json` thêm `logs:CreateLogStream`, `logs:PutLogEvents` trên `/toeic/prod`.
+- `docs/AWS_SETUP.md`:
+  - mục 10: tạo bucket, chạy thử, systemd timer, thử khôi phục vào CSDL tạm;
+  - mục 11: log group giữ 7 ngày, chuyển Docker sang awslogs;
+  - mục 12: SNS `toeic-alerts`, alarm CPU trên 80% trong 10 phút, alarm kiểm tra trạng thái thất bại kèm `ec2:recover`.
+  
+  Mỗi mục có Console, CLI và checklist. Cũng cập nhật bảng file, mục 3, Chi phí, Dọn dẹp, và đồng bộ lại cả 8 khối JSON với file nguồn.
+- `docs/DEPLOYMENT.md`: đổi tên script; thêm cách khôi phục thử vào CSDL tạm.
+
+**Quyết định**
+- Đặt `awslogs` làm log driver mặc định của Docker daemon trên EC2, thay vì khai trong compose: máy phát triển và CI không cần AWS, file compose giữ nguyên. Log group tạo sẵn nên role không cần quyền tạo log group.
+- Alarm CPU dùng chu kỳ 300 giây vì giám sát cơ bản miễn phí chỉ có số liệu 5 phút một lần.
+- Alarm trạng thái tính dữ liệu thiếu là lỗi, để phát hiện cả khi máy dừng hẳn. Hệ quả: dừng máy có kế hoạch cũng có email.
+- Không bật versioning cho bucket: khi có versioning, lifecycle chỉ đặt delete marker.
+- Dùng systemd timer thay cho cron: xem được trạng thái lần chạy gần nhất và có chạy bù.
+- Báo cáo §4.5 còn nhắc `backup-db.sh`; để C7 viết lại cả mục.
+
+**Kiểm tra**
+- shellcheck không báo lỗi `backup.sh`, `restore.sh`; 8 file JSON trong `deploy/aws/` và 8 khối JSON trong tài liệu hợp lệ; mọi lệnh `aws` (trừ IAM, Budgets, Route 53) có `--region`.
+- `systemd-analyze verify` cho hai unit trong `ubuntu:26.04` không có lỗi nào ngoài hai cảnh báo do môi trường thử: quyền thực thi do mount từ Windows, và container không có `docker.service`. `systemd-analyze calendar` cho 19:30 UTC, tức 02:30 giờ Việt Nam.
+- Chạy thật trên máy local (project `toeic`: postgres, migrate, backend; nạp 10 câu mẫu; lệnh `aws` giả lưu "S3" vào thư mục):
+  - `backup.sh` tạo bản 35.886 byte và đẩy lên, kích thước khớp;
+  - `head-object` trả sai kích thước thì thoát 1;
+  - `restore.sh s3://... --target-db toeic_restore_test --drop-after`: số dòng 5 bảng khớp (users 1, questions 10, ...), CSDL tạm bị xóa;
+  - CSDL tạm đã tồn tại thì từ chối;
+  - xóa 3 câu hỏi (còn 7) rồi `restore.sh s3://... --yes`: trở lại 10 câu, backend healthy;
+  - tham số sai thoát 2.
+- Đã dọn project thử, xóa image thử và file môi trường thử.
+- Chưa chạy trên AWS thật: S3 thật, awslogs, SNS và alarm chỉ được kiểm tra cú pháp.
+
+## 2026-12-13: C4. CD tự động deploy lên EC2
+
+**Đã làm**
+- `.github/workflows/deploy.yml`: chạy khi push tag `v*` hoặc chạy tay. Các job:
+  - Job `ci` gọi lại `ci.yml` qua `workflow_call` trên đúng commit sẽ deploy; job `deploy` chỉ chạy khi job này đạt.
+  - Job `deploy`:
+    - chạy trong environment `production` (để bật duyệt tay), quyền `id-token: write`, `contents: read`;
+    - đăng nhập AWS bằng OIDC (`configure-aws-credentials@v6`, role trong secret `AWS_DEPLOY_ROLE_ARN`);
+    - build cho `linux/$ARCH` (QEMU khi `arm64`), đẩy lên ECR với hai tag (tag git hoặc `sha-<7 ký tự>`, và commit SHA), có cache `gha`;
+    - `ssm send-command` (`AWS-RunShellScript`) tới `EC2_INSTANCE_ID`: đưa `/opt/toeic` về đúng commit rồi chạy `remote-deploy.sh`;
+    - chờ kết quả bằng `get-command-invocation`, in stdout và stderr của máy, đánh dấu thất bại nếu trạng thái khác `Success`;
+    - smoke test HTTPS: trang chủ 200, `/api/health` 200, đăng nhập tài khoản thử nghiệm;
+    - ghi tóm tắt.
+  - `concurrency` `deploy-production`, không huỷ lần đang chạy.
+- `.github/workflows/ci.yml`: thêm trigger `workflow_call`.
+- `deploy/remote-deploy.sh`: các bước (i)–(viii) theo spec, thêm khóa `flock`, log ở `/var/log/toeic-deploy.log`, trạng thái ở `/var/lib/toeic/`.
+  - Kiểm tra sức khỏe gọi `/api/health` từ trong container frontend, đi qua Next.js, backend và CSDL, không phụ thuộc DNS hay chứng chỉ.
+  - Khi lỗi: in log, quay về tag và commit cũ, kiểm tra lại, trả lỗi.
+  - Thân script nằm trong hàm `main`, nên việc `git checkout` đổi chính file script lúc quay lại không làm script chạy sai.
+- `deploy/README.md`: environment, secret, biến (kèm lệnh `gh`), tài khoản smoke test, cách deploy, ba cách quay lại bản cũ, rủi ro còn lại (migration không quay lại được, gián đoạn ngắn, kiểm tra sức khỏe còn nông, smoke test lỗi không tự quay lại, phụ thuộc SSM, ...).
+- `docs/AWS_SETUP.md` mục 7.3 trỏ sang `deploy/README.md`.
+
+**Quyết định**
+- Gọi lại CI bằng `workflow_call` thay vì dò kết quả CI cũ, vì một tag có thể trỏ vào commit chưa từng chạy CI.
+- Dọn image theo lịch sử deploy trên máy, không theo `CreatedAt`. Lần chạy thử thứ hai cho thấy image build lại từ cùng nội dung mang cùng thời điểm tạo, nên sắp theo thời gian không phân biệt được bản nào mới hơn.
+- `ECR_REGISTRY=local` bỏ qua đăng nhập và kéo image. Chế độ này chỉ để chạy thử, và script ghi rõ ra log.
+- Giữ `keep-awake.yml` cho bản demo cũ trên Render; README ghi chú xóa sau khi chuyển hẳn sang EC2.
+
+**Kiểm tra**
+- actionlint không báo lỗi `ci.yml` và `deploy.yml`; shellcheck không báo lỗi `remote-deploy.sh`.
+- Logic chọn tag image và JSON `send-command` chạy riêng bằng bash và jq trong `ubuntu:26.04`:
+  - `v1.1.0` cho ra `v1.1.0`;
+  - nhánh `master` cho ra `sha-3d9f912`;
+  - `v1/bad` bị từ chối.
+- `remote-deploy.sh` chạy thật trong "máy EC2 giả" (container `docker:dind`, Compose v5.8.1, lệnh `aws` giả, `ECR_REGISTRY=local`): 19/19 kiểm tra đạt.
+  - (a) Deploy đầu `t1`: thoát 0, health đạt, container `migrate run` được dọn.
+  - (b) `t2` có backend thoát ngay: health thử đủ 10 lần (khoảng 55 giây), tự quay về `t1` và commit cũ, ứng dụng healthy lại, thoát 1. Từ lúc bắt đầu tới khi quay về xong mất khoảng 1 phút 36 giây.
+  - (c) Deploy `t3`, `t4`, `t5`: mỗi repository chỉ còn `t3 t4 t5`.
+  - (d) Hai lần deploy chạy cùng lúc: lần sau bị khóa `flock` từ chối.
+  - (e) Tag không hợp lệ bị từ chối.
+- Lần chạy thử đầu phát hiện `docker compose run` không có cờ `--no-build`; đã sửa. Các lỗi khác ở lần chạy thử thứ hai và thứ ba nằm ở kịch bản thử, đã sửa kịch bản.
+- Đã xóa container, volume và image dùng để thử.
+- Chưa chạy workflow thật vì chưa có hạ tầng AWS và secret; không push tag nào.
+
+## 2026-12-13: C3. Hướng dẫn dựng hạ tầng AWS
+
+**Đã làm**
+- `docs/AWS_SETUP.md`: hướng dẫn từng bước, mỗi bước có cả cách làm trên Console lẫn lệnh AWS CLI, kèm checklist sau mỗi bước. Nội dung:
+  - tài khoản: MFA cho root, nhóm `Admins` và user `toeic-admin`, hai Budgets 5 và 10 USD (cảnh báo cả chi phí thực tế lẫn dự báo);
+  - ECR `tp-backend`, `tp-frontend`: `scanOnPush`, lifecycle giữ 10 image;
+  - role EC2 kèm instance profile;
+  - EC2 `t3.small` chạy Ubuntu 26.04 LTS: security group chỉ mở TCP 80, 443; Elastic IP; Session Manager;
+  - secret trong SSM Parameter Store;
+  - OIDC cho GitHub Actions và environment `production`;
+  - DNS, kiểm tra tổng thể, chi phí dự kiến (không ghi giá), thứ tự dọn dẹp.
+  
+  Các mục S3 và CloudWatch để chỗ cho C5.
+- `deploy/aws/`: `ecr-lifecycle.json`, `ec2-trust.json`, `ec2-policy.json`, `github-trust.json`, `github-deploy-policy.json`, `user-data.sh`. JSON in trong tài liệu được chèn tự động từ các file này nên hai nơi luôn khớp nhau.
+- `deploy/fetch-env.sh`: đọc `/toeic/prod/*` (giải mã SecureString), ghi `.env.production` với quyền 600:
+  - ghi ra file tạm trước, kiểm tra đủ biến bắt buộc, rồi mới thay file cũ;
+  - bọc giá trị trong nháy đơn; từ chối giá trị có nháy đơn hoặc nhiều dòng;
+  - giữ hoặc nhận `IMAGE_TAG`;
+  - không in giá trị nào ra màn hình.
+- `.gitignore` thêm `deploy/aws/filled/`, nơi chứa policy đã điền số tài khoản. `DEPLOYMENT.md` thêm dòng trỏ sang `AWS_SETUP.md`.
+
+**Quyết định**
+- Quyền tối thiểu:
+  - Role EC2 chỉ kéo image từ hai repository, chỉ đọc `/toeic/prod`, và trên S3 chỉ được ghi, đọc, liệt kê trong tiền tố `db/`, không có quyền xóa. Bản cũ do lifecycle của bucket xóa, nên máy bị chiếm quyền cũng không xóa được bản sao lưu.
+  - `GitHubDeployRole` chỉ đẩy image lên hai repository và chỉ gửi `AWS-RunShellScript` tới đúng một máy.
+  - `ecr:GetAuthorizationToken`, `ssm:GetCommandInvocation`, `ssm:ListCommandInvocations` dùng resource `*`, vì các API này không hỗ trợ giới hạn theo resource.
+- Trust policy OIDC nhận ba dạng `sub`: nhánh `master`, tag `v*`, environment `production`. Khi job có environment, GitHub ghi `sub` theo environment chứ không theo ref. Vì vậy giới hạn "chỉ master hoặc tag `v*`" đặt thêm ở rule của environment trên GitHub (có lệnh `gh api` tương đương).
+- File đích của `fetch-env.sh` là `.env.production`, không phải `.env` như spec, cho khớp với C2 và các script sao lưu.
+- `CpuCredits=standard` để t3 không phát sinh phí CPU vượt mức; bắt buộc IMDSv2; không gắn key pair.
+- User data tạo swap 2 GB và giới hạn kích thước log của Docker.
+- Tag ECR để MUTABLE để chạy lại deploy cho cùng một tag vẫn đẩy được image.
+- Ubuntu 26.04 LTS: đã kiểm tra `download.docker.com` có kho `resolute` và danh sách LTS của Ubuntu.
+- Không viết Terraform: spec để tùy chọn và chưa được yêu cầu.
+
+**Kiểm tra**
+- Không chạy lệnh AWS nào.
+- Năm file JSON và năm khối JSON trong tài liệu hợp lệ. Mọi lệnh `aws ec2/ecr/ssm` trong tài liệu đều có `--region`. Hàm `fill` điền đủ chỗ trống, không còn `<...>`.
+- shellcheck (Docker `koalaman/shellcheck:stable`) không báo lỗi `fetch-env.sh` và `user-data.sh`, sau khi sửa một cảnh báo SC2337.
+- `fetch-env.sh` với lệnh `aws` giả trong container `ubuntu:26.04`: 14/14 kịch bản đạt, gồm quyền 600, giữ IMAGE_TAG, giữ nguyên ký tự đặc biệt, báo thiếu biến, file cũ không đổi khi lỗi, không còn file tạm, từ chối giá trị nhiều dòng, nháy đơn và IMAGE_TAG không hợp lệ, không in secret. `docker compose config` đọc file sinh ra đúng, kể cả mật khẩu chứa `$`, dấu cách, `#`, `&`.
+- `user-data.sh` chạy thật trong container `ubuntu:26.04`; các lệnh `systemctl`, `swapon`, `mkswap`, `fallocate` được thay bằng lệnh giả. Kết quả: cài được Docker 29.10.2, Compose v5.8.1, aws-cli 2.43.7, clone được repo, ghi `daemon.json`; chạy lần hai thành công, không thêm dòng swap trùng vào `/etc/fstab`. Chưa chạy trên một máy EC2 thật.
+
+## 2026-12-13: C2. Cấu hình production cho EC2 chạy docker compose
+
+**Đã làm**
+- `backend/Dockerfile`, `frontend/Dockerfile`: thêm `HEALTHCHECK` bằng `fetch` của Node (image slim không có curl). Backend gọi `/api/health`, có kiểm tra CSDL; frontend gọi `/login`, không phụ thuộc backend. Vẫn multi-stage, chạy bằng người dùng `node`.
+- `.dockerignore` của hai phía: thêm `coverage`, `.git`, `*.md`, `Dockerfile`; frontend loại thêm file test và `vitest.config.*` (vì dùng `COPY . .`).
+- `docker-compose.prod.yml`:
+  - `name: toeic`;
+  - image `${ECR_REGISTRY}/tp-backend:${IMAGE_TAG}` và `tp-frontend`, khối `build` chỉ giữ để chạy local;
+  - thứ tự khởi động: postgres healthy → migrate thoát 0 → backend healthy → frontend healthy → caddy;
+  - `restart: unless-stopped` cho mọi service trừ `migrate`;
+  - giới hạn bộ nhớ: 512/384/384/384/128 MB;
+  - `NODE_OPTIONS=--max-old-space-size=256`;
+  - `DATABASE_URL` lấy từ biến;
+  - chỉ caddy mở 80, 443.
+- `deploy/Caddyfile`: thêm `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` bên cạnh HSTS; nén gzip; bỏ header `Server`.
+- `deploy/env.prod.example` → `deploy/.env.production.example`: liệt kê mọi biến kể cả `ECR_REGISTRY`, `IMAGE_TAG`, `DATABASE_URL`. `.gitignore` thêm ngoại lệ cho file mẫu này.
+- `backup-db.sh`, `restore-db.sh`, `docs/DEPLOYMENT.md`, `docs/user-test/README.md`: đổi tên file môi trường thành `.env.production`. DEPLOYMENT.md thêm nguồn image, thứ tự khởi động, giới hạn bộ nhớ và giải thích chi tiết `TRUST_PROXY_HOPS`.
+
+**Quyết định**
+- `TRUST_PROXY_HOPS=2`, đối chiếu với code. Chuỗi proxy:
+  1. Caddy ghi đè `X-Forwarded-For` bằng IP client.
+  2. Rewrite của Next.js nối IP của Caddy vào.
+  3. Backend nhận kết nối từ IP của container frontend.
+
+  `configure-app.ts` đặt `trust proxy` theo biến này, nên Express bỏ 2 bước bên phải và lấy được IP client.
+- Giữ seed trong `migrate` để tạo tài khoản giáo viên đầu tiên; seed không đổi mật khẩu của tài khoản đã có.
+- Giữ cổng 443/udp cho HTTP/3. Nếu tường lửa chỉ mở TCP thì trình duyệt tự dùng HTTP/2.
+
+**Kiểm tra** (máy phát triển, `DOMAIN=localhost`, `ECR_REGISTRY=local`; file môi trường thử dùng mật khẩu ngẫu nhiên, đã xóa sau khi chạy)
+- `docker compose config` hợp lệ; build hai image thành công.
+- Image chạy bằng user `node`, có healthcheck, không chứa `.env`, `coverage`, file test hay `*.md`.
+- `up -d --no-build`: migrate thoát 0; backend và frontend healthy; chỉ caddy có cổng ra ngoài. `docker stats` cho thấy giới hạn đúng: caddy 17/128 MiB, frontend 53/384, backend 99/384, postgres 69/512.
+- HTTP trả 308 sang HTTPS; đủ 5 header bảo mật, không có header `Server`; trang và file JS nén gzip.
+- `deploy/smoke-test.sh`: 20 đạt, 0 lỗi. Trước đó đã nạp `data/sample-questions.json` và tạo, xuất bản một đề qua API giáo viên.
+- Giới hạn tốc độ theo IP:
+  - 14 lần đăng nhập sai, mỗi lần một `X-Forwarded-For` giả khác nhau: từ lần thứ 9 nhận 429 (tính cả 2 lần đăng nhập trước đó, đủ hạn mức 10/phút), nên header giả không qua mặt được giới hạn;
+  - cùng lúc đó, một client khác (container trong mạng compose) vẫn nhận 401 bình thường, nên giới hạn tính theo IP thật của client chứ không theo IP của Caddy.
+- Dọn dẹp: `down -v` cho project `toeic`, xóa image thử. Volume dev `luyenthitoeic_postgres-data` không bị đụng tới.
+- Mã ứng dụng không đổi nên không chạy lại test; kết quả test ở mục C1 vẫn đúng.
+
+## 2026-12-12: C1. CI chạy mỗi khi đẩy code
+
+**Đã làm**
+- Viết lại `.github/workflows/ci.yml` thành bốn job, chạy khi có pull request và khi push lên `master`:
+  - `backend`: lint, typecheck (`tsc --noEmit`), `prisma migrate deploy` lên CSDL test `toeic_test` (service container `postgres:18-alpine`), `npm run test:cov`, tải `coverage/` lên làm artifact.
+  - `frontend`: lint, typecheck (`next typegen` rồi `tsc --noEmit`), `npm run test:cov`, tải lên độ phủ.
+  - `docker`: build image backend và frontend bằng buildx, có cache `gha`, `push: false`; lưu image ra file tar cho job sau.
+  - `security` (chạy sau `docker`): `npm audit --omit=dev --audit-level=high` cho hai phía; Trivy quét hai image, chỉ lỗi mức CRITICAL làm job thất bại, bỏ qua lỗi chưa có bản vá.
+- Có `concurrency` huỷ lần chạy cũ trên cùng nhánh, mỗi job có `timeout-minutes`, `permissions: contents: read`, không dùng secret.
+- `backend/package.json`: thêm `overrides` để `effect` lên `^3.22.1` (cài được 3.22.6). `prisma@7.10.1` → `@prisma/config` ghim `effect@3.20.0`, bản có lỗi ReDoS mức high, làm `npm audit` thất bại. Lockfile chỉ đổi đúng gói này.
+- `README.md`: thêm badge trạng thái CI.
+
+**Quyết định**
+- Dùng nhánh `master` vì repo không có `main`.
+- Postgres dùng `18-alpine`, giống production.
+- Image truyền sang job `security` qua artifact để không phải build lại.
+- Chưa sửa Dockerfile (healthcheck, `.dockerignore`) và `keep-awake.yml`, để lại cho C2 và C4.
+
+**Kiểm tra**
+- `npm audit --omit=dev --audit-level=high`: backend 0 lỗi (trước đó 3 lỗi high), frontend 0 lỗi. Audit chạy được chỉ với lockfile, không cần `node_modules`.
+- `prisma generate`, `prisma validate`, lint, `tsc --noEmit` ở cả hai phía đều đạt. `tsc` ở frontend vẫn đạt khi không có `next-env.d.ts`.
+- Backend `npm run test:cov`: 27/27 tệp, 387/387 ca, độ phủ dòng 96,18%. Frontend: độ phủ dòng 40,02%.
+- actionlint (qua Docker) không báo lỗi.
+- Build image ở máy local thất bại: Docker daemon ngắt kết nối khi ổ C hết chỗ. Lần chạy test đầu tiên cũng báo ENOSPC vì lý do này; chạy lại với `TEMP` trỏ sang ổ D thì đạt. Việc build image được kiểm tra bằng lần chạy CI thật.
+
 ## 2026-12-12: P5.2. Chuẩn bị bảo vệ
 
 **Đã làm**

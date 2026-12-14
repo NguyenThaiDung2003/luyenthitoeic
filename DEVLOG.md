@@ -1,5 +1,36 @@
 # Nhật ký phát triển
 
+## 2026-12-14: Chuyển sang EC2, quản trị bằng SSH qua Termius
+
+**Bối cảnh**
+- Backend demo trên Render không trả lời từ 2026-12-01, đúng 30 ngày sau lần deploy ngày 2026-11-01. `keep-awake.yml` thất bại liên tục từ đó. Khả năng cao là CSDL Postgres miễn phí của Render đã hết hạn (chưa xác nhận trên dashboard).
+- Quyết định chuyển production sang EC2 theo `docs/AWS_SETUP.md` và deploy bằng tag `v1.1`. Người quản trị muốn vào máy bằng Termius, nên thiết kế đổi từ "không SSH" sang "SSH chỉ từ IP quản trị".
+
+**Đã làm (giai đoạn 1, chỉ sửa tài liệu, script kiểm tra và báo cáo)**
+- `docs/AWS_SETUP.md`:
+  - mục mới 4.0: tạo khóa ED25519 trong Termius, import khóa công khai thành key pair `toeic-termius`;
+  - 4.1: security group thêm TCP 22 từ `<IP quản trị>/32`;
+  - 4.3: máy gắn key pair;
+  - 4.6: vào máy bằng Termius (user `ubuntu`, so vân tay qua system log), lệnh đổi rule khi IP nhà mạng đổi, Session Manager làm dự phòng;
+  - checklist 4.6 và 9: rule 22 chỉ một /32, `KeyName`, `sshd -T` tắt đăng nhập mật khẩu, cổng 22 bị chặn khi thử từ mạng khác;
+  - mục Dọn dẹp: xóa key pair.
+- `deploy/check-production.sh`: mặc định `CLOSED_PORTS` thành `3001 3002 5432`, vì chạy từ IP quản trị thì cổng 22 mở là đúng.
+- `docs/PRODUCTION_CHECKLIST.md`: dòng (iv); phần C thêm bước kiểm tra cổng 22 từ mạng khác với `CLOSED_PORTS="22 3001 3002 5432"`; vào máy bằng Termius.
+- `deploy/README.md`: vào máy bằng Termius; deploy vẫn qua SSM Run Command.
+- Báo cáo §4.5: biện pháp (i), (ii) mô tả SSH giới hạn IP, chỉ dùng khóa, Session Manager dự phòng; deploy không đi qua SSH; thêm đánh đổi về việc cập nhật rule khi IP đổi.
+- `trien_khai.puml` và `.png`: thêm quản trị viên (Termius) → EC2 qua SSH 22; nhãn security group và chú thích sửa theo.
+
+**Quyết định**
+- Chỉ mở 22 cho một /32 thay vì mọi địa chỉ, để tránh bot dò SSH. Đổi lại phải sửa rule khi IP nhà mạng đổi; Session Manager là đường vào thay thế.
+- Deploy vẫn qua SSM Run Command, không qua SSH, nên GitHub Actions không cần khóa SSH và không phụ thuộc IP quản trị.
+- Khóa riêng tạo và giữ trong Termius; AWS chỉ có khóa công khai.
+
+**Kiểm tra**
+- `bash -n` và shellcheck cho `check-production.sh` đạt; mặc định mới đọc ra `3001 3002 5432`.
+- Render lại `trien_khai.png`, xem bằng mắt.
+- `latexmk -pdf DoAn.tex` không lỗi, không ref hỏng; còn 60 `\todo`.
+- Chưa dựng gì trên AWS; chưa push tag.
+
 ## 2026-12-13: C7. Sơ đồ triển khai, CI/CD và mục 4.5 của báo cáo
 
 **Đã làm**

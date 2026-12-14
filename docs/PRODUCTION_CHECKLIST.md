@@ -7,7 +7,7 @@ Checklist cho `https://<DOMAIN>` (ví dụ `toeic.example.com`) sau khi dựng h
 | (i) | HTTPS hợp lệ, HTTP chuyển sang HTTPS | `check-production.sh` | |
 | (ii) | Cookie có `Secure`, `HttpOnly`, `SameSite` | `check-production.sh` | mục B |
 | (iii) | Header bảo mật | `check-production.sh` | |
-| (iv) | Cổng 5432 và cổng backend không truy cập được từ ngoài | `check-production.sh`, `check-host.sh` | |
+| (iv) | Cổng 5432 và cổng backend không truy cập được từ ngoài; cổng 22 chỉ mở cho IP quản trị | `check-production.sh`, `check-host.sh`, phần C | |
 | (v) | Giới hạn tốc độ đăng nhập theo IP thật qua Caddy | `check-production.sh` | mục C |
 | (vi) | Luồng chính: đăng ký, làm bài, nộp, giải thích, nhận xét AI, trang giáo viên | phần chỉ đọc | mục B |
 | (vii) | Khởi động lại EC2, service tự lên, dữ liệu còn nguyên | `check-host.sh` | mục D |
@@ -34,7 +34,7 @@ Mỗi dòng in một trong ba trạng thái: `ĐẠT`, `LỖI` hoặc `BỎ QUA`
 |---|---|
 | (i) | DNS trỏ đúng `EXPECTED_IP` (IPv4). Chứng chỉ được tin cậy (curl không có `-k`) và còn hạn trên 14 ngày. TLS 1.1 trở xuống không bắt tay được. `http://DOMAIN/` và `http://DOMAIN/api/health` chuyển sang đúng địa chỉ `https://` tương ứng. |
 | (iii) | Trên cả `/login` (Next.js) và `/api/health` (NestJS): HSTS `max-age` ≥ 1 năm, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, có `Referrer-Policy`, `Permissions-Policy`, không có `Server` và `X-Powered-By`. |
-| (iv) | Tới `EXPECTED_IP`: TCP 80, 443 mở; TCP 22, 3001, 3002, 5432 không kết nối được (đổi bằng `OPEN_PORTS`, `CLOSED_PORTS`). |
+| (iv) | Tới `EXPECTED_IP`: TCP 80, 443 mở; TCP 3001, 3002, 5432 không kết nối được (đổi bằng `OPEN_PORTS`, `CLOSED_PORTS`). Cổng 22 mở cho IP quản trị nên mặc định không kiểm tra; phần C kiểm tra nó từ mạng khác. |
 | (vi) | `/`, `/login`, `/teacher/stats` trả 200; `/api/health` báo CSDL `up`; API giáo viên và danh sách đề trả 401 khi chưa đăng nhập. |
 | (ii), (vi) | Đăng nhập giáo viên. Cookie `access_token` có `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, có thời hạn. `/api/auth/me` trả role `TEACHER`. Bốn API thống kê lớp trả 200. Ngân hàng câu hỏi có ít nhất 1 câu. Danh sách đề và đoạn văn trả 200. Đăng xuất xóa cookie với cùng các cờ. |
 | (v) | Gửi `AUTH_RATE_LIMIT + 3` lượt `POST /api/auth/login` với thân `{}`, mỗi lượt kèm một `X-Forwarded-For` giả khác nhau. Kỳ vọng: lượt đầu trả 400, trong đợt có lượt 429, không có 5xx. |
@@ -47,7 +47,7 @@ Script chạm vào hệ thống ở ba chỗ, không chỗ nào ghi bảng nghi�
 Đi qua CDN hoặc proxy thì IP kết nối không phải máy chủ. Khi đó bắt buộc đặt `EXPECTED_IP` để dò đúng cổng của EC2.
 
 ### A.2. `deploy/check-host.sh` (trên EC2)
-Vào máy bằng Session Manager (`docs/AWS_SETUP.md` mục 4.6), rồi chạy:
+Vào máy bằng Termius (hoặc Session Manager nếu không SSH được, `docs/AWS_SETUP.md` mục 4.6), rồi chạy:
 ```bash
 cd /opt/toeic && sudo deploy/check-host.sh
 ```
@@ -103,6 +103,11 @@ Bước (v) của script chỉ chứng minh `X-Forwarded-For` giả không lách
   ```
   Phải nhận 400 (chưa bị chặn). Nếu nhận 429 thì giới hạn đang dùng chung cho mọi người: kiểm tra `TRUST_PROXY_HOPS=2` trong `docker-compose.prod.yml` và Caddyfile không có `trusted_proxies`.
 - [ ] Cùng lúc, chạy `--login-probe` trên máy A phải nhận 429.
+- [ ] **Cổng SSH:** trên máy B (mạng khác, không phải EC2), cổng 22 phải bị chặn với IP lạ:
+  ```bash
+  DOMAIN=<DOMAIN> EXPECTED_IP=<EIP> CLOSED_PORTS="22 3001 3002 5432" SKIP_RATE_LIMIT=1 deploy/check-production.sh
+  ```
+  Nhóm (iv) phải báo `TCP 22 không truy cập được` đạt. Nếu cổng 22 mở thì security group đang cho phép quá rộng (`docs/AWS_SETUP.md` mục 4.1).
 - [ ] **Khóa theo email:** đăng nhập sai 5 lần với email của tài khoản thử.
   - Lần thứ 6 nhận thông báo khóa 15 phút, kể cả khi nhập đúng mật khẩu.
   - Một email khác trên cùng máy vẫn đăng nhập được, sau khi hết 1 phút giới hạn theo IP.
@@ -123,7 +128,7 @@ Máy ngừng phục vụ khoảng 1–2 phút. Báo trước cho người dùng 
    aws ec2 wait instance-status-ok --region ap-southeast-1 --instance-ids <INSTANCE_ID>
    ```
 3. Không thao tác gì trên máy, chờ các service tự lên. `https://<DOMAIN>` trả lời lại sau khoảng 1–2 phút.
-4. Vào lại Session Manager:
+4. Vào lại máy bằng Termius:
    ```bash
    cd /opt/toeic && sudo deploy/check-host.sh --compare /var/lib/toeic/rowcounts-before-reboot.txt
    ```

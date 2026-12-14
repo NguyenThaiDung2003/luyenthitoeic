@@ -74,7 +74,7 @@ Trước khi deploy một bản có migration xóa hoặc đổi cột, sao lưu
 
 **Bằng workflow:** **Actions** → **Deploy** → **Run workflow** → chọn tag cũ (ví dụ `v1.0.0`) ở ô "Use workflow from". Image tag cũ vẫn còn trên ECR nếu nằm trong 10 bản gần nhất; nếu đã bị lifecycle xóa thì workflow build lại từ mã nguồn của tag đó.
 
-**Bằng tay trên máy** (khi GitHub Actions không dùng được). Vào máy bằng Session Manager:
+**Bằng tay trên máy** (khi GitHub Actions không dùng được). Vào máy bằng Termius (hoặc Session Manager):
 ```bash
 sudo -i
 cd /opt/toeic
@@ -93,7 +93,7 @@ Muốn quay về một tag bất kỳ, xem các tag còn trên máy bằng `dock
 - **Gián đoạn ngắn khi deploy.** Chỉ có một máy và compose tạo lại container, nên có vài giây đến vài chục giây người dùng gặp lỗi 502. Nên deploy vào giờ ít người dùng.
 - **Kiểm tra sức khỏe còn nông.** `/api/health` và smoke test chỉ xác nhận ứng dụng trả lời, CSDL kết nối được và đăng nhập được, không phát hiện lỗi nghiệp vụ. Sau deploy vẫn nên chạy `docs/PRODUCTION_CHECKLIST.md`: `deploy/check-production.sh` kiểm tra HTTPS, cookie, header, cổng và rate limit mà không ghi dữ liệu; luồng làm bài và AI vẫn kiểm tra tay.
 - **Smoke test lỗi không tự quay lại.** Smoke test chạy từ GitHub sau khi máy đã báo đạt. Nếu nó lỗi (ví dụ chứng chỉ HTTPS, DNS, Caddy), workflow báo thất bại nhưng bản mới vẫn đang chạy; quay lại theo mục 3.
-- **Phụ thuộc SSM.** Nếu SSM Agent trên máy ngừng hoặc mất kết nối, không deploy hay quay lại qua workflow được. Khi đó dùng EC2 Serial Console, hoặc tạm thời mở cổng 22 cho riêng IP của bạn rồi đóng lại.
+- **Phụ thuộc SSM.** Deploy qua SSM Run Command, không qua SSH. Nếu SSM Agent trên máy ngừng hoặc mất kết nối, không deploy hay quay lại qua workflow được. Khi đó vào máy bằng Termius (SSH từ IP quản trị, `docs/AWS_SETUP.md` mục 4.6) để deploy bằng tay theo mục 3, hoặc khởi động lại agent bằng `sudo snap restart amazon-ssm-agent`.
 - **Huỷ workflow không huỷ lệnh trên máy.** Lệnh SSM đã gửi vẫn chạy tiếp. Khóa `flock` bảo đảm không có hai lần deploy chạy chồng nhau trên máy.
 - **Tag image ghi đè được (MUTABLE).** Chạy lại workflow cho cùng một tag git sẽ ghi đè image của tag đó trên ECR. Tag theo commit SHA thì không đổi nội dung.
 - **Log SSM bị cắt.** GitHub Actions chỉ hiện tối đa 24.000 ký tự log; log đầy đủ ở `/var/log/toeic-deploy.log` trên máy.

@@ -15,9 +15,10 @@ node "Máy người dùng" as client {
 cloud "DNS\n(bản ghi A → Elastic IP)" as dns
 cloud "Google Gemini API" as gemini
 node "GitHub Actions\n(ci.yml, deploy.yml)" as gha
+actor "Quản trị viên\n(Termius)" as admin
 
 frame "AWS, region ap-southeast-1" as aws {
-  node "EC2 t3.small, Ubuntu 26.04\nsecurity group: chỉ TCP 80, 443" as ec2 {
+  node "EC2 t3.small, Ubuntu 26.04\nsecurity group: TCP 80, 443;\nTCP 22 chỉ từ IP quản trị" as ec2 {
     node "Docker Compose" as compose {
       node "caddy\n(HTTPS, header bảo mật)" as caddy
       node "frontend\n(Next.js)" as frontend
@@ -50,9 +51,10 @@ deployscript --> ecr : "kéo image"
 compose --> cw : "log (awslogs)"
 gha --> ecr : "đẩy image"
 gha --> deployscript : "SSM Run Command"
+admin --> ec2 : "SSH 22, khóa ED25519"
 
 legend bottom right
   TRUST_PROXY_HOPS=2: trình duyệt → Caddy → Next.js → backend.
-  Quản trị máy bằng Session Manager, không mở cổng SSH.
+  SSH chỉ từ IP quản trị; Session Manager là đường dự phòng.
 endlegend
 @enduml

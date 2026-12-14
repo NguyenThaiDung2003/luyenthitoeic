@@ -9,6 +9,7 @@ GitHub Actions ──OIDC──▶ IAM GitHubDeployRole ──push──▶ ECR 
                                 ├─ deploy/fetch-env.sh ──▶ SSM Parameter Store /toeic/prod/*
                                 └─ docker compose: caddy :80/:443 → frontend → backend → postgres
 Người dùng ──DNS A──▶ Elastic IP
+Quản trị viên (Termius) ──SSH :22, chỉ từ IP quản trị──▶ EC2   (Session Manager dự phòng)
 ```
 
 | File | Vai trò |
@@ -39,7 +40,7 @@ Người dùng ──DNS A──▶ Elastic IP
   ```bash
   fill() { mkdir -p deploy/aws/filled; sed -e "s/<ACCOUNT_ID>/$ACCOUNT_ID/g" -e "s/<BUCKET>/$BUCKET/g" -e "s/<INSTANCE_ID>/${INSTANCE_ID:-}/g" "deploy/aws/$1" > "deploy/aws/filled/$1"; echo "deploy/aws/filled/$1"; }
   ```
-- Cài AWS CLI v2 trên máy cá nhân theo hướng dẫn chính thức của AWS, và Session Manager plugin (cần ở bước 4.6).
+- Cài AWS CLI v2 trên máy cá nhân theo hướng dẫn chính thức của AWS. Vào máy chủ bằng Termius qua SSH (mục 4.0 và 4.6). Session Manager plugin chỉ cần nếu muốn dùng đường dự phòng bằng CLI.
 
 ## 1. Tài khoản
 ### 1.1. Bật MFA cho root
@@ -124,7 +125,7 @@ done
 
 ## 3. IAM role cho EC2
 Role `toeic-ec2-role` gắn vào máy qua instance profile `toeic-ec2-profile`, nên trên máy không có khóa AWS nào; AWS CLI tự lấy thông tin xác thực tạm thời từ metadata. Gồm:
-- policy có sẵn `AmazonSSMManagedInstanceCore`: để SSM Agent đăng ký máy, dùng Session Manager (thay SSH) và Run Command (C4 deploy bằng `ssm:SendCommand`);
+- policy có sẵn `AmazonSSMManagedInstanceCore`: để SSM Agent đăng ký máy, dùng Session Manager (đường dự phòng khi không SSH được) và Run Command (C4 deploy bằng `ssm:SendCommand`);
 - policy tự viết `toeic-ec2-policy`, chỉ cấp những quyền máy thật sự cần:
   - `ecr:GetAuthorizationToken` trên `*`: API này không hỗ trợ giới hạn theo resource; chỉ dùng để lấy mật khẩu đăng nhập registry;
   - kéo image (`BatchGetImage`, `GetDownloadUrlForLayer`, `BatchCheckLayerAvailability`) chỉ trên hai repository; không có quyền đẩy hay xóa image;
@@ -239,20 +240,39 @@ aws iam add-role-to-instance-profile --instance-profile-name toeic-ec2-profile -
 - [ ] `aws iam get-instance-profile --instance-profile-name toeic-ec2-profile --query 'InstanceProfile.Roles[].RoleName'` có `toeic-ec2-role`.
 
 ## 4. EC2
-### 4.1. Security group
-Chỉ mở TCP 80 (để Caddy xin chứng chỉ và chuyển sang HTTPS) và TCP 443. Không mở cổng 22: quản trị bằng Session Manager, kết nối đi ra từ SSM Agent nên không cần cổng vào. Chiều ra giữ mặc định (cho phép tất cả) vì máy cần tới ECR, SSM, Let's Encrypt, kho gói Ubuntu, Docker và API Gemini. Muốn dùng HTTP/3 thì mở thêm UDP 443; không mở thì trình duyệt dùng HTTP/2.
+### 4.0. Khóa SSH bằng Termius
+Máy chủ được quản trị bằng Termius qua SSH, đăng nhập chỉ bằng khóa. Khóa riêng được tạo trong Termius và không rời khỏi Termius; AWS chỉ giữ khóa công khai.
 
-**Console:** EC2 → **Security Groups** → **Create security group** → tên `toeic-web`, VPC mặc định → Inbound rules: **HTTP** từ `0.0.0.0/0` và `::/0`; **HTTPS** từ `0.0.0.0/0` và `::/0` → **Create**.
+1. Termius → **Keychain** → **Keys** → **Generate key**: tên `toeic-termius`, kiểu **ED25519**, đặt passphrase → **Save**.
+2. Mở khóa vừa tạo → **Copy public key** (dòng bắt đầu bằng `ssh-ed25519`), lưu vào file `toeic-termius.pub` ở thư mục gốc repo. File này không bí mật, nhưng đừng đưa lên git.
+3. Đưa khóa công khai lên AWS:
+
+**Console:** EC2 → **Key pairs** → **Actions** → **Import key pair** → Name `toeic-termius`, dán khóa công khai → **Import key pair**.
+
+**CLI:**
+```bash
+aws ec2 import-key-pair --region "$REGION" --key-name toeic-termius \
+  --public-key-material fileb://toeic-termius.pub
+rm toeic-termius.pub
+```
+
+### 4.1. Security group
+Mở TCP 80 (để Caddy xin chứng chỉ và chuyển sang HTTPS) và TCP 443 cho mọi địa chỉ. TCP 22 chỉ mở cho một địa chỉ IPv4 của người quản trị (`/32`): mở cho mọi địa chỉ thì bot dò mật khẩu và lỗ hổng SSH liên tục. Session Manager vẫn dùng được làm đường dự phòng vì kết nối đi ra từ SSM Agent, không cần cổng vào. Deploy không dùng SSH mà dùng SSM Run Command. Chiều ra giữ mặc định (cho phép tất cả) vì máy cần tới ECR, SSM, Let's Encrypt, kho gói Ubuntu, Docker và API Gemini. Muốn dùng HTTP/3 thì mở thêm UDP 443; không mở thì trình duyệt dùng HTTP/2.
+
+**Console:** EC2 → **Security Groups** → **Create security group** → tên `toeic-web`, VPC mặc định → Inbound rules: **HTTP** từ `0.0.0.0/0` và `::/0`; **HTTPS** từ `0.0.0.0/0` và `::/0`; **SSH** với Source **My IP** (Console tự điền `<IP của bạn>/32`) → **Create**.
 
 **CLI:**
 ```bash
 VPC_ID=$(aws ec2 describe-vpcs --region "$REGION" --filters Name=is-default,Values=true --query 'Vpcs[0].VpcId' --output text)
 SG_ID=$(aws ec2 create-security-group --region "$REGION" --vpc-id "$VPC_ID" \
-  --group-name toeic-web --description "TOEIC web: chi mo 80 va 443" --query GroupId --output text)
+  --group-name toeic-web --description "TOEIC web: 80 va 443, SSH chi tu IP quan tri" --query GroupId --output text)
 aws ec2 authorize-security-group-ingress --region "$REGION" --group-id "$SG_ID" --ip-permissions \
   'IpProtocol=tcp,FromPort=80,ToPort=80,IpRanges=[{CidrIp=0.0.0.0/0}],Ipv6Ranges=[{CidrIpv6=::/0}]' \
   'IpProtocol=tcp,FromPort=443,ToPort=443,IpRanges=[{CidrIp=0.0.0.0/0}],Ipv6Ranges=[{CidrIpv6=::/0}]'
-echo "$SG_ID"
+MY_IP=$(curl -s https://checkip.amazonaws.com)   # IPv4 công khai hiện tại của máy bạn
+aws ec2 authorize-security-group-ingress --region "$REGION" --group-id "$SG_ID" \
+  --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=$MY_IP/32,Description=admin-ssh}]"
+echo "$SG_ID $MY_IP"
 ```
 
 ### 4.2. Chọn AMI và loại máy
@@ -271,13 +291,13 @@ echo "$SG_ID"
 Cấu hình:
 - ổ gốc gp3 25 GB, mã hóa, xóa cùng máy;
 - bắt buộc IMDSv2 (`HttpTokens=required`) để chống lấy trộm thông tin xác thực của role qua lỗi SSRF;
-- không gắn key pair (không SSH);
+- key pair `toeic-termius` (mục 4.0) để đăng nhập SSH bằng Termius; ảnh Ubuntu trên AWS mặc định tắt đăng nhập bằng mật khẩu;
 - `CpuCredits=standard`: mặc định t3 là `unlimited`, khi CPU cao kéo dài sẽ phát sinh phí; `standard` thì máy chậm lại thay vì tính thêm tiền;
 - user data là `deploy/aws/user-data.sh`: cài Docker Engine và compose plugin từ kho của Docker, AWS CLI v2, cấu hình xoay vòng log của Docker, tạo swap 2 GB, `git clone` repo vào `/opt/toeic`. Log ở `/var/log/user-data.log`.
 
 **Console:** EC2 → **Launch instances**:
 1. Name `toeic-prod`; AMI **Ubuntu Server 26.04 LTS**, kiến trúc 64-bit (x86); Instance type `t3.small`.
-2. Key pair: **Proceed without a key pair**.
+2. Key pair: `toeic-termius`.
 3. Network settings → **Edit** → VPC mặc định, Auto-assign public IP **Enable**, **Select existing security group** → `toeic-web`.
 4. Configure storage: `25` GiB, **gp3**; **Advanced** → Encrypted **Yes**, Delete on termination **Yes**.
 5. Advanced details: IAM instance profile `toeic-ec2-profile` (hoặc `toeic-ec2-role` nếu tạo role trên Console); Metadata version **V2 only (token required)**; Credit specification **Standard**; User data: dán toàn bộ nội dung `deploy/aws/user-data.sh`.
@@ -288,6 +308,7 @@ Cấu hình:
 INSTANCE_ID=$(aws ec2 run-instances --region "$REGION" \
   --image-id "$AMI_ID" --instance-type t3.small \
   --iam-instance-profile Name=toeic-ec2-profile \
+  --key-name toeic-termius \
   --security-group-ids "$SG_ID" \
   --metadata-options HttpTokens=required,HttpEndpoint=enabled \
   --credit-specification CpuCredits=standard \
@@ -315,23 +336,32 @@ echo "$EIP"
 ```
 
 ### 4.5. Ghi lại các giá trị
-`INSTANCE_ID` (dùng ở bước 7 và làm secret `EC2_INSTANCE_ID` ở C4), `SG_ID`, `ALLOC_ID`, `EIP`.
+`INSTANCE_ID` (dùng ở bước 7 và làm secret `EC2_INSTANCE_ID` ở C4), `SG_ID`, `ALLOC_ID`, `EIP`, `MY_IP`.
 
-### 4.6. Vào máy bằng Session Manager
-**Console:** EC2 → chọn `toeic-prod` → **Connect** → tab **Session Manager** → **Connect**.
+### 4.6. Vào máy bằng Termius
+Termius → **Hosts** → **New host**: Address là `EIP`, Label `toeic-prod`, Port `22`, Username `ubuntu`, Key `toeic-termius` → **Save** → mở host. Lần đầu Termius hỏi xác nhận vân tay khóa của máy chủ; vân tay thật in ở EC2 → `toeic-prod` → **Actions** → **Monitor and troubleshoot** → **Get system log** (các dòng `ec2: ... ED25519`), so khớp rồi mới chấp nhận.
 
-**CLI** (cần Session Manager plugin trên máy cá nhân):
+User `ubuntu` có quyền `sudo` không cần mật khẩu; mã nguồn ở `/opt/toeic` thuộc root. Trong tài liệu này, "trên máy" nghĩa là trong phiên Termius (hoặc Session Manager).
+
+**Khi IP nhà mạng đổi** (Termius báo hết thời gian chờ ở cổng 22), thay rule cũ bằng IP mới:
 ```bash
-aws ssm start-session --region "$REGION" --target "$INSTANCE_ID"
+OLD_IP=<IP cũ>   # xem ở: aws ec2 describe-security-groups --region $REGION --group-ids $SG_ID --query "SecurityGroups[0].IpPermissions[?FromPort==\`22\`].IpRanges"
+MY_IP=$(curl -s https://checkip.amazonaws.com)
+aws ec2 revoke-security-group-ingress --region "$REGION" --group-id "$SG_ID" --protocol tcp --port 22 --cidr "$OLD_IP/32"
+aws ec2 authorize-security-group-ingress --region "$REGION" --group-id "$SG_ID" \
+  --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=$MY_IP/32,Description=admin-ssh}]"
 ```
-Phiên đăng nhập bằng user `ssm-user`; dùng `sudo` cho các lệnh quản trị. Mã nguồn ở `/opt/toeic` thuộc root.
+Trên Console: Security Groups → `toeic-web` → **Edit inbound rules** → rule SSH → Source **My IP** → **Save rules**.
+
+**Đường dự phòng: Session Manager** (khi không SSH được, ví dụ đang ở mạng khác và chưa sửa rule). Console: EC2 → chọn `toeic-prod` → **Connect** → tab **Session Manager** → **Connect**. CLI (cần Session Manager plugin): `aws ssm start-session --region "$REGION" --target "$INSTANCE_ID"`. Phiên này dùng user `ssm-user`.
 
 **Checklist**
-- [ ] `aws ec2 describe-security-groups --region $REGION --group-ids $SG_ID --query 'SecurityGroups[0].IpPermissions[].[IpProtocol,FromPort]' --output text` chỉ có `tcp 80` và `tcp 443`.
-- [ ] `aws ec2 describe-instances --region $REGION --instance-ids $INSTANCE_ID --query 'Reservations[0].Instances[0].[InstanceType,MetadataOptions.HttpTokens,IamInstanceProfile.Arn,KeyName]'` cho `t3.small`, `required`, ARN của instance profile, `None`.
+- [ ] `aws ec2 describe-security-groups --region $REGION --group-ids $SG_ID --query 'SecurityGroups[0].IpPermissions[].[FromPort,IpRanges[].CidrIp]' --output text` chỉ có cổng 80 và 443 (với `0.0.0.0/0`) và cổng 22 với đúng một dải `<MY_IP>/32`.
+- [ ] `aws ec2 describe-instances --region $REGION --instance-ids $INSTANCE_ID --query 'Reservations[0].Instances[0].[InstanceType,MetadataOptions.HttpTokens,IamInstanceProfile.Arn,KeyName]'` cho `t3.small`, `required`, ARN của instance profile, `toeic-termius`.
+- [ ] Termius vào được `ubuntu@EIP` bằng khóa `toeic-termius`. Trên máy, `sudo sshd -T | grep -E '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin) '` cho `passwordauthentication no`, `kbdinteractiveauthentication no`, `permitrootlogin without-password` (hoặc `prohibit-password`).
 - [ ] `aws ssm describe-instance-information --region $REGION --filters Key=InstanceIds,Values=$INSTANCE_ID --query 'InstanceInformationList[0].PingStatus'` trả `Online` (có thể mất vài phút sau khi máy chạy).
-- [ ] Trong Session Manager: `sudo tail -n 5 /var/log/user-data.log` có dòng `xong user data`; `docker compose version`, `aws --version` chạy được; `swapon --show` có `/swapfile`; `ls /opt/toeic/docker-compose.prod.yml` tồn tại.
-- [ ] Trong Session Manager: `aws sts get-caller-identity` trả ARN dạng `assumed-role/toeic-ec2-role/...` (máy dùng role, không có khóa).
+- [ ] Trên máy: `sudo tail -n 5 /var/log/user-data.log` có dòng `xong user data`; `docker compose version`, `aws --version` chạy được; `swapon --show` có `/swapfile`; `ls /opt/toeic/docker-compose.prod.yml` tồn tại.
+- [ ] Trên máy: `aws sts get-caller-identity` trả ARN dạng `assumed-role/toeic-ec2-role/...` (máy dùng role, không có khóa).
 - [ ] `aws ec2 describe-addresses --region $REGION --allocation-ids $ALLOC_ID --query 'Addresses[0].InstanceId'` trả `INSTANCE_ID`.
 
 ## 5. Secrets trong SSM Parameter Store
@@ -380,7 +410,7 @@ Script đọc mọi tham số dưới `/toeic/prod/` (giải mã SecureString), 
 
 Spec ban đầu ghi file đích là `.env`; dùng `.env.production` cho khớp với `docker-compose.prod.yml` (C2), `backup.sh`, `restore.sh` và tài liệu triển khai. Đổi bằng biến `ENV_FILE` nếu cần.
 
-Chạy thử (trong Session Manager):
+Chạy thử (trên máy):
 ```bash
 cd /opt/toeic
 sudo git pull                 # lấy bản mới của script nếu repo đã cập nhật
@@ -542,7 +572,8 @@ aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-bat
 
 ## 9. Kiểm tra tổng thể sau khi dựng
 Sau lần deploy đầu tiên, chạy toàn bộ `docs/PRODUCTION_CHECKLIST.md`. Các mục dưới đây kiểm tra phần hạ tầng.
-- [ ] Từ máy cá nhân: `nc -vz -w 5 $EIP 22` và `nc -vz -w 5 $EIP 5432` đều thất bại (hết thời gian chờ); `nc -vz -w 5 $EIP 443` kết nối được sau khi Caddy chạy. Có `nmap` thì `nmap -Pn -p 22,80,443,3001,3002,5432 $EIP` chỉ thấy 80 và 443 mở.
+- [ ] Từ máy cá nhân (IP quản trị): `nc -vz -w 5 $EIP 5432` thất bại (hết thời gian chờ); `nc -vz -w 5 $EIP 443` kết nối được sau khi Caddy chạy; cổng 22 kết nối được. Có `nmap` thì `nmap -Pn -p 22,80,443,3001,3002,5432 $EIP` chỉ thấy 22, 80 và 443 mở.
+- [ ] Từ một mạng khác (ví dụ phát 4G từ điện thoại): `nc -vz -w 5 $EIP 22` hết thời gian chờ, tức là SSH bị chặn với IP lạ.
 - [ ] IAM → **Access analyzer** (nếu bật) không báo role nào cho phép truy cập từ ngoài tài khoản, trừ `GitHubDeployRole` với nguồn là OIDC provider.
 - [ ] Billing → **Bills** sau vài ngày: chỉ có các dịch vụ trong mục "Chi phí dự kiến".
 
@@ -617,7 +648,7 @@ aws s3api put-bucket-lifecycle-configuration --region "$REGION" --bucket "$BUCKE
 ```
 
 ### 10.2. Chạy thử một lần
-Trong Session Manager:
+Trên máy:
 ```bash
 cd /opt/toeic
 sudo BACKUP_BUCKET=<tên bucket> KEEP_DAYS=3 deploy/backup.sh
@@ -683,7 +714,7 @@ aws logs put-retention-policy --region "$REGION" --log-group-name /toeic/prod --
 ```
 
 ### 11.2. Chuyển Docker sang awslogs
-Trong Session Manager. Cấu hình này thay cho cấu hình xoay vòng log `json-file` mà user data đã ghi. Container chỉ dùng log driver mới khi được tạo lại, nên phải `--force-recreate`; ứng dụng gián đoạn vài giây.
+Trên máy. Cấu hình này thay cho cấu hình xoay vòng log `json-file` mà user data đã ghi. Container chỉ dùng log driver mới khi được tạo lại, nên phải `--force-recreate`; ứng dụng gián đoạn vài giây.
 ```bash
 cd /opt/toeic
 sudo cp deploy/aws/docker-daemon-awslogs.json /etc/docker/daemon.json
@@ -753,12 +784,12 @@ Chỉ liệt kê các dịch vụ có tính phí trong cấu hình này, không 
 
 ## Dọn dẹp
 Xóa theo thứ tự dưới đây để không còn tài nguyên tính phí và không bị lỗi phụ thuộc. Trước khi xóa, sao lưu CSDL lần cuối về máy cá nhân nếu cần giữ dữ liệu.
-1. **Dừng ứng dụng và sao lưu:** trong Session Manager, `cd /opt/toeic && sudo systemctl disable --now toeic-backup.timer && sudo BACKUP_BUCKET=$BUCKET deploy/backup.sh`, tải bản sao lưu về máy cá nhân (`aws s3 cp s3://$BUCKET/db/<file> . --region $REGION`), rồi `sudo docker compose -f docker-compose.prod.yml --env-file .env.production down`.
+1. **Dừng ứng dụng và sao lưu:** trên máy, `cd /opt/toeic && sudo systemctl disable --now toeic-backup.timer && sudo BACKUP_BUCKET=$BUCKET deploy/backup.sh`, tải bản sao lưu về máy cá nhân (`aws s3 cp s3://$BUCKET/db/<file> . --region $REGION`), rồi `sudo docker compose -f docker-compose.prod.yml --env-file .env.production down`.
 2. **GitHub:** tắt workflow deploy hoặc xóa secret `AWS_DEPLOY_ROLE_ARN` để không còn lần deploy nào chạy.
 3. **DNS:** xóa bản ghi A trỏ về `EIP` (tránh tên miền trỏ vào IP mà người khác có thể nhận lại sau này).
 4. **EC2:** `aws ec2 terminate-instances --region $REGION --instance-ids $INSTANCE_ID`, rồi `aws ec2 wait instance-terminated ...`. Ổ EBS gốc xóa theo vì `DeleteOnTermination=true`; kiểm tra **Volumes** và **Snapshots** không còn gì của `toeic-prod`.
 5. **Elastic IP:** `aws ec2 release-address --region $REGION --allocation-id $ALLOC_ID` (Elastic IP không gắn vẫn bị tính phí).
-6. **Security group:** `aws ec2 delete-security-group --region $REGION --group-id $SG_ID` (chỉ xóa được sau khi máy đã terminate).
+6. **Security group và key pair:** `aws ec2 delete-security-group --region $REGION --group-id $SG_ID` (chỉ xóa được sau khi máy đã terminate); `aws ec2 delete-key-pair --region $REGION --key-name toeic-termius`, rồi xóa khóa `toeic-termius` và host `toeic-prod` trong Termius.
 7. **ECR:** `aws ecr delete-repository --region $REGION --repository-name tp-backend --force` và tương tự `tp-frontend` (`--force` xóa luôn image bên trong).
 8. **Parameter Store:** `aws ssm get-parameters-by-path --region $REGION --path /toeic/prod/ --query 'Parameters[].Name' --output text | xargs -n 10 aws ssm delete-parameters --region $REGION --names`.
 9. **S3, CloudWatch, SNS:** `aws s3 rb s3://$BUCKET --force --region $REGION` (xóa mọi object rồi xóa bucket); `aws cloudwatch delete-alarms --region $REGION --alarm-names toeic-cpu-high toeic-status-check-failed`; `aws logs delete-log-group --region $REGION --log-group-name /toeic/prod`; `aws sns delete-topic --region $REGION --topic-arn $TOPIC_ARN`.

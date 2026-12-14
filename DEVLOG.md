@@ -1,5 +1,29 @@
 # Nhật ký phát triển
 
+## 2026-12-14: Deploy v1.1 lên EC2 tại luyenthitoeic.click
+
+**Đã làm**
+- PR #4 được merge vào `master` (`3f1ec9c`) sau khi CI đạt. Tag `v1.1` đẩy hai image lên GHCR; hai package được chuyển sang public.
+- Người quản trị điền `/opt/toeic/.env.production` bằng một script dùng một lần (không đưa vào repo). Script tự sinh `POSTGRES_PASSWORD` và `JWT_SECRET`, rồi hỏi email, mật khẩu giáo viên và khóa Gemini mà không in ra màn hình.
+- Chạy `sudo deploy/remote-deploy.sh v1.1`, lần thứ hai thì thành công; health đạt ngay lần kiểm tra đầu.
+- Cài `toeic-backup.timer`, chạy thử `backup.sh` (bản dump 33 KB), rồi khôi phục thử vào CSDL tạm bằng `restore.sh --target-db`: số dòng khớp.
+- Người quản trị tạo policy snapshot EBS trên Lifecycle Manager (AWS_SETUP mục 11.2).
+- `CLAUDE.md`: đổi đường dẫn production sang https://luyenthitoeic.click.
+
+**Sự cố**
+- Lần deploy đầu dừng ở bước seed vì `SEED_TEACHER_PASSWORD` trùng giá trị mẫu `change-me-teacher`. Seed chặn đúng như thiết kế. Migration khi đó đã chạy xong, chưa có dữ liệu thật nên không cần khôi phục. Đổi mật khẩu rồi deploy lại thì đạt.
+- Security group chưa mở cổng 80 và 443, nên Let's Encrypt không kết nối tới được. Sau khi mở cổng, khởi động lại Caddy để không phải chờ hết 20 phút lùi lại, và Caddy lấy được chứng chỉ ngay.
+
+**Kiểm tra**
+- `check-production.sh` với `DOMAIN=luyenthitoeic.click EXPECTED_IP=3.25.1.109`: 32 đạt, 0 lỗi, 1 bỏ qua. Mục bỏ qua là đăng nhập giáo viên, vì không truyền mật khẩu cho script.
+- `check-host.sh`: 18 đạt, 0 lỗi.
+- Workflow `uptime.yml` chạy tay: đạt.
+- Chứng chỉ do Let's Encrypt (YE1) cấp, hết hạn 2027-03-14.
+
+**Còn lại**
+- Sau một ngày, xem EC2, mục Snapshots, đã có snapshot do Lifecycle Manager tạo chưa.
+- CSDL production mới có tài khoản giáo viên; chưa có câu hỏi và đề thi.
+
 ## 2026-12-14: Chỉ dùng EC2 (bỏ ECR, SSM, S3, CloudWatch, OIDC)
 
 **Bối cảnh**

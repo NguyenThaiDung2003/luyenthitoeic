@@ -84,7 +84,7 @@ npm run build
 
 Tài khoản giáo viên lấy từ `SEED_TEACHER_EMAIL` và `SEED_TEACHER_PASSWORD` trong `backend/.env`.
 
-Bản production: https://luyenthitoeic-delta.vercel.app. Chi tiết ở `docs/DEPLOYMENT.md`.
+Bản production: https://luyenthitoeic.click (một máy EC2, deploy bằng tag `v*` rồi chạy `sudo deploy/remote-deploy.sh <tag>` qua SSH). Chi tiết ở `docs/DEPLOYMENT.md` và `docs/AWS_SETUP.md`.
 
 ## Phiên bản
 Dùng bản ổn định mới nhất. Các ngoại lệ hiện tại:

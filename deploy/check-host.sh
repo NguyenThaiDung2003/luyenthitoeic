@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Điều kiện của check() là chuỗi để eval mở biến lúc kiểm tra, nên tắt cảnh báo về nháy đơn và biến "không dùng"
 # shellcheck disable=SC2016,SC2034,SC2001
-# Kiểm tra trạng thái máy chủ, CHỈ ĐỌC; chạy trên EC2 (Session Manager, sudo) trong /opt/toeic.
+# Kiểm tra trạng thái máy chủ, CHỈ ĐỌC; chạy trên EC2 (qua SSH, sudo) trong /opt/toeic.
 #   deploy/check-host.sh                       kiểm tra service và in số dòng các bảng chính
 #   deploy/check-host.sh --save FILE           như trên, ghi số dòng ra FILE (trước khi khởi động lại máy)
 #   deploy/check-host.sh --compare FILE        như trên, so số dòng với FILE (sau khi máy lên lại)

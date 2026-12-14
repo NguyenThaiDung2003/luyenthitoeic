@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Chạy trên EC2 (bằng root, qua SSM Run Command từ .github/workflows/deploy.yml) để chuyển sang một tag image mới:
-#   PREV_COMMIT=<commit đang chạy trước khi checkout> deploy/remote-deploy.sh <IMAGE_TAG>
+# Chạy trên EC2 bằng root (qua SSH) để chuyển sang một phiên bản mới, sau khi workflow Deploy đã đẩy image lên GHCR:
+#   sudo /opt/toeic/deploy/remote-deploy.sh <IMAGE_TAG>      # ví dụ v1.1, hoặc sha-<7 ký tự> khi workflow chạy tay
 # Các bước:
-#   (i) ghi lại tag đang chạy để quay lại; (ii) fetch-env.sh; (iii) đăng nhập ECR, kéo image;
+#   (i) ghi lại tag và commit đang chạy để quay lại, đưa mã nguồn về đúng tag git (hoặc commit của sha-...);
+#   (ii) ghi IMAGE_TAG vào .env.production; (iii) kéo image từ IMAGE_REGISTRY;
 #   (iv) migrate; (v) up -d; (vi) kiểm tra /api/health tối đa 10 lần, cách 6 giây;
 #   (vii) không đạt thì quay về tag cũ và trả lỗi; (viii) dọn image, chỉ giữ 3 bản deploy gần nhất.
+# .env.production do người quản trị tạo một lần (docs/AWS_SETUP.md mục 8); script chỉ đổi dòng IMAGE_TAG.
 # Biến tùy chọn: STATE_DIR (mặc định /var/lib/toeic), LOG_FILE (mặc định /var/log/toeic-deploy.log),
-# HEALTH_TRIES (10), HEALTH_DELAY (6), KEEP_IMAGES (3), UP_TIMEOUT (giây, 240).
+# HEALTH_TRIES (10), HEALTH_DELAY (6), KEEP_IMAGES (3), UP_TIMEOUT (giây, 240),
+# PREV_COMMIT (commit để quay lại, mặc định commit đang checkout), SKIP_CHECKOUT=1 (giữ nguyên mã nguồn, dùng khi thử local).
 # Toàn bộ thân script nằm trong hàm main: bash đọc hết hàm trước khi chạy, nên việc git checkout
 # đổi chính file này trong lúc quay lại bản cũ không làm script chạy sai.
 set -euo pipefail
@@ -14,7 +17,7 @@ set -euo pipefail
 main() {
   local new_tag="${1:-}"
   if [[ ! "$new_tag" =~ ^[A-Za-z0-9._-]+$ ]]; then
-    echo "Cách dùng: PREV_COMMIT=<commit> deploy/remote-deploy.sh <IMAGE_TAG>" >&2
+    echo "Cách dùng: sudo deploy/remote-deploy.sh <IMAGE_TAG>" >&2
     return 2
   fi
 
@@ -28,7 +31,12 @@ main() {
   ENV_FILE=.env.production
   mkdir -p "$STATE_DIR"
 
-  # Ghi log ra file trên máy và ra stdout để SSM gửi về GitHub Actions
+  if [[ ! -f "$ENV_FILE" ]]; then
+    echo "Lỗi: chưa có $(pwd)/$ENV_FILE; tạo theo deploy/.env.production.example (docs/AWS_SETUP.md mục 8)" >&2
+    return 1
+  fi
+
+  # Ghi log ra file trên máy và ra màn hình
   exec > >(tee -a "$LOG_FILE") 2>&1
 
   # Không cho hai lần deploy chạy cùng lúc
@@ -42,6 +50,7 @@ main() {
   local prev_tag prev_commit
   prev_tag="$(read_env IMAGE_TAG)"
   prev_commit="${PREV_COMMIT:-$(git rev-parse HEAD)}"
+  checkout_version "$new_tag" || return 1
   log "Bắt đầu deploy $new_tag (commit $(git rev-parse --short HEAD)); đang chạy: ${prev_tag:-chưa có} (commit ${prev_commit:0:7})"
   if [[ -n "$prev_tag" ]]; then
     printf 'IMAGE_TAG=%s\nCOMMIT=%s\nSAVED_AT=%s\n' "$prev_tag" "$prev_commit" "$(date -Is)" > "$STATE_DIR/previous"
@@ -76,29 +85,53 @@ main() {
 log() { echo "== $(date '+%F %T') $*"; }
 compose() { docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE" "$@"; }
 
-# Đọc một biến trong file môi trường (giá trị có thể nằm trong nháy đơn do fetch-env.sh ghi)
+# Đọc một biến trong file môi trường (giá trị có thể nằm trong nháy đơn)
 read_env() {
   [[ -f "$ENV_FILE" ]] || return 0
   sed -n "s/^$1='\{0,1\}\([^']*\)'\{0,1\}$/\1/p" "$ENV_FILE" | tail -1
 }
 
+# (i) Đưa mã nguồn về đúng phiên bản để compose file và script khớp với image:
+# tag git cùng tên, hoặc commit của tag dạng sha-<7 ký tự> (workflow chạy tay từ nhánh)
+checkout_version() {
+  local tag="$1" ref
+  [[ "${SKIP_CHECKOUT:-0}" == 1 ]] && { log "(i) SKIP_CHECKOUT=1: giữ mã nguồn ở commit $(git rev-parse --short HEAD)"; return 0; }
+  git fetch --quiet --tags origin || { log "Lỗi: không fetch được từ origin"; return 1; }
+  if [[ "$tag" =~ ^sha-([0-9a-f]{7,40})$ ]]; then ref="${BASH_REMATCH[1]}"; else ref="refs/tags/$tag"; fi
+  if ! git rev-parse --quiet --verify "$ref^{commit}" >/dev/null; then
+    log "Lỗi: không có tag hoặc commit $tag trên origin"
+    return 1
+  fi
+  git checkout --quiet --force "$ref"
+}
+
+# (ii) Ghi IMAGE_TAG vào .env.production, giữ nguyên các dòng khác và quyền 600
+set_image_tag() {
+  local tag="$1" tmp
+  tmp="$(mktemp "$ENV_FILE.XXXXXX")"
+  grep -v '^IMAGE_TAG=' "$ENV_FILE" > "$tmp" || true
+  echo "IMAGE_TAG=$tag" >> "$tmp"
+  chmod 600 "$tmp"
+  mv "$tmp" "$ENV_FILE"
+}
+
 # Các bước (ii)–(vi) cho một tag. Tham số thứ hai "rollback" chỉ để ghi log; trả 0 nếu ứng dụng khỏe
 deploy_version() {
   local tag="$1" mode="${2:-deploy}" registry
-  log "[$mode] (ii) đọc biến môi trường từ SSM với IMAGE_TAG=$tag"
-  IMAGE_TAG="$tag" deploy/fetch-env.sh || return 1
-  registry="$(read_env ECR_REGISTRY)"
+  log "[$mode] (ii) ghi IMAGE_TAG=$tag vào $ENV_FILE"
+  set_image_tag "$tag"
+  registry="$(read_env IMAGE_REGISTRY)"
 
-  if [[ "$registry" == *.amazonaws.com ]]; then
-    log "[$mode] (iii) đăng nhập $registry và kéo image"
-    # Tên registry có dạng <account>.dkr.ecr.<region>.amazonaws.com
-    local region="${registry#*.dkr.ecr.}"
-    region="${region%%.amazonaws.com}"
-    aws ecr get-login-password --region "$region" | docker login --username AWS --password-stdin "$registry" >/dev/null || return 1
+  if [[ -z "$registry" ]]; then
+    log "Lỗi: $ENV_FILE thiếu IMAGE_REGISTRY"
+    return 1
+  elif [[ "$registry" != local ]]; then
+    log "[$mode] (iii) kéo image từ $registry"
+    # Package trên ghcr.io phải ở chế độ public (docs/AWS_SETUP.md mục 9), nếu không sẽ báo "denied"
     compose pull --quiet migrate backend frontend || return 1
   else
-    # Chỉ dùng khi chạy thử với image build tại chỗ (ECR_REGISTRY=local)
-    log "[$mode] (iii) ECR_REGISTRY=$registry không phải ECR: bỏ qua đăng nhập và kéo image"
+    # Chỉ dùng khi chạy thử với image build tại chỗ (IMAGE_REGISTRY=local)
+    log "[$mode] (iii) IMAGE_REGISTRY=local: dùng image build tại chỗ, bỏ qua bước kéo"
   fi
 
   log "[$mode] (iv) chạy migration"
@@ -137,7 +170,7 @@ health_check() {
 prune_images() {
   local current="$1" registry repo tag
   local -a keep=("$current")
-  registry="$(read_env ECR_REGISTRY)"
+  registry="$(read_env IMAGE_REGISTRY)"
   while read -r tag; do
     (( ${#keep[@]} >= KEEP_IMAGES )) && break
     [[ " ${keep[*]} " == *" $tag "* ]] || keep+=("$tag")

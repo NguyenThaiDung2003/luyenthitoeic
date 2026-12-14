@@ -1,4 +1,4 @@
-' Mô hình triển khai trên AWS theo docker-compose.prod.yml, deploy/Caddyfile, docs/AWS_SETUP.md và .github/workflows/deploy.yml
+' Mô hình triển khai chỉ dùng EC2 theo docker-compose.prod.yml, deploy/Caddyfile, docs/AWS_SETUP.md và .github/workflows/
 @startuml trien_khai
 skinparam dpi 150
 skinparam monochrome true
@@ -14,10 +14,12 @@ node "Máy người dùng" as client {
 }
 cloud "DNS\n(bản ghi A → Elastic IP)" as dns
 cloud "Google Gemini API" as gemini
-node "GitHub Actions\n(ci.yml, deploy.yml)" as gha
+node "GitHub Actions\n(ci.yml, deploy.yml, uptime.yml)" as gha
+database "GitHub Container Registry\ntp-backend, tp-frontend" as ghcr
+actor "Quản trị viên\n(Termius)" as admin
 
-frame "AWS, region ap-southeast-1" as aws {
-  node "EC2 t3.small, Ubuntu 26.04\nsecurity group: chỉ TCP 80, 443" as ec2 {
+frame "AWS, region ap-southeast-2" as aws {
+  node "EC2 t3.small, Ubuntu 26.04\nsecurity group: TCP 80, 443;\nTCP 22 chỉ từ IP quản trị" as ec2 {
     node "Docker Compose" as compose {
       node "caddy\n(HTTPS, header bảo mật)" as caddy
       node "frontend\n(Next.js)" as frontend
@@ -27,12 +29,9 @@ frame "AWS, region ap-southeast-1" as aws {
     }
     storage "volume postgres-data,\ncaddy-data" as volumes
     component "systemd timer\ntoeic-backup (02:30)" as backup
-    component "remote-deploy.sh,\nfetch-env.sh" as deployscript
+    component "remote-deploy.sh,\n.env.production (600)" as deployscript
   }
-  database "ECR\ntp-backend, tp-frontend" as ecr
-  database "SSM Parameter Store\n/toeic/prod/*" as ssm
-  database "S3\ndb/ (xóa sau 14 ngày)" as s3
-  node "CloudWatch\nLogs /toeic/prod, alarm,\nSNS email" as cw
+  storage "Snapshot EBS\n(hằng ngày, giữ 7 bản)" as snap
 }
 
 browser --> dns : "tra tên miền"
@@ -44,15 +43,14 @@ migrate --> postgres
 backend --> gemini : "HTTPS"
 postgres -- volumes
 backup --> postgres : "pg_dump"
-backup --> s3 : "đẩy bản sao lưu"
-deployscript --> ssm : "đọc secret"
-deployscript --> ecr : "kéo image"
-compose --> cw : "log (awslogs)"
-gha --> ecr : "đẩy image"
-gha --> deployscript : "SSM Run Command"
+ec2 --> snap : "Data Lifecycle Manager"
+gha --> ghcr : "đẩy image"
+deployscript --> ghcr : "kéo image"
+admin --> deployscript : "SSH 22, khóa ED25519"
+gha --> caddy : "kiểm tra /api/health\nmỗi 30 phút"
 
 legend bottom right
   TRUST_PROXY_HOPS=2: trình duyệt → Caddy → Next.js → backend.
-  Quản trị máy bằng Session Manager, không mở cổng SSH.
+  Hạ tầng AWS chỉ gồm EC2: máy, security group, key pair, Elastic IP, ổ EBS và snapshot.
 endlegend
 @enduml

@@ -11,7 +11,8 @@
 #   TEACHER_EMAIL, TEACHER_PASSWORD  tùy chọn; thiếu thì bỏ qua (ii) và phần giáo viên của (vi)
 #   EXPECTED_IP       Elastic IP; có thì so với DNS và dùng IP này để dò cổng
 #   OPEN_PORTS        cổng phải mở (mặc định "80 443")
-#   CLOSED_PORTS      cổng phải đóng (mặc định "22 3001 3002 5432")
+#   CLOSED_PORTS      cổng phải đóng (mặc định "3001 3002 5432"). Cổng 22 chỉ mở cho IP quản trị (SSH qua Termius),
+#                     nên chạy từ IP đó thì 22 mở là đúng; chạy từ mạng khác thì đặt CLOSED_PORTS="22 3001 3002 5432"
 #   AUTH_RATE_LIMIT   giống biến của backend (mặc định 10)
 #   SKIP_RATE_LIMIT=1 bỏ qua (v)
 #   INSECURE=1        chỉ dùng khi thử với DOMAIN=localhost (chứng chỉ nội bộ của Caddy)
@@ -27,7 +28,7 @@ DOMAIN="${DOMAIN%/}"
 BASE="https://$DOMAIN"
 AUTH_RATE_LIMIT="${AUTH_RATE_LIMIT:-10}"
 OPEN_PORTS="${OPEN_PORTS:-80 443}"
-CLOSED_PORTS="${CLOSED_PORTS:-22 3001 3002 5432}"
+CLOSED_PORTS="${CLOSED_PORTS:-3001 3002 5432}"
 INSECURE="${INSECURE:-0}"
 CURL=(curl -sS --max-time 20)
 [[ "$INSECURE" == 1 ]] && CURL+=(-k)

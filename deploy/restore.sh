@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Khôi phục CSDL từ một bản sao lưu (file trên máy hoặc s3://...).
-#   deploy/restore.sh <file.dump | s3://bucket/db/toeic-....dump> [--target-db TÊN] [--drop-after] [--yes]
+# Khôi phục CSDL từ một bản sao lưu trên máy (deploy/backup.sh tạo ở /var/backups/luyenthitoeic).
+#   deploy/restore.sh <file.dump> [--target-db TÊN] [--drop-after] [--yes]
 # Hai chế độ:
 #   --target-db TÊN (khác toeic): khôi phục vào một CSDL tạm để thử bản sao lưu dùng được, không đụng CSDL thật
 #     hay backend; in số dòng của các bảng chính ở CSDL tạm và CSDL thật để đối chiếu. --drop-after xóa CSDL tạm sau đó.
 #   Không có --target-db: ghi đè CSDL thật (toeic). Hỏi xác nhận (bỏ qua bằng --yes), dừng backend trong lúc khôi phục.
-# Biến tùy chọn: ENV_FILE, COMPOSE_FILE, AWS_REGION (mặc định .env.production, docker-compose.prod.yml, ap-southeast-1).
+# Biến tùy chọn: ENV_FILE, COMPOSE_FILE (mặc định .env.production, docker-compose.prod.yml).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-usage() { echo "Cách dùng: deploy/restore.sh <file.dump | s3://...> [--target-db TÊN] [--drop-after] [--yes]" >&2; exit 2; }
+usage() { echo "Cách dùng: deploy/restore.sh <file.dump> [--target-db TÊN] [--drop-after] [--yes]" >&2; exit 2; }
 source_path="" target_db="toeic" drop_after=0 assume_yes=0
 while (( $# > 0 )); do
   case "$1" in
@@ -25,18 +25,10 @@ done
 
 ENV_FILE="${ENV_FILE:-.env.production}"
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.prod.yml}"
-REGION="${AWS_REGION:-ap-southeast-1}"
 compose() { docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"; }
 psql_() { compose exec -T postgres psql -U toeic -v ON_ERROR_STOP=1 "$@"; }
 
-# Bản trên S3 được tải về file tạm trước
 file="$source_path"
-if [[ "$source_path" == s3://* ]]; then
-  file="$(mktemp)"
-  trap 'rm -f "$file"' EXIT
-  echo "Tải $source_path"
-  aws s3 cp "$source_path" "$file" --region "$REGION" --only-show-errors
-fi
 [[ -f "$file" ]] || { echo "Không tìm thấy $file" >&2; exit 1; }
 
 # Số dòng của các bảng chính, dùng để đối chiếu bản khôi phục với CSDL thật

@@ -1,8 +1,8 @@
 # Hướng dẫn triển khai
 
-Phương án chính là một VPS Ubuntu chạy Docker Compose, với Caddy làm reverse proxy HTTPS. Bản demo cũ trên Vercel và Render vẫn chạy cho tới khi chuyển xong, hướng dẫn giữ ở mục 6.
+Bản production chạy trên một máy AWS EC2 tại https://luyenthitoeic.click: Docker Compose, Caddy làm reverse proxy HTTPS, image lấy từ GitHub Container Registry, secret trong `.env.production` trên máy. Cách dựng máy ở `docs/AWS_SETUP.md`, cách deploy ở `deploy/README.md`.
 
-Phương án AWS (một máy EC2, image trên ECR, secret trong SSM Parameter Store, deploy qua GitHub Actions) dùng cùng `docker-compose.prod.yml`; cách dựng hạ tầng ở `docs/AWS_SETUP.md`.
+Mục 1–5 mô tả cấu hình dùng chung và cách chạy trên một VPS Ubuntu bất kỳ với image build tại chỗ. Bản demo cũ trên Vercel và Render đã ngừng từ 2026-12-01 (mục 6).
 
 Mọi lệnh ở mục 1 và 2 do người quản trị tự chạy trên máy chủ. Cấu hình và script đã được chạy thử với `DOMAIN=localhost` trên máy phát triển (mục 2.6).
 
@@ -14,7 +14,7 @@ Internet ──443/80──▶ caddy ──▶ frontend (Next.js :3002) ──/a
 - Chỉ `caddy` mở cổng ra ngoài (80, 443/tcp, 443/udp cho HTTP/3). `frontend`, `backend`, `postgres` chỉ nằm trong mạng nội bộ của Compose.
 - Caddy tự xin và gia hạn chứng chỉ Let's Encrypt cho `DOMAIN`, tự chuyển HTTP sang HTTPS và thêm header `Strict-Transport-Security`. Cấu hình ở `deploy/Caddyfile`.
 - Dịch vụ `migrate` chạy `prisma migrate deploy` và seed; `backend` chỉ khởi động khi bước này thành công.
-- Image backend và frontend có tên `${ECR_REGISTRY}/tp-backend:${IMAGE_TAG}` và `${ECR_REGISTRY}/tp-frontend:${IMAGE_TAG}`. Trên EC2, image được kéo từ ECR (`dc pull` rồi `dc up -d --no-build`); trên VPS hoặc máy phát triển, đặt `ECR_REGISTRY=local` và build tại chỗ bằng `--build`.
+- Image backend và frontend có tên `${IMAGE_REGISTRY}/tp-backend:${IMAGE_TAG}` và `${IMAGE_REGISTRY}/tp-frontend:${IMAGE_TAG}`. Trên EC2, `deploy/remote-deploy.sh` kéo image từ `ghcr.io` rồi `up -d --no-build`; trên VPS hoặc máy phát triển, đặt `IMAGE_REGISTRY=local` và build tại chỗ bằng `--build`.
 - Thứ tự khởi động: `postgres` healthy → `migrate` thoát thành công → `backend` healthy → `frontend` healthy → `caddy`. Healthcheck của backend (`/api/health`) và frontend (`/login`) khai báo trong Dockerfile.
 - Giới hạn bộ nhớ cho máy 2 GB: postgres 512 MB, backend 384 MB, frontend 384 MB, migrate 384 MB (chạy ngắn), caddy 128 MB. Node đặt `--max-old-space-size=256` để thu gom rác trước khi chạm giới hạn.
 - Dữ liệu nằm trong volume `postgres-data`; chứng chỉ nằm trong `caddy-data`, phải giữ lại giữa các lần khởi động để không vượt hạn mức cấp chứng chỉ của Let's Encrypt.
@@ -24,7 +24,7 @@ Internet ──443/80──▶ caddy ──▶ frontend (Next.js :3002) ──/a
 | `docker-compose.prod.yml` | Năm dịch vụ: postgres, migrate, backend, frontend, caddy |
 | `deploy/Caddyfile` | Reverse proxy HTTPS |
 | `deploy/.env.production.example` | Mẫu `.env.production`, liệt kê mọi biến |
-| `deploy/backup.sh`, `deploy/restore.sh` | Sao lưu (đẩy lên S3 nếu có `BACKUP_BUCKET`) và khôi phục CSDL, kể cả khôi phục thử vào CSDL tạm |
+| `deploy/backup.sh`, `deploy/restore.sh` | Sao lưu trên máy và khôi phục CSDL, kể cả khôi phục thử vào CSDL tạm |
 | `deploy/smoke-test.sh` | Kiểm tra nhanh sau deploy |
 | `perf/load-test.js`, `backend/scripts/perf-data.ts`, `perf-report.ts` | Đo hiệu năng (mục 2.8) |
 | `backend/scripts/export-bank.ts`, `import-bank.ts` | Chuyển ngân hàng câu hỏi và lời giải thích đã duyệt sang CSDL production |
@@ -67,7 +67,7 @@ chmod 600 .env.production
 openssl rand -hex 24   # dán vào POSTGRES_PASSWORD và vào phần mật khẩu của DATABASE_URL
 openssl rand -hex 32   # dán vào JWT_SECRET
 nano .env.production   # điền DOMAIN, DATABASE_URL, hai giá trị trên, SEED_TEACHER_EMAIL, SEED_TEACHER_PASSWORD (>= 12 ký tự), GEMINI_API_KEY nếu có
-                       # build tại chỗ trên VPS: ECR_REGISTRY=local, IMAGE_TAG=<tên tùy chọn>; trên EC2 dùng giá trị ECR (docs/AWS_SETUP.md)
+                       # build tại chỗ trên VPS: IMAGE_REGISTRY=local, IMAGE_TAG=<tên tùy chọn>; trên EC2 giữ ghcr.io (docs/AWS_SETUP.md)
 ```
 
 ### 2.3. Khởi động
@@ -115,7 +115,7 @@ Thêm dòng sau (02:30 mỗi ngày, giữ 14 ngày, ghi log):
   deploy/restore.sh /var/backups/luyenthitoeic/toeic-<ngày>_<giờ>.dump
   ```
 - Thử khôi phục định kỳ vào một CSDL tạm, không đụng dữ liệu thật: `deploy/restore.sh <file.dump> --target-db toeic_restore_test --drop-after` (in số dòng các bảng chính để đối chiếu). Bản sao lưu chưa từng khôi phục thì chưa thể tin cậy.
-- Trên EC2: sao lưu lên S3 bằng systemd timer, xem `docs/AWS_SETUP.md` mục 10.
+- Trên EC2: sao lưu bằng systemd timer, cộng snapshot EBS hằng ngày, xem `docs/AWS_SETUP.md` mục 11.
 
 ### 2.6. Kiểm tra sau deploy
 Trên EC2, dùng checklist và hai script chỉ đọc ở `docs/PRODUCTION_CHECKLIST.md`: `deploy/check-production.sh` (từ máy cá nhân) và `deploy/check-host.sh` (trên máy chủ).
@@ -228,8 +228,10 @@ Kịch bản k6 ở `perf/load-test.js`. k6 chạy bằng image Docker `grafana/
 | Đăng nhập thành công nhưng tải lại trang bị đăng xuất | Truy cập bằng HTTP hoặc bằng IP thay vì tên miền, cookie `Secure` không được gửi |
 | Lỗi CORS khi gọi API | `DOMAIN` không khớp địa chỉ đang mở trên trình duyệt |
 
-## 6. Bản demo cũ: Vercel và Render
-### Bản đang chạy
+## 6. Bản demo cũ: Vercel và Render (đã ngừng)
+Từ 2026-12-01 backend trên Render không còn trả lời, đúng 30 ngày sau lần deploy ngày 2026-11-01; nguyên nhân nhiều khả năng là CSDL Postgres miễn phí của Render hết hạn. Production đã chuyển sang EC2. Phần dưới giữ lại để tham khảo, không còn dùng.
+
+### Cấu hình cũ
 | Thành phần | Địa chỉ | Gói |
 |---|---|---|
 | Frontend | https://luyenthitoeic-delta.vercel.app | Vercel |
@@ -242,7 +244,7 @@ Kịch bản k6 ở `perf/load-test.js`. k6 chạy bằng image Docker `grafana/
 - Mật khẩu giáo viên xem ở biến `SEED_TEACHER_PASSWORD` trên trang Environment của service Render.
 - Khi đặt biến trên Vercel bằng PowerShell, dùng `vercel env add TEN production --value "giá trị"`. Không truyền qua pipe vì PowerShell làm sai giá trị.
 - Gói miễn phí của Render có giới hạn về ngủ dịch vụ và thời hạn CSDL. Kiểm tra điều khoản hiện tại trước ngày demo.
-- Workflow `keep-awake.yml` gọi `/api/health` mỗi 10 phút để backend không ngủ. Lịch của GitHub có thể trễ nên thỉnh thoảng vẫn có lần khởi động nguội; khi đó frontend tự thử lại và báo máy chủ đang khởi động. GitHub tắt lịch sau 60 ngày repo không có hoạt động. Chạy suốt tháng dùng khoảng 720–744 trong 750 giờ miễn phí, nên không đủ cho service thứ hai trong cùng workspace. Trước ngày demo, chạy tay workflow này và mở trang một lần.
+- Workflow `keep-awake.yml` từng gọi `/api/health` mỗi 10 phút để backend không ngủ; đã xóa khi chuyển sang EC2.
 
 
 ### Backend và CSDL trên Render

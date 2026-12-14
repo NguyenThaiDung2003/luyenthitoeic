@@ -1,8 +1,8 @@
 # Cấu hình production cho một máy EC2 (2 GB RAM) chạy docker compose.
-# Trên EC2, image lấy từ ECR theo ECR_REGISTRY và IMAGE_TAG:
-#   docker compose -f docker-compose.prod.yml --env-file .env.production pull
-#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --no-build
-# Trên máy phát triển có thể build tại chỗ với ECR_REGISTRY=local:
+# Trên EC2, image lấy từ GitHub Container Registry theo IMAGE_REGISTRY (ghcr.io/<chủ repo>) và IMAGE_TAG;
+# deploy/remote-deploy.sh kéo image, chạy migrate, khởi động và kiểm tra sức khỏe:
+#   sudo deploy/remote-deploy.sh <IMAGE_TAG>
+# Trên máy phát triển có thể build tại chỗ với IMAGE_REGISTRY=local:
 #   docker compose -f docker-compose.prod.yml --env-file <file> up -d --build
 # Mẫu biến ở deploy/.env.production.example, hướng dẫn ở docs/DEPLOYMENT.md.
 
@@ -56,7 +56,7 @@ services:
   # Không đặt restart: unless-stopped vì service này phải dừng hẳn sau khi chạy xong.
   migrate:
     # Dùng chung image với backend; khối build chỉ khai báo ở backend để không build hai lần
-    image: ${ECR_REGISTRY:?Thiếu ECR_REGISTRY}/tp-backend:${IMAGE_TAG:?Thiếu IMAGE_TAG}
+    image: ${IMAGE_REGISTRY:?Thiếu IMAGE_REGISTRY}/tp-backend:${IMAGE_TAG:?Thiếu IMAGE_TAG}
     command: sh -c "npx prisma migrate deploy && npm run seed"
     restart: 'no'
     environment: *backend-env
@@ -69,7 +69,7 @@ services:
           memory: 384M
 
   backend:
-    image: ${ECR_REGISTRY:?Thiếu ECR_REGISTRY}/tp-backend:${IMAGE_TAG:?Thiếu IMAGE_TAG}
+    image: ${IMAGE_REGISTRY:?Thiếu IMAGE_REGISTRY}/tp-backend:${IMAGE_TAG:?Thiếu IMAGE_TAG}
     build: ./backend
     restart: unless-stopped
     environment: *backend-env
@@ -83,7 +83,7 @@ services:
           memory: 384M
 
   frontend:
-    image: ${ECR_REGISTRY:?Thiếu ECR_REGISTRY}/tp-frontend:${IMAGE_TAG:?Thiếu IMAGE_TAG}
+    image: ${IMAGE_REGISTRY:?Thiếu IMAGE_REGISTRY}/tp-frontend:${IMAGE_TAG:?Thiếu IMAGE_TAG}
     build:
       context: ./frontend
       args:

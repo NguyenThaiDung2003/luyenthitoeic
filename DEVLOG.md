@@ -1,5 +1,91 @@
 # Nhật ký phát triển
 
+## 2026-12-14: Chỉ dùng EC2 (bỏ ECR, SSM, S3, CloudWatch, OIDC)
+
+**Bối cảnh**
+- Người quản trị muốn hạ tầng AWS chỉ có EC2. Thiết kế C1–C7 dùng thêm ECR, SSM (Parameter Store, Run Command), OIDC cùng IAM role, S3 và CloudWatch.
+
+**Quyết định**
+- Image: build trên GitHub Actions, đẩy lên GitHub Container Registry bằng `GITHUB_TOKEN`. Repo public nên chuyển package sang public, máy kéo image không cần đăng nhập.
+- Deploy: người quản trị chạy `sudo deploy/remote-deploy.sh <tag>` qua SSH. Không mở cổng 22 cho GitHub Actions, vì runner không có IP cố định.
+- Secret: `/opt/toeic/.env.production` do người quản trị tạo một lần, quyền 600, chủ sở hữu root.
+- Sao lưu: `pg_dump` hằng ngày giữ 14 ngày trên máy, cộng snapshot EBS hằng ngày bằng Data Lifecycle Manager (21:00 UTC, giữ 7 bản).
+- Giám sát: `uptime.yml` gọi `/api/health` mỗi 30 phút; lỗi thì GitHub gửi email. Thêm vào đó là tự phục hồi mặc định của EC2 và log trên máy.
+- Máy không gắn IAM role.
+
+**Đã làm**
+- `deploy.yml`: job `ci` cộng job `image` (quyền `packages: write`, đẩy `ghcr.io/<owner>/tp-*` với tag git và SHA, nhãn `org.opencontainers.image.source`). Summary in sẵn lệnh deploy. Bỏ OIDC, ECR, SSM, smoke test và environment `production`.
+- Xóa `keep-awake.yml`, thêm `uptime.yml`.
+- `remote-deploy.sh`:
+  - tự `git fetch` và checkout tag (hoặc commit của `sha-<7>`);
+  - ghi `IMAGE_TAG` vào `.env.production`, giữ quyền 600;
+  - kéo image từ `IMAGE_REGISTRY`;
+  - báo lỗi rõ khi thiếu `.env.production`, thiếu `IMAGE_REGISTRY` hoặc tag không có trên origin;
+  - có `SKIP_CHECKOUT=1` để thử local.
+- `docker-compose.prod.yml`: `ECR_REGISTRY` đổi thành `IMAGE_REGISTRY`.
+- `backup.sh`, `restore.sh`, `toeic-backup.service`: bỏ phần S3.
+- `user-data.sh`: bỏ AWS CLI và SSM Agent.
+- Xóa `fetch-env.sh` và các policy JSON trong `deploy/aws/`.
+- `.env.production.example`: hướng dẫn điền tay.
+- Viết lại `docs/AWS_SETUP.md` (13 mục) và `deploy/README.md`. Sửa `DEPLOYMENT.md`: mô tả production trên EC2, ghi bản demo Render đã ngừng. Sửa `PRODUCTION_CHECKLIST.md` và `check-host.sh`.
+- Báo cáo:
+  - §4.5.1 bỏ IAM role, nêu hạ tầng chỉ gồm EC2;
+  - §4.5.2 luồng GHCR, lệnh deploy qua SSH và lý do có bước thủ công; bảng 4.11 thay smoke test bằng kiểm tra định kỳ;
+  - §4.5.3 secret trong tệp, pg_dump cùng snapshot EBS, `uptime.yml`;
+  - §4.5.4 thêm ba đánh đổi vận hành;
+  - kết chương 4 và chương 6 sửa theo;
+  - vẽ lại `trien_khai.puml` và `ci_cd.puml`.
+
+**Kiểm tra**
+- `remote-deploy.sh` chạy trong "máy EC2 giả" (`docker:dind`, repo origin cục bộ có tag, `IMAGE_REGISTRY=local`): 23/23 đạt. Gồm:
+  - thiếu env;
+  - tag lạ không sửa env;
+  - deploy t1 checkout đúng commit, env 600 và giữ các dòng khác;
+  - t2 hỏng tự quay về t1 và commit cũ;
+  - dọn image còn t3 t4 t5;
+  - tag `sha-<7>`;
+  - khóa flock;
+  - tag không hợp lệ.
+- Shellcheck đạt cho các script đã sửa; `smoke-test.sh` không sửa và còn cảnh báo cũ. actionlint đạt.
+- `docker compose config` với env mẫu báo đúng các biến bắt buộc còn trống.
+- `npm test`: backend 387/387, frontend 32/32; `npm run lint` đạt.
+- `latexmk` không lỗi, không ref hỏng; còn 60 `\todo`.
+- Chưa push tag, chưa deploy thật.
+
+## 2026-12-14: Dựng máy EC2 `toeic-prod` (ap-southeast-2)
+
+**Đã làm**
+- Claude vào máy bằng một khóa SSH riêng (`claude-code@toeic`, nằm ngoài repo), chỉ để vận hành. Thu hồi bằng cách xóa dòng đó trong `~ubuntu/.ssh/authorized_keys`. Vân tay khóa máy chủ đã đối chiếu với kết quả người quản trị chạy trong Termius.
+- Máy được tạo mà không có user data và chưa gắn IAM role. Đã chạy tay `deploy/aws/user-data.sh` (exit 0). Kết quả: Docker 29.10.2, Compose v5.8.1, AWS CLI 2.43.7, swap 2 GB, `/opt/toeic` ở commit `d2fc4c8`, log Docker xoay vòng 10 MB × 3.
+
+**Kiểm tra (checklist §4.6)**
+- Ubuntu 26.04.1 LTS, x86_64, `t3.small`, region ap-southeast-2 (theo IMDS).
+- IMDSv1 trả 401, tức là đã bắt buộc IMDSv2.
+- `sshd -T`: `passwordauthentication no`, `kbdinteractiveauthentication no`, `permitrootlogin prohibit-password`.
+- SSM Agent đang chạy.
+- Ổ gốc 30 GB (tài liệu ghi 25 GB, chấp nhận được).
+- Còn thiếu: chưa gắn IAM role, nên `aws sts get-caller-identity` báo `NoCredentials`. Mã hóa ổ đĩa và `CpuCredits` không xem được từ trong máy.
+
+## 2026-12-14: Đổi region sang ap-southeast-2 (Sydney)
+
+**Bối cảnh**
+- Máy EC2 và Elastic IP `3.25.1.109` đã tạo ở ap-southeast-2. Đối chiếu với `ip-ranges.json` của AWS: dải `3.24.0.0/14` là EC2 ap-southeast-2.
+- Quyết định giữ Sydney thay vì làm lại ở Singapore.
+
+**Đã làm**
+- Đổi `ap-southeast-1` thành `ap-southeast-2` ở:
+  - mặc định `AWS_REGION` của `deploy.yml`, `fetch-env.sh`, `backup.sh`, `restore.sh`, `toeic-backup.service`;
+  - ARN trong `ec2-policy.json`, `github-deploy-policy.json`, `docker-daemon-awslogs.json`;
+  - ví dụ trong `.env.production.example`, `deploy/README.md`, `AWS_SETUP.md`, `PRODUCTION_CHECKLIST.md`.
+- `perf/server.example.json`: `serverLocation` thành Sydney.
+- Báo cáo §4.5.1, bảng 4.10 và hình triển khai ghi region ap-southeast-2 (Sydney).
+- Không đổi test fixture `perf-report.spec.ts` (dữ liệu giả của test) và phần bản demo Render trong `DEPLOYMENT.md`.
+
+**Kiểm tra**
+- Các file JSON trong `deploy/aws/` parse được; `bash -n` cho các script trong `deploy/` đạt.
+- Render lại `trien_khai.png`; `latexmk` không lỗi.
+- Không còn `ap-southeast-1` trong repo ngoài DEVLOG.
+
 ## 2026-12-14: Chuyển sang EC2, quản trị bằng SSH qua Termius
 
 **Bối cảnh**

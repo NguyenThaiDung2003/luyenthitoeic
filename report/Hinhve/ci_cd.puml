@@ -26,30 +26,28 @@ else (không)
 endif
 |Lập trình viên|
 :Gắn tag phiên bản v* và push
-(hoặc chạy deploy thủ công);
+(hoặc chạy workflow thủ công);
 |GitHub Actions|
 :Chạy lại toàn bộ CI (workflow_call);
-:Lấy thông tin xác thực tạm thời qua OIDC
-(role GitHubDeployRole);
-:Build image backend, frontend;
-|AWS|
-:ECR lưu image với tag phiên bản và tag sha;
-:SSM Run Command gửi lệnh tới máy EC2;
+:Build image backend, frontend
+(đăng nhập bằng GITHUB_TOKEN);
+|GitHub Container Registry|
+:Lưu image với tag phiên bản và tag sha;
 |Máy EC2|
-:Checkout đúng commit, khóa flock;
-:fetch-env.sh đọc secret từ Parameter Store;
+:Người quản trị chạy qua SSH:
+remote-deploy.sh <tag>;
+:Khóa flock, checkout đúng tag git,
+ghi IMAGE_TAG vào .env.production;
 :Kéo image, chạy migrate, khởi động lại service;
 if (Health check đạt?) then (đạt)
   :Ghi lịch sử deploy, dọn image cũ;
 else (không đạt)
-  :Rollback về image của lần deploy trước;
-  |GitHub Actions|
-  :Báo deploy thất bại;
+  :Rollback về mã nguồn và image
+  của lần deploy trước, báo lỗi;
   stop
 endif
 |GitHub Actions|
-:Smoke test qua HTTPS: trang chủ,
-/api/health, đăng nhập tài khoản thử;
-:Ghi tóm tắt phiên bản đã deploy;
+:uptime.yml gọi /api/health mỗi 30 phút,
+lỗi thì gửi email;
 stop
 @enduml

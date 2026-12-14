@@ -1,0 +1,27 @@
+name: Kiểm tra production
+
+# Gọi /api/health của bản production mỗi 30 phút. Khi không đạt, job thất bại và GitHub gửi email
+# báo workflow thất bại cho người đã bật lịch (chủ repo). Đường đi được kiểm tra: DNS, HTTPS của Caddy,
+# Next.js, backend và kết nối CSDL. Lịch của GitHub có thể trễ vài phút; GitHub tắt lịch sau 60 ngày
+# repo không có hoạt động.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DOMAIN: ${{ vars.DOMAIN || 'luyenthitoeic.click' }}
+    steps:
+      # Thử lại 3 lần để một lỗi mạng thoáng qua không gây cảnh báo giả
+      - name: Gọi /api/health
+        run: |
+          body=$(curl --fail --silent --show-error --max-time 30 \
+            --retry 3 --retry-delay 20 --retry-all-errors "https://$DOMAIN/api/health")
+          echo "$body"
+          grep -q '"database":"up"' <<< "$body" || { echo "::error::CSDL không ở trạng thái up"; exit 1; }

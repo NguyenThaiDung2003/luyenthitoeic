@@ -1,7 +1,7 @@
-# Sao lưu CSDL lên S3 (deploy/backup.sh). Chạy bởi toeic-backup.timer; chạy tay: sudo systemctl start toeic-backup.service
-# Cài đặt và kiểm tra: docs/AWS_SETUP.md mục 10.3. Sửa BACKUP_BUCKET cho đúng tên bucket trước khi cài.
+# Sao lưu CSDL vào /var/backups/luyenthitoeic (deploy/backup.sh). Chạy bởi toeic-backup.timer;
+# chạy tay: sudo systemctl start toeic-backup.service. Cài đặt và kiểm tra: docs/AWS_SETUP.md mục 11.
 [Unit]
-Description=Sao lưu CSDL TOEIC lên S3
+Description=Sao lưu CSDL TOEIC
 Wants=network-online.target
 After=network-online.target docker.service
 Requires=docker.service
@@ -9,10 +9,8 @@ Requires=docker.service
 [Service]
 Type=oneshot
 WorkingDirectory=/opt/toeic
-Environment=BACKUP_BUCKET=toeic-backup-ACCOUNT_ID
-# Trên máy chỉ giữ 3 ngày để không làm đầy ổ đĩa; S3 giữ 14 ngày theo lifecycle
-Environment=KEEP_DAYS=3
-Environment=AWS_REGION=ap-southeast-1
+# Giữ 14 ngày trên máy; snapshot EBS hằng ngày chép cả thư mục này ra ngoài máy
+Environment=KEEP_DAYS=14
 ExecStart=/opt/toeic/deploy/backup.sh
 # Không cho chạy quá 30 phút
 TimeoutStartSec=30min

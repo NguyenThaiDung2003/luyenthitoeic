@@ -47,7 +47,7 @@ Script chạm vào hệ thống ở ba chỗ, không chỗ nào ghi bảng nghi�
 Đi qua CDN hoặc proxy thì IP kết nối không phải máy chủ. Khi đó bắt buộc đặt `EXPECTED_IP` để dò đúng cổng của EC2.
 
 ### A.2. `deploy/check-host.sh` (trên EC2)
-Vào máy bằng Termius (hoặc Session Manager nếu không SSH được, `docs/AWS_SETUP.md` mục 4.6), rồi chạy:
+Vào máy bằng Termius (`docs/AWS_SETUP.md` mục 6), rồi chạy:
 ```bash
 cd /opt/toeic && sudo deploy/check-host.sh
 ```
@@ -124,8 +124,8 @@ Máy ngừng phục vụ khoảng 1–2 phút. Báo trước cho người dùng 
    Phải 0 lỗi. Ghi lại Elastic IP và hạn chứng chỉ từ `check-production.sh`.
 2. Khởi động lại từ máy cá nhân, hoặc dùng Console → EC2 → Instance state → **Reboot**:
    ```bash
-   aws ec2 reboot-instances --region ap-southeast-1 --instance-ids <INSTANCE_ID>
-   aws ec2 wait instance-status-ok --region ap-southeast-1 --instance-ids <INSTANCE_ID>
+   aws ec2 reboot-instances --region ap-southeast-2 --instance-ids <INSTANCE_ID>
+   aws ec2 wait instance-status-ok --region ap-southeast-2 --instance-ids <INSTANCE_ID>
    ```
 3. Không thao tác gì trên máy, chờ các service tự lên. `https://<DOMAIN>` trả lời lại sau khoảng 1–2 phút.
 4. Vào lại máy bằng Termius:
@@ -138,7 +138,7 @@ Máy ngừng phục vụ khoảng 1–2 phút. Báo trước cho người dùng 
    - container có thời gian chạy mới;
    - số dòng các bảng khớp. Nếu có người làm bài trong lúc máy khởi động lại thì `attempts` và `answers` có thể tăng; giảm thì là lỗi.
 5. Từ máy cá nhân chạy lại `deploy/check-production.sh`, phải 0 lỗi. Chứng chỉ phải có cùng ngày hết hạn như trước: Caddy giữ chứng chỉ trong volume `caddy-data`, không xin lại từ Let's Encrypt.
-6. Trên Console, Elastic IP vẫn gắn với máy. CloudWatch Logs `/toeic/prod` có log mới của các container.
+6. Trên Console, Elastic IP vẫn gắn với máy. `sudo systemctl is-active toeic-backup.timer` trả `active`.
 7. **Tùy chọn: stop rồi start** (Instance state → Stop, chờ `stopped`, rồi Start). Khác với reboot, máy được chuyển sang phần cứng khác. Ổ EBS và Elastic IP được giữ lại, nhưng IP công khai tự cấp (nếu không có Elastic IP) sẽ đổi. Lặp lại bước 4–6.
 
 Nếu một service không lên:

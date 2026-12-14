@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Sao lưu PostgreSQL của bản production: pg_dump từ container postgres, nén, kiểm tra, rồi đẩy lên S3 nếu có BACKUP_BUCKET.
-# Trên EC2 chạy hằng ngày bằng systemd timer deploy/systemd/toeic-backup.timer (docs/AWS_SETUP.md mục 10);
-# trên VPS có thể dùng cron (docs/DEPLOYMENT.md mục 2.5).
+# Sao lưu PostgreSQL của bản production: pg_dump từ container postgres, nén, kiểm tra, giữ trên máy.
+# Trên EC2 chạy hằng ngày bằng systemd timer deploy/systemd/toeic-backup.timer (docs/AWS_SETUP.md mục 11);
+# bản sao ở nơi khác là snapshot EBS hằng ngày của cả ổ đĩa, gồm cả thư mục sao lưu này.
 # Biến tùy chọn:
-#   BACKUP_BUCKET  tên bucket S3; để trống thì chỉ giữ bản trên máy
 #   BACKUP_DIR     thư mục giữ bản trên máy (mặc định /var/backups/luyenthitoeic)
-#   KEEP_DAYS      số ngày giữ bản trên máy (mặc định 14); bản trên S3 do lifecycle của bucket xóa sau 14 ngày
-#   ENV_FILE, COMPOSE_FILE, AWS_REGION (mặc định .env.production, docker-compose.prod.yml, ap-southeast-1)
+#   KEEP_DAYS      số ngày giữ bản trên máy (mặc định 14)
+#   ENV_FILE, COMPOSE_FILE (mặc định .env.production, docker-compose.prod.yml)
 set -euo pipefail
 
 # Chạy từ thư mục gốc repo dù cron hay systemd gọi từ đâu
@@ -14,8 +13,6 @@ cd "$(dirname "$0")/.."
 
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/luyenthitoeic}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
-BACKUP_BUCKET="${BACKUP_BUCKET:-}"
-REGION="${AWS_REGION:-ap-southeast-1}"
 ENV_FILE="${ENV_FILE:-.env.production}"
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.prod.yml}"
 compose() { docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"; }
@@ -38,17 +35,6 @@ mv "$tmp" "$target"
 chmod 600 "$target"
 size=$(wc -c < "$target" | tr -d ' ')
 echo "$(date -Is) Đã sao lưu $target ($size byte)"
-
-# Đẩy lên S3 (thư mục db/, đúng phạm vi quyền của role EC2) và so kích thước để chắc bản trên S3 đầy đủ
-if [[ -n "$BACKUP_BUCKET" ]]; then
-  key="db/$name"
-  aws s3 cp "$target" "s3://$BACKUP_BUCKET/$key" --region "$REGION" --sse AES256 --only-show-errors \
-    || fail "không đẩy được lên s3://$BACKUP_BUCKET/$key"
-  remote_size=$(aws s3api head-object --bucket "$BACKUP_BUCKET" --key "$key" --region "$REGION" \
-    --query ContentLength --output text) || fail "không đọc được thông tin s3://$BACKUP_BUCKET/$key"
-  [[ "$remote_size" == "$size" ]] || fail "kích thước trên S3 ($remote_size) khác bản trên máy ($size)"
-  echo "$(date -Is) Đã đẩy lên s3://$BACKUP_BUCKET/$key"
-fi
 
 # Xóa bản trên máy cũ hơn KEEP_DAYS ngày
 find "$BACKUP_DIR" -name 'toeic-*.dump' -mtime "+$KEEP_DAYS" -delete

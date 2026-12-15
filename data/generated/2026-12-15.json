@@ -1,0 +1,702 @@
+[
+  {
+    "part": "PART_5",
+    "question": "Employees are required to submit all official expense _____ to the accounting department by Friday.",
+    "options": [
+      "receipts",
+      "receive",
+      "receivable",
+      "received"
+    ],
+    "correct": "A",
+    "topic": "Từ loại",
+    "difficulty": "EASY",
+    "explanation": "Sau tính từ 'official' và từ chỉ định 'all' cần một danh từ số nhiều làm tân ngữ cho động từ 'submit'. Do đó, danh từ 'receipts' (các hóa đơn) là đáp án đúng.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Recordkeeping, Internal Revenue Service, https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "All financial statements must be submitted _____ the accounting manager before the end of the month.",
+    "options": [
+      "for",
+      "at",
+      "to",
+      "with"
+    ],
+    "correct": "C",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Cấu trúc 'submit something to someone' nghĩa là nộp cái gì cho ai. Do đó, giới từ 'to' là đáp án đúng.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Recordkeeping, Internal Revenue Service, https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "The finance team _____ the annual budget report yesterday afternoon.",
+    "options": [
+      "completes",
+      "completed",
+      "will complete",
+      "has completed"
+    ],
+    "correct": "B",
+    "topic": "Thì của động từ",
+    "difficulty": "EASY",
+    "explanation": "Trạng ngữ 'yesterday afternoon' chỉ thời gian xác định trong quá khứ, do đó động từ cần chia ở thì quá khứ đơn 'completed'.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Recordkeeping, Internal Revenue Service, https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Small business owners must maintain accurate recordkeeping systems to calculate their annual _____.",
+    "options": [
+      "schedules",
+      "passwords",
+      "applicants",
+      "expenses"
+    ],
+    "correct": "D",
+    "topic": "Từ vựng",
+    "difficulty": "EASY",
+    "explanation": "Dựa vào ngữ cảnh về hệ thống lưu trữ sổ sách tài chính, danh từ hợp lý nhất về nghĩa là 'expenses' (chi phí).",
+    "source": "Sinh bởi gemini-3.5-flash từ: Recordkeeping, Internal Revenue Service, https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Ms. Patel asked the auditors to send the final report directly to _____ before publishing it.",
+    "options": [
+      "she",
+      "her",
+      "hers",
+      "herself"
+    ],
+    "correct": "B",
+    "topic": "Đại từ",
+    "difficulty": "EASY",
+    "explanation": "Vị trí trống nằm sau giới từ 'to' nên cần dùng đại từ nhân xưng làm tân ngữ 'her'.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Recordkeeping, Internal Revenue Service, https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Employees who plan to visit the regional branch are encouraged to submit their room requests _____ to ensure availability.",
+    "options": [
+      "promptness",
+      "promptly",
+      "prompt",
+      "prompted"
+    ],
+    "correct": "B",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Chỗ trống đứng sau tân ngữ 'their room requests' và bổ nghĩa cho động từ 'submit', nên cần một trạng từ. Lựa chọn 'promptly' (kịp thời/nhanh chóng) là đáp án chính xác.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Entrance Passes, U.S. National Park Service, https://www.nps.gov/planyourvisit/passes.htm",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Annual access passes are non-transferable and must be presented _____ entering the corporate research facility.",
+    "options": [
+      "upon",
+      "between",
+      "among",
+      "toward"
+    ],
+    "correct": "A",
+    "topic": "Giới từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Giới từ 'upon' khi đi với danh động từ (upon entering) mang nghĩa 'ngay khi bước vào', phù hợp nhất với ngữ cảnh yêu cầu trình thẻ truy cập.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Entrance Passes, U.S. National Park Service, https://www.nps.gov/planyourvisit/passes.htm",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "The procurement team recommended buying the annual subscription because it offers a substantial _____ compared to single-use passes.",
+    "options": [
+      "capacity",
+      "outcome",
+      "schedule",
+      "discount"
+    ],
+    "correct": "D",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "Dựa vào ngữ cảnh so sánh hiệu quả chi phí giữa gói đăng ký theo năm và vé lẻ, từ 'discount' (mức giảm giá/chiết khấu) là lựa chọn phù hợp nhất.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Entrance Passes, U.S. National Park Service, https://www.nps.gov/planyourvisit/passes.htm",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Ms. Patel _____ the updated guidelines for facility reservations before the manager arrives tomorrow morning.",
+    "options": [
+      "finalized",
+      "finalizes",
+      "will finalize",
+      "finalizing"
+    ],
+    "correct": "C",
+    "topic": "Thì của động từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Trạng ngữ chỉ thời gian 'before the manager arrives tomorrow morning' chỉ hành động chưa xảy ra, nên mệnh đề chính cần dùng thì tương lai đơn 'will finalize'.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Entrance Passes, U.S. National Park Service, https://www.nps.gov/planyourvisit/passes.htm",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Digital membership cards can be activated immediately, _____ physical cards take up to five business days to arrive by mail.",
+    "options": [
+      "despite",
+      "whereas",
+      "in order to",
+      "because of"
+    ],
+    "correct": "B",
+    "topic": "Liên từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Câu cần một liên từ nối hai mệnh đề thể hiện sự tương phản giữa thẻ điện tử và thẻ cứng. 'Whereas' (trong khi) là liên từ phù hợp nhất.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Entrance Passes, U.S. National Park Service, https://www.nps.gov/planyourvisit/passes.htm",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Supervisors are urged to review all annual leave requests _____ so that staff members can finalize their vacation plans in a timely manner.",
+    "options": [
+      "incidentally",
+      "expeditiously",
+      "intermittently",
+      "reluctantly"
+    ],
+    "correct": "B",
+    "topic": "Từ vựng",
+    "difficulty": "HARD",
+    "explanation": "Trạng từ 'expeditiously' (một cách khẩn trương, mau lẹ) phù hợp nhất về nghĩa trong bối cảnh nhắc nhở cấp trên duyệt đơn nghỉ phép nhanh chóng. Các phương án khác không hợp ngữ cảnh: 'incidentally' (ngẫu nhiên), 'intermittently' (gián đoạn), 'preclusively' (ngăn ngừa).",
+    "source": "Sinh bởi gemini-3.5-flash từ: Fact Sheet: Annual Leave, U.S. Office of Personnel Management, https://www.opm.gov/policy-data-oversight/pay-leave/leave-administration/fact-sheets/annual-leave/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "The board of directors approved the revised leave policy only after receiving full _____ from HR that temporary staff would not be adversely affected.",
+    "options": [
+      "reassure",
+      "reassured",
+      "reassurance",
+      "reassuringly"
+    ],
+    "correct": "C",
+    "topic": "Từ loại",
+    "difficulty": "HARD",
+    "explanation": "Cần một danh từ đứng sau tính từ 'full' để tạo thành cụm danh từ làm tân ngữ cho động từ 'receiving'. Do đó, danh từ 'reassurance' (sự đảm bảo) là đáp án đúng.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Fact Sheet: Annual Leave, U.S. Office of Personnel Management, https://www.opm.gov/policy-data-oversight/pay-leave/leave-administration/fact-sheets/annual-leave/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "The finance department cannot process lump-sum payments for unused leave _____ the departing employee submits a fully executed exit clearance form.",
+    "options": [
+      "despite",
+      "notwithstanding",
+      "regardless of",
+      "unless"
+    ],
+    "correct": "D",
+    "topic": "Liên từ",
+    "difficulty": "HARD",
+    "explanation": "Chỗ trống đứng trước một mệnh đề ('the departing employee submits...'), do đó cần một liên từ chỉ điều kiện như 'unless' (trừ khi / nếu... không). Các từ 'despite', 'notwithstanding', 'regardless of' đều là giới từ nên theo sau phải là danh từ hoặc V-ing.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Fact Sheet: Annual Leave, U.S. Office of Personnel Management, https://www.opm.gov/policy-data-oversight/pay-leave/leave-administration/fact-sheets/annual-leave/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "By the time Ms. Vance retires at the conclusion of this fiscal year, she _____ with the logistics firm for over thirty years.",
+    "options": [
+      "will have been",
+      "has been",
+      "was",
+      "had been"
+    ],
+    "correct": "A",
+    "topic": "Thì của động từ",
+    "difficulty": "HARD",
+    "explanation": "Cấu trúc 'By the time + mệnh đề hiện tại đơn' chỉ một mốc thời gian trong tương lai, đi với mệnh đề chính ở thì Tương lai hoàn thành ('will have been') để nhấn mạnh hành động sẽ kéo dài được một khoảng thời gian tính đến mốc đó.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Fact Sheet: Annual Leave, U.S. Office of Personnel Management, https://www.opm.gov/policy-data-oversight/pay-leave/leave-administration/fact-sheets/annual-leave/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_5",
+    "question": "Detailed instructions regarding the calculation of biweekly accrual rates are available _____ section 4 of the official employee handbook.",
+    "options": [
+      "into",
+      "in",
+      "onto",
+      "toward"
+    ],
+    "correct": "B",
+    "topic": "Giới từ",
+    "difficulty": "HARD",
+    "explanation": "Giới từ 'in' được dùng để diễn tả thông tin nằm trong một phần hay mục của tài liệu ('in section 4'). Các giới từ phương hướng khác như 'into', 'onto', 'toward' không đúng ngữ cảnh.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Fact Sheet: Annual Leave, U.S. Office of Personnel Management, https://www.opm.gov/policy-data-oversight/pay-leave/leave-administration/fact-sheets/annual-leave/",
+    "license": "PUBLIC-DOMAIN"
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [1].",
+    "options": [
+      "completely",
+      "completion",
+      "complete",
+      "completed"
+    ],
+    "correct": "C",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Sau động từ khuyết thiếu 'must' cần một động từ nguyên mẫu không 'to'. Do đó, phương án 'complete' là đáp án chính xác.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Telework Policy Guidelines",
+      "content": "To: All Staff\nFrom: Human Resources Department\nDate: October 12\nSubject: Updated Telework Policy\n\nWe are pleased to introduce our updated remote work policy at NexaTech. Employees who wish to participate in this program must [1] mandatory training on data security. This training ensures that sensitive company information is properly protected at all times.\n\n[2], department managers will review each employee's daily responsibilities to assess eligibility. Employees [3] meet the necessary criteria will be granted permission to work remotely up to two days per week.\n\nIf you have any questions about the new procedures, please feel free to reach out to the HR team [4] email at hr@example.com."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [2].",
+    "options": [
+      "Even though",
+      "In contrast",
+      "As a result",
+      "In addition"
+    ],
+    "correct": "D",
+    "topic": "Liên từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Cụm 'In addition' (Thêm vào đó) phù hợp về mặt ngữ nghĩa để bổ sung thông tin về bước tiếp theo trong quy trình đăng ký làm việc từ xa.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Telework Policy Guidelines",
+      "content": "To: All Staff\nFrom: Human Resources Department\nDate: October 12\nSubject: Updated Telework Policy\n\nWe are pleased to introduce our updated remote work policy at NexaTech. Employees who wish to participate in this program must [1] mandatory training on data security. This training ensures that sensitive company information is properly protected at all times.\n\n[2], department managers will review each employee's daily responsibilities to assess eligibility. Employees [3] meet the necessary criteria will be granted permission to work remotely up to two days per week.\n\nIf you have any questions about the new procedures, please feel free to reach out to the HR team [4] email at hr@example.com."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [3].",
+    "options": [
+      "who",
+      "which",
+      "whose",
+      "whom"
+    ],
+    "correct": "A",
+    "topic": "Mệnh đề quan hệ",
+    "difficulty": "MEDIUM",
+    "explanation": "Đại từ quan hệ 'who' được dùng làm chủ ngữ thay thế cho danh từ chỉ người 'Employees' đứng ngay trước chỗ trống.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Telework Policy Guidelines",
+      "content": "To: All Staff\nFrom: Human Resources Department\nDate: October 12\nSubject: Updated Telework Policy\n\nWe are pleased to introduce our updated remote work policy at NexaTech. Employees who wish to participate in this program must [1] mandatory training on data security. This training ensures that sensitive company information is properly protected at all times.\n\n[2], department managers will review each employee's daily responsibilities to assess eligibility. Employees [3] meet the necessary criteria will be granted permission to work remotely up to two days per week.\n\nIf you have any questions about the new procedures, please feel free to reach out to the HR team [4] email at hr@example.com."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [4].",
+    "options": [
+      "toward",
+      "via",
+      "beneath",
+      "across"
+    ],
+    "correct": "B",
+    "topic": "Giới từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Giới từ 'via' (thông qua/bằng) thường đi kèm với các phương tiện truyền thông như 'email' để chỉ phương thức liên lạc.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Telework Policy Guidelines",
+      "content": "To: All Staff\nFrom: Human Resources Department\nDate: October 12\nSubject: Updated Telework Policy\n\nWe are pleased to introduce our updated remote work policy at NexaTech. Employees who wish to participate in this program must [1] mandatory training on data security. This training ensures that sensitive company information is properly protected at all times.\n\n[2], department managers will review each employee's daily responsibilities to assess eligibility. Employees [3] meet the necessary criteria will be granted permission to work remotely up to two days per week.\n\nIf you have any questions about the new procedures, please feel free to reach out to the HR team [4] email at hr@example.com."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [1].",
+    "options": [
+      "outlining",
+      "outlined",
+      "outlines",
+      "outline"
+    ],
+    "correct": "C",
+    "topic": "Thì của động từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Chủ ngữ 'This document' là danh từ số ít chỉ một sự thật/quy định ở hiện tại, do đó động từ chính cần chia ở thì hiện tại đơn số ít là 'outlines'.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Updated Remote Work Guidelines",
+      "content": "To: All Employees\nFrom: Human Resources\nSubject: Updated Remote Work Guidelines\n\nAll employees wishing to work remotely must complete a written telework agreement before beginning their flexible schedule. This document [1] the working hours, communication expectations, and equipment provided by the company. Employees must submit their completed forms to their department manager for approval. [2] both parties sign the agreement, remote work may commence. Please note that telework arrangements should be reviewed [3] to ensure that productivity goals continue to be met. [4] If you have any questions regarding this policy, please contact HR at hr@example.com."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [2].",
+    "options": [
+      "Despite",
+      "Until",
+      "Whether",
+      "Once"
+    ],
+    "correct": "D",
+    "topic": "Liên từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Liên từ 'Once' (một khi/ngay khi) chỉ mốc thời gian/điều kiện phù hợp về nghĩa: một khi cả hai bên đã ký thỏa thuận thì việc làm từ xa mới bắt đầu.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Updated Remote Work Guidelines",
+      "content": "To: All Employees\nFrom: Human Resources\nSubject: Updated Remote Work Guidelines\n\nAll employees wishing to work remotely must complete a written telework agreement before beginning their flexible schedule. This document [1] the working hours, communication expectations, and equipment provided by the company. Employees must submit their completed forms to their department manager for approval. [2] both parties sign the agreement, remote work may commence. Please note that telework arrangements should be reviewed [3] to ensure that productivity goals continue to be met. [4] If you have any questions regarding this policy, please contact HR at hr@example.com."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [3].",
+    "options": [
+      "regular",
+      "regularly",
+      "regularity",
+      "regulate"
+    ],
+    "correct": "B",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Vị trí này đứng sau cụm động từ dạng bị động 'should be reviewed' nên cần một trạng từ chỉ tần suất 'regularly' (định kỳ) để bổ nghĩa.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Updated Remote Work Guidelines",
+      "content": "To: All Employees\nFrom: Human Resources\nSubject: Updated Remote Work Guidelines\n\nAll employees wishing to work remotely must complete a written telework agreement before beginning their flexible schedule. This document [1] the working hours, communication expectations, and equipment provided by the company. Employees must submit their completed forms to their department manager for approval. [2] both parties sign the agreement, remote work may commence. Please note that telework arrangements should be reviewed [3] to ensure that productivity goals continue to be met. [4] If you have any questions regarding this policy, please contact HR at hr@example.com."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the sentence that best completes blank [4].",
+    "options": [
+      "Managers reserve the right to modify or terminate these agreements if necessary.",
+      "Candidates must submit their resumes prior to the interview.",
+      "The annual performance evaluation will take place next month.",
+      "Equipment damage should be reported to the maintenance department immediately."
+    ],
+    "correct": "A",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "Câu A nối tiếp phù hợp nội dung về việc rà soát thỏa thuận làm việc từ xa, bổ sung thông tin quản lý có quyền sửa đổi hoặc chấm dứt thỏa thuận trước khi kết bài bằng câu liên hệ HR.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Telework Basics, U.S. Office of Personnel Management, https://www.opm.gov/telework/telework-employees/telework-basics/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Updated Remote Work Guidelines",
+      "content": "To: All Employees\nFrom: Human Resources\nSubject: Updated Remote Work Guidelines\n\nAll employees wishing to work remotely must complete a written telework agreement before beginning their flexible schedule. This document [1] the working hours, communication expectations, and equipment provided by the company. Employees must submit their completed forms to their department manager for approval. [2] both parties sign the agreement, remote work may commence. Please note that telework arrangements should be reviewed [3] to ensure that productivity goals continue to be met. [4] If you have any questions regarding this policy, please contact HR at hr@example.com."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is the main purpose of the memorandum?",
+    "options": [
+      "To announce the replacement of IT hardware",
+      "To provide instructions regarding emergency planning",
+      "To announce the hiring of a new operations director",
+      "To change the location of an upcoming conference"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Đoạn văn cung cấp các chỉ thị liên quan đến việc đánh giá rủi ro và lập kế hoạch ứng phó sự cố khẩn cấp. Bằng chứng: 'Apex Logistics will be conducting a comprehensive Business Impact Analysis... All department managers are required to complete an initial risk assessment form'.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Getting Ready to Plan, Ready.gov (U.S. Department of Homeland Security), https://www.ready.gov/business/planning",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Risk Assessment Guidelines",
+      "content": "MEMORANDUM\n\nTo: All Department Heads\nFrom: Sandra Miller, Operations Director\nDate: October 12\nSubject: Upcoming Risk Assessment and Business Plan Guidelines\n\nIn light of recent unexpected server outages and severe weather events, Apex Logistics will be conducting a comprehensive Business Impact Analysis (BIA) next month. The goal of this initiative is to identify vulnerable operational processes and establish effective recovery strategies.\n\nAll department managers are required to complete an initial risk assessment form by October 25. This form requires you to detail potential operational disruptions, including possible delays from key suppliers and equipment failures. Based on your submissions, the Risk Management Team will formulate targeted mitigation procedures to ensure minimal downtime during emergencies.\n\nAdditionally, a mandatory briefing session will be held on November 2 at 10:00 A.M. in Conference Room B. Ms. Miller will explain how department-specific recovery plans will be integrated into the company's master plan. Please submit your completed assessment forms to security@apexlogistics.example.com prior to the deadline."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "According to the memo, what are department heads asked to submit by October 25?",
+    "options": [
+      "A completed risk assessment form",
+      "A list of prospective suppliers",
+      "An updated departmental budget",
+      "A plan for server upgrades"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Đoạn văn ghi rõ các trưởng bộ phận phải hoàn thành biểu mẫu đánh giá rủi ro ban đầu trước ngày 25 tháng 10. Bằng chứng: 'All department managers are required to complete an initial risk assessment form by October 25.'",
+    "source": "Sinh bởi gemini-3.5-flash từ: Getting Ready to Plan, Ready.gov (U.S. Department of Homeland Security), https://www.ready.gov/business/planning",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Risk Assessment Guidelines",
+      "content": "MEMORANDUM\n\nTo: All Department Heads\nFrom: Sandra Miller, Operations Director\nDate: October 12\nSubject: Upcoming Risk Assessment and Business Plan Guidelines\n\nIn light of recent unexpected server outages and severe weather events, Apex Logistics will be conducting a comprehensive Business Impact Analysis (BIA) next month. The goal of this initiative is to identify vulnerable operational processes and establish effective recovery strategies.\n\nAll department managers are required to complete an initial risk assessment form by October 25. This form requires you to detail potential operational disruptions, including possible delays from key suppliers and equipment failures. Based on your submissions, the Risk Management Team will formulate targeted mitigation procedures to ensure minimal downtime during emergencies.\n\nAdditionally, a mandatory briefing session will be held on November 2 at 10:00 A.M. in Conference Room B. Ms. Miller will explain how department-specific recovery plans will be integrated into the company's master plan. Please submit your completed assessment forms to security@apexlogistics.example.com prior to the deadline."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What can be inferred about the meeting on November 2?",
+    "options": [
+      "It will be led by the IT support manager.",
+      "It is optional for department managers.",
+      "Department managers are expected to attend.",
+      "It will take place at a supplier's office."
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Đoạn văn nói rằng buổi họp là bắt buộc ('mandatory briefing session'), vì vậy các trưởng bộ phận được kỳ vọng phải tham dự. Bằng chứng: 'Additionally, a mandatory briefing session will be held on November 2 at 10:00 A.M.'",
+    "source": "Sinh bởi gemini-3.5-flash từ: Getting Ready to Plan, Ready.gov (U.S. Department of Homeland Security), https://www.ready.gov/business/planning",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Risk Assessment Guidelines",
+      "content": "MEMORANDUM\n\nTo: All Department Heads\nFrom: Sandra Miller, Operations Director\nDate: October 12\nSubject: Upcoming Risk Assessment and Business Plan Guidelines\n\nIn light of recent unexpected server outages and severe weather events, Apex Logistics will be conducting a comprehensive Business Impact Analysis (BIA) next month. The goal of this initiative is to identify vulnerable operational processes and establish effective recovery strategies.\n\nAll department managers are required to complete an initial risk assessment form by October 25. This form requires you to detail potential operational disruptions, including possible delays from key suppliers and equipment failures. Based on your submissions, the Risk Management Team will formulate targeted mitigation procedures to ensure minimal downtime during emergencies.\n\nAdditionally, a mandatory briefing session will be held on November 2 at 10:00 A.M. in Conference Room B. Ms. Miller will explain how department-specific recovery plans will be integrated into the company's master plan. Please submit your completed assessment forms to security@apexlogistics.example.com prior to the deadline."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "The word \"vulnerable\" in paragraph 1 is closest in meaning to",
+    "options": [
+      "flexible",
+      "temporary",
+      "expensive",
+      "susceptible"
+    ],
+    "correct": "D",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "Từ 'vulnerable' có nghĩa là 'dễ bị tổn thương/ảnh hưởng', đồng nghĩa với 'susceptible'. Bằng chứng: 'The goal of this initiative is to identify vulnerable operational processes...'",
+    "source": "Sinh bởi gemini-3.5-flash từ: Getting Ready to Plan, Ready.gov (U.S. Department of Homeland Security), https://www.ready.gov/business/planning",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Risk Assessment Guidelines",
+      "content": "MEMORANDUM\n\nTo: All Department Heads\nFrom: Sandra Miller, Operations Director\nDate: October 12\nSubject: Upcoming Risk Assessment and Business Plan Guidelines\n\nIn light of recent unexpected server outages and severe weather events, Apex Logistics will be conducting a comprehensive Business Impact Analysis (BIA) next month. The goal of this initiative is to identify vulnerable operational processes and establish effective recovery strategies.\n\nAll department managers are required to complete an initial risk assessment form by October 25. This form requires you to detail potential operational disruptions, including possible delays from key suppliers and equipment failures. Based on your submissions, the Risk Management Team will formulate targeted mitigation procedures to ensure minimal downtime during emergencies.\n\nAdditionally, a mandatory briefing session will be held on November 2 at 10:00 A.M. in Conference Room B. Ms. Miller will explain how department-specific recovery plans will be integrated into the company's master plan. Please submit your completed assessment forms to security@apexlogistics.example.com prior to the deadline."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "According to the memorandum, when should a traditional business plan be recommended?",
+    "options": [
+      "When a client wants to test a concept quickly",
+      "When a client seeks funding from traditional financial institutions",
+      "When a client requests a one-page summary",
+      "When a client has limited time to perform market research"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Văn bản trích dẫn rõ: \"For clients seeking loans or equity investments from traditional institutions, a traditional business plan is required.\" Do đó, đáp án đúng là B.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Write your business plan, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Client Business Plans",
+      "content": "MEMORANDUM\n\nTo: All Junior Business Consultants\nFrom: Marcus Vance, Senior Director\nDate: October 14\nSubject: Preparing Client Business Plans\n\nWhen assisting entrepreneurs with their new ventures, it is essential to recommend the appropriate business plan format based on their specific goals. For clients seeking loans or equity investments from traditional institutions, a traditional business plan is required. This format includes comprehensive details about the company structure, market research, and financial projections.\n\nConversely, for clients who only need an internal roadmap or want to test a concept quickly, suggest a lean startup plan. Lean business plans focus solely on essential points and can typically be completed in just a few hours. Regardless of the format selected, ensure that market analysis sections clearly highlight the client's competitive advantages.\n\nStarting next week, our team will offer free template downloads on our internal portal to streamline this process."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is mentioned as a feature of lean startup plans?",
+    "options": [
+      "They require detailed resumes from all company founders.",
+      "They take several weeks to prepare thoroughly.",
+      "They include extensive legal filings.",
+      "They focus only on key elements and take little time to complete."
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Văn bản nêu: \"Lean business plans focus solely on essential points and can typically be completed in just a few hours.\" Cụm từ này tương ứng với phương án D.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Write your business plan, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Client Business Plans",
+      "content": "MEMORANDUM\n\nTo: All Junior Business Consultants\nFrom: Marcus Vance, Senior Director\nDate: October 14\nSubject: Preparing Client Business Plans\n\nWhen assisting entrepreneurs with their new ventures, it is essential to recommend the appropriate business plan format based on their specific goals. For clients seeking loans or equity investments from traditional institutions, a traditional business plan is required. This format includes comprehensive details about the company structure, market research, and financial projections.\n\nConversely, for clients who only need an internal roadmap or want to test a concept quickly, suggest a lean startup plan. Lean business plans focus solely on essential points and can typically be completed in just a few hours. Regardless of the format selected, ensure that market analysis sections clearly highlight the client's competitive advantages.\n\nStarting next week, our team will offer free template downloads on our internal portal to streamline this process."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What will happen on the company's internal portal next week?",
+    "options": [
+      "Business plan templates will be made available for download.",
+      "A new senior director will join the firm.",
+      "Consultants will be required to submit weekly reports.",
+      "External clients will gain access to the internal network."
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Câu cuối của văn bản ghi: \"Starting next week, our team will offer free template downloads on our internal portal to streamline this process.\" Điều này có nghĩa là các mẫu biểu (templates) sẽ có sẵn trên cổng nội bộ để tải về.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Write your business plan, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Client Business Plans",
+      "content": "MEMORANDUM\n\nTo: All Junior Business Consultants\nFrom: Marcus Vance, Senior Director\nDate: October 14\nSubject: Preparing Client Business Plans\n\nWhen assisting entrepreneurs with their new ventures, it is essential to recommend the appropriate business plan format based on their specific goals. For clients seeking loans or equity investments from traditional institutions, a traditional business plan is required. This format includes comprehensive details about the company structure, market research, and financial projections.\n\nConversely, for clients who only need an internal roadmap or want to test a concept quickly, suggest a lean startup plan. Lean business plans focus solely on essential points and can typically be completed in just a few hours. Regardless of the format selected, ensure that market analysis sections clearly highlight the client's competitive advantages.\n\nStarting next week, our team will offer free template downloads on our internal portal to streamline this process."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "According to the article, what is a primary advantage of self-funding a business?",
+    "options": [
+      "It allows the owner to maintain complete ownership of the company.",
+      "It guarantees lower tax rates for early-stage startups.",
+      "It eliminates all financial risk for the business owner.",
+      "It provides immediate access to large investment networks."
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Đoạn văn trích dẫn: \"While this option allows business owners to retain complete ownership and full decision-making control...\" (Cho phép chủ doanh nghiệp duy trì toàn bộ quyền sở hữu). Do đó, đáp án A đúng.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Fund your business, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Article: Securing Capital for Your Startup",
+      "content": "Starting a new business requires careful financial planning and a clear understanding of your funding options. Before seeking external capital, entrepreneurs should accurately assess their initial expenses to determine the exact amount needed.\n\nOne common method is self-funding, where founders use personal savings or contributions from family members. While this option allows business owners to retain complete ownership and full decision-making control, it also places all financial risk squarely on their shoulders.\n\nAlternatively, business owners can seek venture capital from private investment firms. Venture capitalists typically provide funding in exchange for equity, meaning they acquire an ownership stake and often request a seat on the company's board of directors. Although this approach brings substantial capital and valuable industry expertise, founders must be prepared to share control over key business decisions.\n\nFinally, crowdfunding has emerged as a popular alternative for physical product creators. Instead of offering company equity, businesses reward supporters with early access to products or special perks. Consulting a certified financial advisor is highly recommended to evaluate which strategy aligns best with your long-term commercial goals."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What can be inferred about venture capital investors?",
+    "options": [
+      "They rarely request a share of ownership in new companies.",
+      "They usually expect to participate in key corporate decisions.",
+      "They require startups to repay investments within one year.",
+      "They focus exclusively on funding non-profit organizations."
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Bài viết nêu rõ các nhà đầu tư mạo hiểm \"often request a seat on the company's board of directors\" và người sáng lập phải \"share control over key business decisions\", từ đó có thể suy ra họ muốn tham gia vào các quyết định quan trọng của doanh nghiệp. Đáp án B đúng.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Fund your business, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Article: Securing Capital for Your Startup",
+      "content": "Starting a new business requires careful financial planning and a clear understanding of your funding options. Before seeking external capital, entrepreneurs should accurately assess their initial expenses to determine the exact amount needed.\n\nOne common method is self-funding, where founders use personal savings or contributions from family members. While this option allows business owners to retain complete ownership and full decision-making control, it also places all financial risk squarely on their shoulders.\n\nAlternatively, business owners can seek venture capital from private investment firms. Venture capitalists typically provide funding in exchange for equity, meaning they acquire an ownership stake and often request a seat on the company's board of directors. Although this approach brings substantial capital and valuable industry expertise, founders must be prepared to share control over key business decisions.\n\nFinally, crowdfunding has emerged as a popular alternative for physical product creators. Instead of offering company equity, businesses reward supporters with early access to products or special perks. Consulting a certified financial advisor is highly recommended to evaluate which strategy aligns best with your long-term commercial goals."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "According to the memorandum, what is a condition for classifying a worker as a standard employee?",
+    "options": [
+      "Having contractor agreements reviewed quarterly",
+      "Working under company supervision with company-owned tools",
+      "Submitting tax documents directly to federal authorities",
+      "Operating under an independent registered business name"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "HARD",
+    "explanation": "Đáp án đúng là B. Dấu hiệu nằm ở đoạn 2: \"individuals who work exclusively under our supervision and use company-provided equipment must be classified as standard employees.\" (những cá nhân làm việc dưới sự giám sát và sử dụng thiết bị của công ty phải được xếp vào nhóm nhân viên chuẩn).",
+    "source": "Sinh bởi gemini-3.5-flash từ: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memorandum: Payroll and Classification Compliance",
+      "content": "MEMORANDUM\nTo: Department Heads and Hiring Managers\nFrom: Eleanor Vance, Human Resources Director\nDate: October 14\nSubject: Guidelines on Worker Classification and Payroll Procedures\n\nAs Apex Solutions expands its operations, all department managers must strictly adhere to statutory guidelines regarding employment classification. Recently, internal audits revealed inconsistencies in how independent contractors are categorized versus regular staff members.\n\nPlease note that individuals who work exclusively under our supervision and use company-provided equipment must be classified as standard employees. Misclassifying an employee as an independent contractor can result in severe financial penalties from federal labor authorities, including liability for back taxes and mandated retroactive benefits. Furthermore, completed Form W-4 and Form I-9 documents for all new staff must be submitted to HR within five business days of their official start date.\n\nTo streamline tax withholdings and ensure legal compliance, our department will transition to a centralized online payroll administration service effective November 1. All existing contractor agreements are currently under review to confirm proper designation before the new fiscal quarter begins."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is indicated about Apex Solutions' upcoming changes to payroll administration?",
+    "options": [
+      "It was mandated recently by federal labor inspectors.",
+      "Department heads will personally process state tax obligations.",
+      "Tax forms will no longer be stored by the human resources department.",
+      "A centralized online payroll service will take effect on November 1."
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "HARD",
+    "explanation": "Đáp án đúng là D. Dấu hiệu nằm ở đoạn 3: \"our department will transition to a centralized online payroll administration service effective November 1.\" (bộ phận của chúng tôi sẽ chuyển sang dịch vụ quản lý tiền lương trực tuyến tập trung có hiệu lực từ ngày 1 tháng 11).",
+    "source": "Sinh bởi gemini-3.5-flash từ: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memorandum: Payroll and Classification Compliance",
+      "content": "MEMORANDUM\nTo: Department Heads and Hiring Managers\nFrom: Eleanor Vance, Human Resources Director\nDate: October 14\nSubject: Guidelines on Worker Classification and Payroll Procedures\n\nAs Apex Solutions expands its operations, all department managers must strictly adhere to statutory guidelines regarding employment classification. Recently, internal audits revealed inconsistencies in how independent contractors are categorized versus regular staff members.\n\nPlease note that individuals who work exclusively under our supervision and use company-provided equipment must be classified as standard employees. Misclassifying an employee as an independent contractor can result in severe financial penalties from federal labor authorities, including liability for back taxes and mandated retroactive benefits. Furthermore, completed Form W-4 and Form I-9 documents for all new staff must be submitted to HR within five business days of their official start date.\n\nTo streamline tax withholdings and ensure legal compliance, our department will transition to a centralized online payroll administration service effective November 1. All existing contractor agreements are currently under review to confirm proper designation before the new fiscal quarter begins."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "The word 'mandated' in paragraph 2 is closest in meaning to",
+    "options": [
+      "recommended",
+      "optional",
+      "required",
+      "temporary"
+    ],
+    "correct": "C",
+    "topic": "Từ vựng",
+    "difficulty": "HARD",
+    "explanation": "Đáp án đúng là C. Trong câu \"including liability for back taxes and mandated retroactive benefits\", từ \"mandated\" mang nghĩa bắt buộc theo quy định pháp luật, đồng nghĩa với \"required\".",
+    "source": "Sinh bởi gemini-3.5-flash từ: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memorandum: Payroll and Classification Compliance",
+      "content": "MEMORANDUM\nTo: Department Heads and Hiring Managers\nFrom: Eleanor Vance, Human Resources Director\nDate: October 14\nSubject: Guidelines on Worker Classification and Payroll Procedures\n\nAs Apex Solutions expands its operations, all department managers must strictly adhere to statutory guidelines regarding employment classification. Recently, internal audits revealed inconsistencies in how independent contractors are categorized versus regular staff members.\n\nPlease note that individuals who work exclusively under our supervision and use company-provided equipment must be classified as standard employees. Misclassifying an employee as an independent contractor can result in severe financial penalties from federal labor authorities, including liability for back taxes and mandated retroactive benefits. Furthermore, completed Form W-4 and Form I-9 documents for all new staff must be submitted to HR within five business days of their official start date.\n\nTo streamline tax withholdings and ensure legal compliance, our department will transition to a centralized online payroll administration service effective November 1. All existing contractor agreements are currently under review to confirm proper designation before the new fiscal quarter begins."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What must be submitted to HR within five business days of a new employee's start date?",
+    "options": [
+      "Completed Form W-4 and Form I-9 documentation",
+      "Revised job descriptions for prospective candidates",
+      "External legal consultation reports regarding employment laws",
+      "Copies of past quarterly tax filings from external auditors"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "HARD",
+    "explanation": "Đáp án đúng là A. Dấu hiệu nằm ở đoạn 2: \"completed Form W-4 and Form I-9 documents for all new staff must be submitted to HR within five business days of their official start date.\" (hồ sơ Form W-4 và Form I-9 đã điền đầy đủ của nhân viên mới phải nộp cho HR trong vòng 5 ngày làm việc).",
+    "source": "Sinh bởi gemini-3.5-flash từ: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memorandum: Payroll and Classification Compliance",
+      "content": "MEMORANDUM\nTo: Department Heads and Hiring Managers\nFrom: Eleanor Vance, Human Resources Director\nDate: October 14\nSubject: Guidelines on Worker Classification and Payroll Procedures\n\nAs Apex Solutions expands its operations, all department managers must strictly adhere to statutory guidelines regarding employment classification. Recently, internal audits revealed inconsistencies in how independent contractors are categorized versus regular staff members.\n\nPlease note that individuals who work exclusively under our supervision and use company-provided equipment must be classified as standard employees. Misclassifying an employee as an independent contractor can result in severe financial penalties from federal labor authorities, including liability for back taxes and mandated retroactive benefits. Furthermore, completed Form W-4 and Form I-9 documents for all new staff must be submitted to HR within five business days of their official start date.\n\nTo streamline tax withholdings and ensure legal compliance, our department will transition to a centralized online payroll administration service effective November 1. All existing contractor agreements are currently under review to confirm proper designation before the new fiscal quarter begins."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is suggested about secondary research data in the memorandum?",
+    "options": [
+      "It is often too costly for small businesses to obtain.",
+      "It may not address specific strategic requirements of a business.",
+      "It focuses primarily on customer reactions to corporate logos.",
+      "It provides more qualitative insights than direct customer surveys."
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "HARD",
+    "explanation": "Trong đoạn văn, tác giả viết 'relying solely on existing data can leave critical strategic gaps' (chỉ dựa vào dữ liệu có sẵn có thể để lại những lỗ hổng chiến lược quan trọng), suy ra dữ liệu thứ cấp có thể không giải quyết được các yêu cầu chiến lược cụ thể của doanh nghiệp.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Market research and competitive analysis, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Market Analysis Services",
+      "content": "MEMORANDUM\n\nTo: All Project Leads\nFrom: DataSphere Advisory Group\nDate: October 14\nSubject: Custom Market Research Framework\n\nWhen launching a new line of services, gaining a deep understanding of market dynamics is imperative. While secondary research sources offer general quantifiable metrics such as consumer demographics and regional income distributions, relying solely on existing data can leave critical strategic gaps. Therefore, DataSphere Advisory Group now offers tailored primary research packages for corporate clients.\n\nDirect customer engagement, including focus groups and specialized questionnaires, provides invaluable qualitative insights into brand perception and purchasing preferences. Although conducting primary research demands substantial temporal and financial investments, it enables companies to identify immediate product vulnerabilities before a public rollout.\n\nAdditionally, our analytical team recommends integrating competitive landscape assessments into your quarterly reviews. By evaluating competitor market shares and potential market entry barriers, firms can establish sustainable advantages. To schedule an initial consultation or request a customized proposal, please contact our research department at contact@example.com."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "According to the memorandum, what is a drawback of direct customer research?",
+    "options": [
+      "It cannot be integrated into quarterly business evaluations.",
+      "It fails to identify weaknesses in products prior to launch.",
+      "It requires significant time and financial resources.",
+      "It ignores consumer demographic and income distribution data."
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "HARD",
+    "explanation": "Bằng chứng nằm ở câu 'Although conducting primary research demands substantial temporal and financial investments...' (Mặc dù nghiên cứu sơ cấp đòi hỏi sự đầu tư lớn về thời gian và tài chính...), tương ứng với đáp án C.",
+    "source": "Sinh bởi gemini-3.5-flash từ: Plan your business: Market research and competitive analysis, U.S. Small Business Administration, https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Market Analysis Services",
+      "content": "MEMORANDUM\n\nTo: All Project Leads\nFrom: DataSphere Advisory Group\nDate: October 14\nSubject: Custom Market Research Framework\n\nWhen launching a new line of services, gaining a deep understanding of market dynamics is imperative. While secondary research sources offer general quantifiable metrics such as consumer demographics and regional income distributions, relying solely on existing data can leave critical strategic gaps. Therefore, DataSphere Advisory Group now offers tailored primary research packages for corporate clients.\n\nDirect customer engagement, including focus groups and specialized questionnaires, provides invaluable qualitative insights into brand perception and purchasing preferences. Although conducting primary research demands substantial temporal and financial investments, it enables companies to identify immediate product vulnerabilities before a public rollout.\n\nAdditionally, our analytical team recommends integrating competitive landscape assessments into your quarterly reviews. By evaluating competitor market shares and potential market entry barriers, firms can establish sustainable advantages. To schedule an initial consultation or request a customized proposal, please contact our research department at contact@example.com."
+    }
+  }
+]

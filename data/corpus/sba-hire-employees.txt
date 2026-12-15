@@ -1,0 +1,36 @@
+Nguồn: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees | Giấy phép: PUBLIC-DOMAIN
+Hire and manage employees
+Establish a basic payroll structure to help you hire employees. Then, manage employees properly with a general understanding of state and federal labor laws.
+Hire and pay employees+
+Before finding the right person for the job, you’ll need to create a plan for paying employees. Follow these steps to set up payroll:
+Get an Employer Identification Number (EIN)
+Find out whether you need state or local tax IDs
+Decide if you want an independent contractor or an employee
+Ensure new employees return a completed W-4 form
+Schedule pay periods to coordinate tax withholding for IRS
+Create a compensation plan for holiday, vacation and leave
+Choose an in-house or external service for administering payroll
+Decide who will manage your payroll system
+Know which records must stay on file and for how long
+Report payroll taxes as needed on quarterly and annual basis
+File taxes with employees or independent contractors+
+Distinguishing between employees and independent contractors can impact your bottom line, or your total revenue once expenses have been deducted. Your bottom line ultimately impacts how you withhold taxes and helps you stay legally compliant during tax season. Learn the differences before hiring your first employee.
+An independent contractor operates under a separate business name from your company and invoices for the work they’ve completed. Independent contractors can sometimes qualify as employees in a legal sense. The Equal Employment Opportunity Commission guide breaks things down so you can make a more informed decision.
+If your contractor is discovered to meet the legal definition of employee, you may need to pay back taxes and penalties, provide benefits, and reimburse for wages stipulated under the Fair Labor Standards Act.
+Build your team+
+John and Kelly need to establish a payroll structure to hire employees to work at their auto repair shop.
+John and Kelly need to establish a payroll structure to hire employees to work at their auto repair shop.
+They write descriptions for each position they want to fill — clearly defining the responsibilities of each role and the qualifications needed — and post the openings on popular job boards online.
+John and Kelly set wages for each position, at least meeting their state’s minimum wage requirement.
+Each new employee completes a W-4 form, which John and Kelly submit to the IR.S. (The IRS requires businesses to keep records of employment taxes for at least four years.) They also complete Form I-9, which requires John and Kelly to examine documents to confirm the employee’s citizenship or eligibility to work in the U.S. (They don’t have to submit this form to the federal government, but they do have to keep them on file.)
+John and Kelly contact their state tax office to learn about their state tax obligations. They also report their new employees to their state directory within 20 days of the employee hire date, as required by their state.
+John and Kelly pay for an online payroll service, which automatically calculates how much their employees should be paid each pay period, accounting for tax deductions.
+John and Kelly have hired employees and established tax records, and have a system in place to pay their employees.
+Plan to offer employee or independent contractors+
+Healthcare and other benefits play a significant role in hiring and retaining employees. Some employee benefits are required by law, but others are optional.
+Required employee benefits
+Social Security taxes: Employers must pay Social Security taxes at the same rate as their employees.
+Workers’ Compensation: Required through a commercial carrier, self-insured basis, or state Workers’ Compensation Program.
+Disability Insurance: Disability pay is required in California, Hawaii, New Jersey, New York, Rhode Island and Puerto Rico.
+Leave benefits: Most leave benefits are optional outside those stipulated in the Family and Medical Leave Act (FMLA).
+Unemployment insurance: Varies b

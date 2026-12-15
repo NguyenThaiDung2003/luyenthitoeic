@@ -1,0 +1,802 @@
+[
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [1].",
+    "options": [
+      "requirement",
+      "require",
+      "required",
+      "requiring"
+    ],
+    "correct": "A",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Sau \"this\" cần danh từ: \"meet this requirement\" là đáp ứng yêu cầu này.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Employer Responsibilities, Occupational Safety and Health Administration, https://www.osha.gov/workers/employer-responsibilities",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Safety Training for New Staff",
+      "content": "To: All Shift Supervisors\nFrom: Plant Operations\n\nUnder federal workplace safety rules, employers must provide a workplace free from serious recognized hazards. To meet this [1], every new employee will complete safety training during the first week of work. The training must be given in a language and vocabulary that workers [2]. Supervisors should also check that warning signs and labels are clearly [3] near all hazardous equipment. [4], please remember that the official OSHA poster must remain displayed in the break room at all times.\n\nThank you for keeping our workplace safe."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [2].",
+    "options": [
+      "understanding",
+      "understand",
+      "understood",
+      "to understand"
+    ],
+    "correct": "B",
+    "topic": "Thì của động từ",
+    "difficulty": "EASY",
+    "explanation": "Mệnh đề \"that workers ___\" cần động từ chia ở hiện tại đơn với chủ ngữ số nhiều.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Employer Responsibilities, Occupational Safety and Health Administration, https://www.osha.gov/workers/employer-responsibilities",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Safety Training for New Staff",
+      "content": "To: All Shift Supervisors\nFrom: Plant Operations\n\nUnder federal workplace safety rules, employers must provide a workplace free from serious recognized hazards. To meet this [1], every new employee will complete safety training during the first week of work. The training must be given in a language and vocabulary that workers [2]. Supervisors should also check that warning signs and labels are clearly [3] near all hazardous equipment. [4], please remember that the official OSHA poster must remain displayed in the break room at all times.\n\nThank you for keeping our workplace safe."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [3].",
+    "options": [
+      "visibly",
+      "visibility",
+      "visible",
+      "vision"
+    ],
+    "correct": "C",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Sau \"are clearly\" cần tính từ: biển báo phải \"visible\" (dễ nhìn thấy).",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Employer Responsibilities, Occupational Safety and Health Administration, https://www.osha.gov/workers/employer-responsibilities",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Safety Training for New Staff",
+      "content": "To: All Shift Supervisors\nFrom: Plant Operations\n\nUnder federal workplace safety rules, employers must provide a workplace free from serious recognized hazards. To meet this [1], every new employee will complete safety training during the first week of work. The training must be given in a language and vocabulary that workers [2]. Supervisors should also check that warning signs and labels are clearly [3] near all hazardous equipment. [4], please remember that the official OSHA poster must remain displayed in the break room at all times.\n\nThank you for keeping our workplace safe."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [4].",
+    "options": [
+      "Instead",
+      "Otherwise",
+      "In contrast",
+      "In addition"
+    ],
+    "correct": "D",
+    "topic": "Liên từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Câu cuối bổ sung thêm một việc cần nhớ, nên dùng \"In addition\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Employer Responsibilities, Occupational Safety and Health Administration, https://www.osha.gov/workers/employer-responsibilities",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Memo: Safety Training for New Staff",
+      "content": "To: All Shift Supervisors\nFrom: Plant Operations\n\nUnder federal workplace safety rules, employers must provide a workplace free from serious recognized hazards. To meet this [1], every new employee will complete safety training during the first week of work. The training must be given in a language and vocabulary that workers [2]. Supervisors should also check that warning signs and labels are clearly [3] near all hazardous equipment. [4], please remember that the official OSHA poster must remain displayed in the break room at all times.\n\nThank you for keeping our workplace safe."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [1].",
+    "options": [
+      "demand",
+      "demanding",
+      "demanded",
+      "to demand"
+    ],
+    "correct": "A",
+    "topic": "Thì của động từ",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Demand\" song song với \"claim\" (hiện tại đơn, chủ ngữ \"These callers\").",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: How To Avoid a Scam, Federal Trade Commission, https://consumer.ftc.gov/articles/how-avoid-scam",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Email: Warning About Payment Scams",
+      "content": "Dear Valued Customer,\n\nWe have received reports of callers who pretend to be from our billing department. These callers claim that your account has a problem and [1] immediate payment by gift card or wire transfer. Please note that our company will never ask you to pay [2] this way. If you receive such a call, do not share any personal or financial information. [3], hang up and contact us directly at the number printed on your monthly statement. You can also report suspicious calls to the Federal Trade Commission [4] ReportFraud.ftc.gov.\n\nCustomer Protection Team\nBrightline Utilities"
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [2].",
+    "options": [
+      "on",
+      "in",
+      "at",
+      "by"
+    ],
+    "correct": "B",
+    "topic": "Giới từ",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Pay in this way\" nghĩa là thanh toán theo cách này.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: How To Avoid a Scam, Federal Trade Commission, https://consumer.ftc.gov/articles/how-avoid-scam",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Email: Warning About Payment Scams",
+      "content": "Dear Valued Customer,\n\nWe have received reports of callers who pretend to be from our billing department. These callers claim that your account has a problem and [1] immediate payment by gift card or wire transfer. Please note that our company will never ask you to pay [2] this way. If you receive such a call, do not share any personal or financial information. [3], hang up and contact us directly at the number printed on your monthly statement. You can also report suspicious calls to the Federal Trade Commission [4] ReportFraud.ftc.gov.\n\nCustomer Protection Team\nBrightline Utilities"
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [3].",
+    "options": [
+      "Therefore",
+      "Meanwhile",
+      "Instead",
+      "Similarly"
+    ],
+    "correct": "C",
+    "topic": "Liên từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Thay vì cung cấp thông tin, khách hàng nên cúp máy: dùng \"Instead\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: How To Avoid a Scam, Federal Trade Commission, https://consumer.ftc.gov/articles/how-avoid-scam",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Email: Warning About Payment Scams",
+      "content": "Dear Valued Customer,\n\nWe have received reports of callers who pretend to be from our billing department. These callers claim that your account has a problem and [1] immediate payment by gift card or wire transfer. Please note that our company will never ask you to pay [2] this way. If you receive such a call, do not share any personal or financial information. [3], hang up and contact us directly at the number printed on your monthly statement. You can also report suspicious calls to the Federal Trade Commission [4] ReportFraud.ftc.gov.\n\nCustomer Protection Team\nBrightline Utilities"
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [4].",
+    "options": [
+      "on",
+      "for",
+      "into",
+      "at"
+    ],
+    "correct": "D",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Dùng \"at\" trước địa chỉ trang web: report at ReportFraud.ftc.gov.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: How To Avoid a Scam, Federal Trade Commission, https://consumer.ftc.gov/articles/how-avoid-scam",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Email: Warning About Payment Scams",
+      "content": "Dear Valued Customer,\n\nWe have received reports of callers who pretend to be from our billing department. These callers claim that your account has a problem and [1] immediate payment by gift card or wire transfer. Please note that our company will never ask you to pay [2] this way. If you receive such a call, do not share any personal or financial information. [3], hang up and contact us directly at the number printed on your monthly statement. You can also report suspicious calls to the Federal Trade Commission [4] ReportFraud.ftc.gov.\n\nCustomer Protection Team\nBrightline Utilities"
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [1].",
+    "options": [
+      "generate",
+      "generates",
+      "generating",
+      "generation"
+    ],
+    "correct": "A",
+    "topic": "Thì của động từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Chủ ngữ số nhiều (\"Purchases, sales, payroll ...\") nên động từ hiện tại đơn là \"generate\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Recordkeeping, Internal Revenue Service, https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Keeping Business Records",
+      "content": "To all branch managers:\n\nGood records help us monitor the progress of our business and prepare accurate financial statements. Purchases, sales, payroll, and other transactions all [1] supporting documents, such as receipts and invoices. These documents must be filed [2] so that we can prove the income and expenses reported on our tax returns. Please note that records of employment taxes must be kept for [3] four years. Older documents [4] no longer needed will be shredded by the Finance Department each January.\n\nFinance Department"
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [2].",
+    "options": [
+      "careful",
+      "carefully",
+      "care",
+      "cared"
+    ],
+    "correct": "B",
+    "topic": "Từ loại",
+    "difficulty": "EASY",
+    "explanation": "Cần trạng từ bổ nghĩa cho động từ \"be filed\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Recordkeeping, Internal Revenue Service, https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Keeping Business Records",
+      "content": "To all branch managers:\n\nGood records help us monitor the progress of our business and prepare accurate financial statements. Purchases, sales, payroll, and other transactions all [1] supporting documents, such as receipts and invoices. These documents must be filed [2] so that we can prove the income and expenses reported on our tax returns. Please note that records of employment taxes must be kept for [3] four years. Older documents [4] no longer needed will be shredded by the Finance Department each January.\n\nFinance Department"
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [3].",
+    "options": [
+      "at most",
+      "no more",
+      "at least",
+      "as much"
+    ],
+    "correct": "C",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "Hồ sơ thuế lao động phải giữ \"ít nhất\" bốn năm: \"at least\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Recordkeeping, Internal Revenue Service, https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Keeping Business Records",
+      "content": "To all branch managers:\n\nGood records help us monitor the progress of our business and prepare accurate financial statements. Purchases, sales, payroll, and other transactions all [1] supporting documents, such as receipts and invoices. These documents must be filed [2] so that we can prove the income and expenses reported on our tax returns. Please note that records of employment taxes must be kept for [3] four years. Older documents [4] no longer needed will be shredded by the Finance Department each January.\n\nFinance Department"
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [4].",
+    "options": [
+      "which is",
+      "who are",
+      "whose",
+      "that are"
+    ],
+    "correct": "D",
+    "topic": "Mệnh đề quan hệ",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Documents\" là vật, số nhiều, làm chủ ngữ của mệnh đề quan hệ: \"that are\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Recordkeeping, Internal Revenue Service, https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Keeping Business Records",
+      "content": "To all branch managers:\n\nGood records help us monitor the progress of our business and prepare accurate financial statements. Purchases, sales, payroll, and other transactions all [1] supporting documents, such as receipts and invoices. These documents must be filed [2] so that we can prove the income and expenses reported on our tax returns. Please note that records of employment taxes must be kept for [3] four years. Older documents [4] no longer needed will be shredded by the Finance Department each January.\n\nFinance Department"
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Which pass is recommended for a single trip to one park?",
+    "options": [
+      "The Standard Pass",
+      "The Annual Pass",
+      "The America the Beautiful Pass",
+      "The Senior Annual Pass"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Trang ghi Standard Pass \"Recommended for a single trip to one park\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Entrance Passes, U.S. National Park Service, https://www.nps.gov/planyourvisit/passes.htm",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Web Page: Entrance Passes for National Parks",
+      "content": "Most sites managed by the National Park Service are free to visit, but some charge an entrance fee. Visitors to these parks need only one of the following passes.\n\nStandard Pass: Valid at one park for 1 to 7 days. Recommended for a single trip to one park.\n\nAnnual Pass: Valid at one park or park group for one year. Not available at every park.\n\nAmerica the Beautiful Pass: Covers entrance fees at national parks and other federal recreation sites. The annual pass costs $80 for U.S. residents and $250 for nonresidents. U.S. citizens and residents aged 62 or older may buy a Senior Annual Pass for $20.\n\nAmerica the Beautiful passes are non-refundable and non-transferable, and passholders must show valid photo identification. Passes ordered online are mailed and may take up to three weeks to arrive, so visitors should order well before their trip. A digital pass is also available through Recreation.gov."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "How much does an America the Beautiful annual pass cost for a nonresident?",
+    "options": [
+      "$80",
+      "$250",
+      "$20",
+      "It is free"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Giá cho người không cư trú tại Mỹ là $250.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Entrance Passes, U.S. National Park Service, https://www.nps.gov/planyourvisit/passes.htm",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Web Page: Entrance Passes for National Parks",
+      "content": "Most sites managed by the National Park Service are free to visit, but some charge an entrance fee. Visitors to these parks need only one of the following passes.\n\nStandard Pass: Valid at one park for 1 to 7 days. Recommended for a single trip to one park.\n\nAnnual Pass: Valid at one park or park group for one year. Not available at every park.\n\nAmerica the Beautiful Pass: Covers entrance fees at national parks and other federal recreation sites. The annual pass costs $80 for U.S. residents and $250 for nonresidents. U.S. citizens and residents aged 62 or older may buy a Senior Annual Pass for $20.\n\nAmerica the Beautiful passes are non-refundable and non-transferable, and passholders must show valid photo identification. Passes ordered online are mailed and may take up to three weeks to arrive, so visitors should order well before their trip. A digital pass is also available through Recreation.gov."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is suggested about passes ordered online?",
+    "options": [
+      "They can be used immediately as digital passes",
+      "They are cheaper than passes bought in person",
+      "They should be ordered several weeks before a visit",
+      "They can be shared with family members"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Thẻ đặt trực tuyến được gửi qua bưu điện, có thể mất tới ba tuần, nên cần đặt sớm.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Entrance Passes, U.S. National Park Service, https://www.nps.gov/planyourvisit/passes.htm",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Web Page: Entrance Passes for National Parks",
+      "content": "Most sites managed by the National Park Service are free to visit, but some charge an entrance fee. Visitors to these parks need only one of the following passes.\n\nStandard Pass: Valid at one park for 1 to 7 days. Recommended for a single trip to one park.\n\nAnnual Pass: Valid at one park or park group for one year. Not available at every park.\n\nAmerica the Beautiful Pass: Covers entrance fees at national parks and other federal recreation sites. The annual pass costs $80 for U.S. residents and $250 for nonresidents. U.S. citizens and residents aged 62 or older may buy a Senior Annual Pass for $20.\n\nAmerica the Beautiful passes are non-refundable and non-transferable, and passholders must show valid photo identification. Passes ordered online are mailed and may take up to three weeks to arrive, so visitors should order well before their trip. A digital pass is also available through Recreation.gov."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What must America the Beautiful passholders do?",
+    "options": [
+      "Make a reservation for every visit",
+      "Renew the pass each month",
+      "Pay an extra fee at each park",
+      "Show photo identification"
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Người giữ thẻ phải xuất trình giấy tờ tùy thân có ảnh (\"valid photo identification\").",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Entrance Passes, U.S. National Park Service, https://www.nps.gov/planyourvisit/passes.htm",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Web Page: Entrance Passes for National Parks",
+      "content": "Most sites managed by the National Park Service are free to visit, but some charge an entrance fee. Visitors to these parks need only one of the following passes.\n\nStandard Pass: Valid at one park for 1 to 7 days. Recommended for a single trip to one park.\n\nAnnual Pass: Valid at one park or park group for one year. Not available at every park.\n\nAmerica the Beautiful Pass: Covers entrance fees at national parks and other federal recreation sites. The annual pass costs $80 for U.S. residents and $250 for nonresidents. U.S. citizens and residents aged 62 or older may buy a Senior Annual Pass for $20.\n\nAmerica the Beautiful passes are non-refundable and non-transferable, and passholders must show valid photo identification. Passes ordered online are mailed and may take up to three weeks to arrive, so visitors should order well before their trip. A digital pass is also available through Recreation.gov."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "How many hours of annual leave does a full-time employee with two years of service earn each pay period?",
+    "options": [
+      "4 hours",
+      "6 hours",
+      "8 hours",
+      "10 hours"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Dưới 3 năm công tác: 4 giờ mỗi kỳ lương.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Fact Sheet: Annual Leave, U.S. Office of Personnel Management, https://www.opm.gov/policy-data-oversight/pay-leave/leave-administration/fact-sheets/annual-leave/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Fact Sheet: Annual Leave for Federal Employees",
+      "content": "Annual leave may be used for vacations, rest and relaxation, and personal business or emergencies. The amount of leave a full-time employee earns depends on years of service:\n\nLess than 3 years of service: 4 hours each pay period\n3 to less than 15 years: 6 hours each pay period\n15 or more years: 8 hours each pay period\n\nEmployees and their supervisors share responsibility for planning and scheduling annual leave throughout the year. Employees should request leave in a timely manner, and supervisors should respond promptly.\n\nMost employees stationed in the United States may carry over a maximum of 30 days of annual leave into the next leave year. Leave above this limit is forfeited if it is not used by the final day of the leave year. In some cases, forfeited leave can be restored, but only if it was scheduled in writing before a deadline near the end of the leave year."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Who is responsible for scheduling annual leave?",
+    "options": [
+      "Only the human resources office",
+      "Both employees and their supervisors",
+      "Only the employees",
+      "An outside payroll company"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Văn bản nêu nhân viên và cấp trên cùng chịu trách nhiệm lên lịch nghỉ phép.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Fact Sheet: Annual Leave, U.S. Office of Personnel Management, https://www.opm.gov/policy-data-oversight/pay-leave/leave-administration/fact-sheets/annual-leave/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Fact Sheet: Annual Leave for Federal Employees",
+      "content": "Annual leave may be used for vacations, rest and relaxation, and personal business or emergencies. The amount of leave a full-time employee earns depends on years of service:\n\nLess than 3 years of service: 4 hours each pay period\n3 to less than 15 years: 6 hours each pay period\n15 or more years: 8 hours each pay period\n\nEmployees and their supervisors share responsibility for planning and scheduling annual leave throughout the year. Employees should request leave in a timely manner, and supervisors should respond promptly.\n\nMost employees stationed in the United States may carry over a maximum of 30 days of annual leave into the next leave year. Leave above this limit is forfeited if it is not used by the final day of the leave year. In some cases, forfeited leave can be restored, but only if it was scheduled in writing before a deadline near the end of the leave year."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What will most likely happen to unused leave above the 30-day limit at the end of the year?",
+    "options": [
+      "It will be paid as a bonus",
+      "It will be transferred to another employee",
+      "It will be lost unless certain conditions are met",
+      "It will be added to sick leave"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "HARD",
+    "explanation": "Phần vượt mức bị mất (\"forfeited\"), chỉ được khôi phục khi đã đăng ký lịch nghỉ bằng văn bản trước hạn.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Fact Sheet: Annual Leave, U.S. Office of Personnel Management, https://www.opm.gov/policy-data-oversight/pay-leave/leave-administration/fact-sheets/annual-leave/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Fact Sheet: Annual Leave for Federal Employees",
+      "content": "Annual leave may be used for vacations, rest and relaxation, and personal business or emergencies. The amount of leave a full-time employee earns depends on years of service:\n\nLess than 3 years of service: 4 hours each pay period\n3 to less than 15 years: 6 hours each pay period\n15 or more years: 8 hours each pay period\n\nEmployees and their supervisors share responsibility for planning and scheduling annual leave throughout the year. Employees should request leave in a timely manner, and supervisors should respond promptly.\n\nMost employees stationed in the United States may carry over a maximum of 30 days of annual leave into the next leave year. Leave above this limit is forfeited if it is not used by the final day of the leave year. In some cases, forfeited leave can be restored, but only if it was scheduled in writing before a deadline near the end of the leave year."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "The word \"forfeited\" in paragraph 3 is closest in meaning to",
+    "options": [
+      "earned",
+      "shared",
+      "approved",
+      "lost"
+    ],
+    "correct": "D",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Forfeited\" nghĩa là bị mất quyền sử dụng, gần nghĩa với \"lost\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Fact Sheet: Annual Leave, U.S. Office of Personnel Management, https://www.opm.gov/policy-data-oversight/pay-leave/leave-administration/fact-sheets/annual-leave/",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Fact Sheet: Annual Leave for Federal Employees",
+      "content": "Annual leave may be used for vacations, rest and relaxation, and personal business or emergencies. The amount of leave a full-time employee earns depends on years of service:\n\nLess than 3 years of service: 4 hours each pay period\n3 to less than 15 years: 6 hours each pay period\n15 or more years: 8 hours each pay period\n\nEmployees and their supervisors share responsibility for planning and scheduling annual leave throughout the year. Employees should request leave in a timely manner, and supervisors should respond promptly.\n\nMost employees stationed in the United States may carry over a maximum of 30 days of annual leave into the next leave year. Leave above this limit is forfeited if it is not used by the final day of the leave year. In some cases, forfeited leave can be restored, but only if it was scheduled in writing before a deadline near the end of the leave year."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What did John and Kelly do before posting job openings?",
+    "options": [
+      "They wrote descriptions for each position",
+      "They hired a payroll manager",
+      "They opened a second shop",
+      "They contacted former employees"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Họ viết mô tả công việc cho từng vị trí rồi mới đăng tuyển.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Article: How One Repair Shop Hired Its First Employees",
+      "content": "When John and Kelly decided to hire staff for their auto repair shop, they began by setting up a basic payroll structure. First, they wrote a description for each position, clearly defining its responsibilities and the qualifications needed, and posted the openings on popular online job boards. They set wages for each position that at least met their state's minimum wage.\n\nAfter hiring, each new employee completed a W-4 form for tax withholding. John and Kelly also completed Form I-9 to confirm that each worker was eligible to work in the United States; this form is kept on file rather than sent to the federal government. As required by their state, they reported their new employees to the state directory within 20 days of the hire date.\n\nFinally, they chose an online payroll service that automatically calculates each employee's pay, including tax deductions. Because the IRS requires businesses to keep employment tax records for at least four years, the couple also set up a system for storing payroll documents."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Within how many days must new employees be reported to the state directory?",
+    "options": [
+      "4 days",
+      "20 days",
+      "30 days",
+      "90 days"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Bài viết: \"within 20 days of the hire date\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Article: How One Repair Shop Hired Its First Employees",
+      "content": "When John and Kelly decided to hire staff for their auto repair shop, they began by setting up a basic payroll structure. First, they wrote a description for each position, clearly defining its responsibilities and the qualifications needed, and posted the openings on popular online job boards. They set wages for each position that at least met their state's minimum wage.\n\nAfter hiring, each new employee completed a W-4 form for tax withholding. John and Kelly also completed Form I-9 to confirm that each worker was eligible to work in the United States; this form is kept on file rather than sent to the federal government. As required by their state, they reported their new employees to the state directory within 20 days of the hire date.\n\nFinally, they chose an online payroll service that automatically calculates each employee's pay, including tax deductions. Because the IRS requires businesses to keep employment tax records for at least four years, the couple also set up a system for storing payroll documents."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is suggested about Form I-9?",
+    "options": [
+      "It replaces the W-4 form",
+      "It is completed by the state tax office",
+      "It does not need to be submitted to the federal government",
+      "It must be renewed every year"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Mẫu I-9 được lưu tại doanh nghiệp, không gửi cho chính phủ liên bang.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Article: How One Repair Shop Hired Its First Employees",
+      "content": "When John and Kelly decided to hire staff for their auto repair shop, they began by setting up a basic payroll structure. First, they wrote a description for each position, clearly defining its responsibilities and the qualifications needed, and posted the openings on popular online job boards. They set wages for each position that at least met their state's minimum wage.\n\nAfter hiring, each new employee completed a W-4 form for tax withholding. John and Kelly also completed Form I-9 to confirm that each worker was eligible to work in the United States; this form is kept on file rather than sent to the federal government. As required by their state, they reported their new employees to the state directory within 20 days of the hire date.\n\nFinally, they chose an online payroll service that automatically calculates each employee's pay, including tax deductions. Because the IRS requires businesses to keep employment tax records for at least four years, the couple also set up a system for storing payroll documents."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Why did John and Kelly set up a system for storing payroll documents?",
+    "options": [
+      "To reduce their state taxes",
+      "To attract more customers",
+      "To compare wages with other shops",
+      "To meet a record-keeping requirement"
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "IRS yêu cầu giữ hồ sơ thuế lao động ít nhất bốn năm.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Article: How One Repair Shop Hired Its First Employees",
+      "content": "When John and Kelly decided to hire staff for their auto repair shop, they began by setting up a basic payroll structure. First, they wrote a description for each position, clearly defining its responsibilities and the qualifications needed, and posted the openings on popular online job boards. They set wages for each position that at least met their state's minimum wage.\n\nAfter hiring, each new employee completed a W-4 form for tax withholding. John and Kelly also completed Form I-9 to confirm that each worker was eligible to work in the United States; this form is kept on file rather than sent to the federal government. As required by their state, they reported their new employees to the state directory within 20 days of the hire date.\n\nFinally, they chose an online payroll service that automatically calculates each employee's pay, including tax deductions. Because the IRS requires businesses to keep employment tax records for at least four years, the couple also set up a system for storing payroll documents."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is the purpose of a business impact analysis?",
+    "options": [
+      "To predict the effects of interrupting critical operations",
+      "To calculate employee wages",
+      "To compare prices from suppliers",
+      "To plan a marketing campaign"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Phân tích tác động kinh doanh xác định hậu quả khi các hoạt động quan trọng bị gián đoạn.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Getting Ready to Plan, Ready.gov, https://www.ready.gov/business/planning",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Brochure: Preparing Your Business for Disruptions",
+      "content": "Even if your business does not have an emergency plan yet, there are steps you can take now to prepare for the next disaster.\n\nBusiness Impact Analysis: This process identifies the possible effects of interrupting time-sensitive or critical business operations. It helps owners predict the consequences of a disruption, such as lost sales or delayed service to customers.\n\nRisk Assessment: A risk assessment identifies potential hazards and analyzes what could happen if one occurs. Operations may also be interrupted by the failure of a supplier or by delayed deliveries.\n\nRisk Mitigation: Owners and planners can reduce the possible impact on life, property, business operations, and the environment by identifying ways to prepare for hazards before they occur."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "According to the brochure, what may interrupt a company's operations besides a hazard at its own site?",
+    "options": [
+      "A change in tax law",
+      "The failure of a supplier",
+      "A new marketing plan",
+      "An increase in staff"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Văn bản: \"Operations may also be interrupted by the failure of a supplier or by delayed deliveries\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Getting Ready to Plan, Ready.gov, https://www.ready.gov/business/planning",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Brochure: Preparing Your Business for Disruptions",
+      "content": "Even if your business does not have an emergency plan yet, there are steps you can take now to prepare for the next disaster.\n\nBusiness Impact Analysis: This process identifies the possible effects of interrupting time-sensitive or critical business operations. It helps owners predict the consequences of a disruption, such as lost sales or delayed service to customers.\n\nRisk Assessment: A risk assessment identifies potential hazards and analyzes what could happen if one occurs. Operations may also be interrupted by the failure of a supplier or by delayed deliveries.\n\nRisk Mitigation: Owners and planners can reduce the possible impact on life, property, business operations, and the environment by identifying ways to prepare for hazards before they occur."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What does risk mitigation help business owners do?",
+    "options": [
+      "Hire additional staff quickly",
+      "Avoid paying taxes",
+      "Prepare for hazards before they occur",
+      "Open new locations"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Giảm thiểu rủi ro giúp tìm cách chuẩn bị trước khi thảm họa xảy ra.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Getting Ready to Plan, Ready.gov, https://www.ready.gov/business/planning",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Brochure: Preparing Your Business for Disruptions",
+      "content": "Even if your business does not have an emergency plan yet, there are steps you can take now to prepare for the next disaster.\n\nBusiness Impact Analysis: This process identifies the possible effects of interrupting time-sensitive or critical business operations. It helps owners predict the consequences of a disruption, such as lost sales or delayed service to customers.\n\nRisk Assessment: A risk assessment identifies potential hazards and analyzes what could happen if one occurs. Operations may also be interrupted by the failure of a supplier or by delayed deliveries.\n\nRisk Mitigation: Owners and planners can reduce the possible impact on life, property, business operations, and the environment by identifying ways to prepare for hazards before they occur."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "The word \"critical\" in paragraph 2 is closest in meaning to",
+    "options": [
+      "negative",
+      "careful",
+      "expensive",
+      "essential"
+    ],
+    "correct": "D",
+    "topic": "Từ vựng",
+    "difficulty": "HARD",
+    "explanation": "Trong ngữ cảnh \"critical business operations\", \"critical\" nghĩa là thiết yếu.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Getting Ready to Plan, Ready.gov, https://www.ready.gov/business/planning",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Brochure: Preparing Your Business for Disruptions",
+      "content": "Even if your business does not have an emergency plan yet, there are steps you can take now to prepare for the next disaster.\n\nBusiness Impact Analysis: This process identifies the possible effects of interrupting time-sensitive or critical business operations. It helps owners predict the consequences of a disruption, such as lost sales or delayed service to customers.\n\nRisk Assessment: A risk assessment identifies potential hazards and analyzes what could happen if one occurs. Operations may also be interrupted by the failure of a supplier or by delayed deliveries.\n\nRisk Mitigation: Owners and planners can reduce the possible impact on life, property, business operations, and the environment by identifying ways to prepare for hazards before they occur."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "According to the article, how many common signs of a scam are there?",
+    "options": [
+      "Four",
+      "Two",
+      "Three",
+      "Five"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Câu đầu: \"most scams share four signs\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: How To Avoid a Scam, Federal Trade Commission, https://consumer.ftc.gov/articles/how-avoid-scam",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Article: Four Signs That It Is a Scam",
+      "content": "Scammers use many different stories, but most scams share four signs.\n\nFirst, scammers pretend to be from an organization you know, such as a government agency, a utility company, or a well-known charity. Second, they say there is a problem or a prize: for example, that you owe money, that a family member has an emergency, or that you have won a lottery but must pay a fee to collect it. Third, they pressure you to act immediately, before you have time to think. Fourth, they tell you to pay in a specific way, such as with a gift card, cryptocurrency, a payment app, or a wire transfer.\n\nTo protect yourself, block unwanted calls and text messages, and never give personal or financial information in response to a request you did not expect. If a message asks you to click a link, contact the company using a phone number or website you know is real. Before acting, talk to someone you trust. Scams can be reported to the Federal Trade Commission at ReportFraud.ftc.gov."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Which payment method is mentioned as one that scammers often request?",
+    "options": [
+      "A company credit account",
+      "A gift card",
+      "A bank loan",
+      "A store coupon"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Dấu hiệu thứ tư liệt kê thẻ quà tặng (gift card) là cách trả tiền kẻ lừa đảo yêu cầu.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: How To Avoid a Scam, Federal Trade Commission, https://consumer.ftc.gov/articles/how-avoid-scam",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Article: Four Signs That It Is a Scam",
+      "content": "Scammers use many different stories, but most scams share four signs.\n\nFirst, scammers pretend to be from an organization you know, such as a government agency, a utility company, or a well-known charity. Second, they say there is a problem or a prize: for example, that you owe money, that a family member has an emergency, or that you have won a lottery but must pay a fee to collect it. Third, they pressure you to act immediately, before you have time to think. Fourth, they tell you to pay in a specific way, such as with a gift card, cryptocurrency, a payment app, or a wire transfer.\n\nTo protect yourself, block unwanted calls and text messages, and never give personal or financial information in response to a request you did not expect. If a message asks you to click a link, contact the company using a phone number or website you know is real. Before acting, talk to someone you trust. Scams can be reported to the Federal Trade Commission at ReportFraud.ftc.gov."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Why do scammers most likely pressure people to act immediately?",
+    "options": [
+      "So that banks process payments faster",
+      "Because prizes expire at the end of the day",
+      "So that people do not have time to think carefully",
+      "Because government offices close early"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Bài viết nói họ thúc ép \"before you have time to think\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: How To Avoid a Scam, Federal Trade Commission, https://consumer.ftc.gov/articles/how-avoid-scam",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Article: Four Signs That It Is a Scam",
+      "content": "Scammers use many different stories, but most scams share four signs.\n\nFirst, scammers pretend to be from an organization you know, such as a government agency, a utility company, or a well-known charity. Second, they say there is a problem or a prize: for example, that you owe money, that a family member has an emergency, or that you have won a lottery but must pay a fee to collect it. Third, they pressure you to act immediately, before you have time to think. Fourth, they tell you to pay in a specific way, such as with a gift card, cryptocurrency, a payment app, or a wire transfer.\n\nTo protect yourself, block unwanted calls and text messages, and never give personal or financial information in response to a request you did not expect. If a message asks you to click a link, contact the company using a phone number or website you know is real. Before acting, talk to someone you trust. Scams can be reported to the Federal Trade Commission at ReportFraud.ftc.gov."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What does the article recommend doing when a message asks you to click a link?",
+    "options": [
+      "Click the link to check whether it is real",
+      "Forward the message to friends",
+      "Reply with your account details",
+      "Contact the company through a phone number or website you know is real"
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Bài khuyên liên hệ công ty qua số điện thoại hoặc trang web chắc chắn là thật.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: How To Avoid a Scam, Federal Trade Commission, https://consumer.ftc.gov/articles/how-avoid-scam",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Article: Four Signs That It Is a Scam",
+      "content": "Scammers use many different stories, but most scams share four signs.\n\nFirst, scammers pretend to be from an organization you know, such as a government agency, a utility company, or a well-known charity. Second, they say there is a problem or a prize: for example, that you owe money, that a family member has an emergency, or that you have won a lottery but must pay a fee to collect it. Third, they pressure you to act immediately, before you have time to think. Fourth, they tell you to pay in a specific way, such as with a gift card, cryptocurrency, a payment app, or a wire transfer.\n\nTo protect yourself, block unwanted calls and text messages, and never give personal or financial information in response to a request you did not expect. If a message asks you to click a link, contact the company using a phone number or website you know is real. Before acting, talk to someone you trust. Scams can be reported to the Federal Trade Commission at ReportFraud.ftc.gov."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "How should hazards in the workplace be marked?",
+    "options": [
+      "With signs, labels, or color codes",
+      "With e-mail messages",
+      "With weekly meetings",
+      "With new uniforms"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Văn bản: \"hazards must be marked with signs, labels, or color codes\".",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Employer Responsibilities, Occupational Safety and Health Administration, https://www.osha.gov/workers/employer-responsibilities",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Employer Safety Responsibilities",
+      "content": "Under the Occupational Safety and Health Act, employers have several responsibilities toward their workers. Employers must keep the workplace free of serious recognized hazards and follow all applicable OSHA standards. Tools and equipment must be safe and properly maintained, and hazards must be marked with signs, labels, or color codes.\n\nEmployers that use hazardous chemicals need a written program for communicating chemical hazards and must keep safety data sheets available to employees. Many employers with more than 10 employees must also keep records of work-related injuries and illnesses. A work-related fatality must be reported to OSHA within 8 hours.\n\nFinally, employers may not take action against workers who use their rights under the law, such as reporting an injury or raising a safety concern."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Within what time must a work-related fatality be reported to OSHA?",
+    "options": [
+      "24 hours",
+      "8 hours",
+      "10 days",
+      "30 days"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Tử vong do tai nạn lao động phải báo trong 8 giờ.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Employer Responsibilities, Occupational Safety and Health Administration, https://www.osha.gov/workers/employer-responsibilities",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Employer Safety Responsibilities",
+      "content": "Under the Occupational Safety and Health Act, employers have several responsibilities toward their workers. Employers must keep the workplace free of serious recognized hazards and follow all applicable OSHA standards. Tools and equipment must be safe and properly maintained, and hazards must be marked with signs, labels, or color codes.\n\nEmployers that use hazardous chemicals need a written program for communicating chemical hazards and must keep safety data sheets available to employees. Many employers with more than 10 employees must also keep records of work-related injuries and illnesses. A work-related fatality must be reported to OSHA within 8 hours.\n\nFinally, employers may not take action against workers who use their rights under the law, such as reporting an injury or raising a safety concern."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What can be inferred about safety data sheets?",
+    "options": [
+      "They are needed only by managers",
+      "They replace safety training",
+      "Employees should be able to access them easily",
+      "They must be mailed to OSHA every month"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "HARD",
+    "explanation": "Doanh nghiệp phải để các bảng dữ liệu an toàn \"available to employees\", tức người lao động phải tiếp cận được.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Employer Responsibilities, Occupational Safety and Health Administration, https://www.osha.gov/workers/employer-responsibilities",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Employer Safety Responsibilities",
+      "content": "Under the Occupational Safety and Health Act, employers have several responsibilities toward their workers. Employers must keep the workplace free of serious recognized hazards and follow all applicable OSHA standards. Tools and equipment must be safe and properly maintained, and hazards must be marked with signs, labels, or color codes.\n\nEmployers that use hazardous chemicals need a written program for communicating chemical hazards and must keep safety data sheets available to employees. Many employers with more than 10 employees must also keep records of work-related injuries and illnesses. A work-related fatality must be reported to OSHA within 8 hours.\n\nFinally, employers may not take action against workers who use their rights under the law, such as reporting an injury or raising a safety concern."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What are employers NOT allowed to do?",
+    "options": [
+      "Post safety signs",
+      "Keep injury records",
+      "Maintain their equipment",
+      "Take action against a worker who reports an injury"
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Đoạn cuối: doanh nghiệp không được trù dập người lao động khi họ báo tai nạn hay nêu vấn đề an toàn.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Employer Responsibilities, Occupational Safety and Health Administration, https://www.osha.gov/workers/employer-responsibilities",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "Notice: Employer Safety Responsibilities",
+      "content": "Under the Occupational Safety and Health Act, employers have several responsibilities toward their workers. Employers must keep the workplace free of serious recognized hazards and follow all applicable OSHA standards. Tools and equipment must be safe and properly maintained, and hazards must be marked with signs, labels, or color codes.\n\nEmployers that use hazardous chemicals need a written program for communicating chemical hazards and must keep safety data sheets available to employees. Many employers with more than 10 employees must also keep records of work-related injuries and illnesses. A work-related fatality must be reported to OSHA within 8 hours.\n\nFinally, employers may not take action against workers who use their rights under the law, such as reporting an injury or raising a safety concern."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "How does an independent contractor usually receive payment?",
+    "options": [
+      "By sending invoices for completed work",
+      "Through the company's payroll",
+      "By receiving a weekly salary",
+      "Through a state agency"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Nhà thầu độc lập gửi hóa đơn (\"invoices\") cho phần việc đã làm.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "FAQ: Employee or Independent Contractor?",
+      "content": "Q: What is the difference between an employee and an independent contractor?\nA: An independent contractor operates under a separate business name and sends invoices for completed work. An employee works for your company and is paid through your payroll.\n\nQ: Why does the difference matter?\nA: The classification affects how you withhold taxes and helps you stay legally compliant during tax season. It can also affect your bottom line, which is your total revenue after expenses have been deducted.\n\nQ: What happens if a worker is classified incorrectly?\nA: If a worker you treat as a contractor meets the legal definition of an employee, you may need to pay back taxes and penalties, provide benefits, and reimburse wages required under the Fair Labor Standards Act."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "The phrase \"bottom line\" in the second answer refers to",
+    "options": [
+      "the last line of a contract",
+      "total revenue after expenses",
+      "the lowest wage allowed",
+      "a list of employees"
+    ],
+    "correct": "B",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "Văn bản giải thích \"bottom line\" là tổng doanh thu sau khi trừ chi phí.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "FAQ: Employee or Independent Contractor?",
+      "content": "Q: What is the difference between an employee and an independent contractor?\nA: An independent contractor operates under a separate business name and sends invoices for completed work. An employee works for your company and is paid through your payroll.\n\nQ: Why does the difference matter?\nA: The classification affects how you withhold taxes and helps you stay legally compliant during tax season. It can also affect your bottom line, which is your total revenue after expenses have been deducted.\n\nQ: What happens if a worker is classified incorrectly?\nA: If a worker you treat as a contractor meets the legal definition of an employee, you may need to pay back taxes and penalties, provide benefits, and reimburse wages required under the Fair Labor Standards Act."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Who would most likely read this FAQ?",
+    "options": [
+      "A job seeker writing a résumé",
+      "A tax officer auditing a bank",
+      "A business owner planning to hire workers",
+      "A student applying to college"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Nội dung hướng dẫn cách phân loại người làm khi tuyển dụng, dành cho chủ doanh nghiệp.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "FAQ: Employee or Independent Contractor?",
+      "content": "Q: What is the difference between an employee and an independent contractor?\nA: An independent contractor operates under a separate business name and sends invoices for completed work. An employee works for your company and is paid through your payroll.\n\nQ: Why does the difference matter?\nA: The classification affects how you withhold taxes and helps you stay legally compliant during tax season. It can also affect your bottom line, which is your total revenue after expenses have been deducted.\n\nQ: What happens if a worker is classified incorrectly?\nA: If a worker you treat as a contractor meets the legal definition of an employee, you may need to pay back taxes and penalties, provide benefits, and reimburse wages required under the Fair Labor Standards Act."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What may happen if a contractor meets the legal definition of an employee?",
+    "options": [
+      "The contractor must close his or her business",
+      "The company will receive a tax refund",
+      "The worker's invoices will be canceled",
+      "The company may have to pay back taxes and penalties"
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Doanh nghiệp có thể phải nộp thuế truy thu và tiền phạt.",
+    "source": "Biên soạn bởi Claude Opus 5.5, phỏng theo: Manage your business: Hire and manage employees, U.S. Small Business Administration, https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees",
+    "license": "PUBLIC-DOMAIN",
+    "passage": {
+      "title": "FAQ: Employee or Independent Contractor?",
+      "content": "Q: What is the difference between an employee and an independent contractor?\nA: An independent contractor operates under a separate business name and sends invoices for completed work. An employee works for your company and is paid through your payroll.\n\nQ: Why does the difference matter?\nA: The classification affects how you withhold taxes and helps you stay legally compliant during tax season. It can also affect your bottom line, which is your total revenue after expenses have been deducted.\n\nQ: What happens if a worker is classified incorrectly?\nA: If a worker you treat as a contractor meets the legal definition of an employee, you may need to pay back taxes and penalties, provide benefits, and reimburse wages required under the Fair Labor Standards Act."
+    }
+  }
+]

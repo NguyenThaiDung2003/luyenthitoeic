@@ -1,0 +1,1442 @@
+[
+  {
+    "part": "PART_5",
+    "question": "Ms. Tran _____ the quarterly report to the board tomorrow morning.",
+    "options": [
+      "will present",
+      "presented",
+      "has presented",
+      "presenting"
+    ],
+    "correct": "A",
+    "topic": "Thì của động từ",
+    "difficulty": "EASY",
+    "explanation": "\"tomorrow morning\" chỉ thời điểm trong tương lai nên dùng thì tương lai đơn \"will present\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The new software has made the billing process much more _____.",
+    "options": [
+      "efficiency",
+      "efficient",
+      "efficiently",
+      "efficiencies"
+    ],
+    "correct": "B",
+    "topic": "Từ loại",
+    "difficulty": "EASY",
+    "explanation": "Cấu trúc make + tân ngữ + tính từ, sau \"more\" cần tính từ \"efficient\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Mr. Lee asked his assistant to send the signed contract to _____ before noon.",
+    "options": [
+      "he",
+      "his",
+      "him",
+      "himself"
+    ],
+    "correct": "C",
+    "topic": "Đại từ",
+    "difficulty": "EASY",
+    "explanation": "Sau giới từ \"to\" cần đại từ tân ngữ; người nhận là Mr. Lee nên chọn \"him\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The museum will be closed _____ December 24 and January 2.",
+    "options": [
+      "among",
+      "during",
+      "within",
+      "between"
+    ],
+    "correct": "D",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Cấu trúc \"between ... and ...\" chỉ khoảng giữa hai mốc thời gian.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "_____ the weather was poor, the outdoor concert attracted more than 2,000 people.",
+    "options": [
+      "Although",
+      "Despite",
+      "Because",
+      "Unless"
+    ],
+    "correct": "A",
+    "topic": "Liên từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Hai vế trái ngược nhau và theo sau là một mệnh đề, nên dùng liên từ \"Although\"; \"Despite\" chỉ đi với danh từ.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Employees _____ wish to attend the training session should register by Friday.",
+    "options": [
+      "which",
+      "who",
+      "whose",
+      "whom"
+    ],
+    "correct": "B",
+    "topic": "Mệnh đề quan hệ",
+    "difficulty": "MEDIUM",
+    "explanation": "Đại từ quan hệ thay cho người và làm chủ ngữ của \"wish\" là \"who\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Please keep your receipt as _____ of purchase in case you need to return the item.",
+    "options": [
+      "value",
+      "account",
+      "proof",
+      "notice"
+    ],
+    "correct": "C",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Proof of purchase\" là cụm cố định, nghĩa là bằng chứng đã mua hàng.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "By the time the new manager arrived, the team _____ the project plan.",
+    "options": [
+      "finishes",
+      "will finish",
+      "has finished",
+      "had already finished"
+    ],
+    "correct": "D",
+    "topic": "Thì của động từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Hành động xảy ra trước một mốc trong quá khứ (\"By the time ... arrived\") nên dùng quá khứ hoàn thành.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The hotel staff responded _____ to every guest complaint last month.",
+    "options": [
+      "promptly",
+      "prompt",
+      "promptness",
+      "prompted"
+    ],
+    "correct": "A",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Cần trạng từ bổ nghĩa cho động từ \"responded\", nên chọn \"promptly\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The company plans to _____ its operations to three new cities next year.",
+    "options": [
+      "explain",
+      "expand",
+      "expose",
+      "expire"
+    ],
+    "correct": "B",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Expand its operations\" nghĩa là mở rộng hoạt động; các từ còn lại không hợp nghĩa.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "All applications must be submitted _____ the online portal.",
+    "options": [
+      "across",
+      "above",
+      "through",
+      "beside"
+    ],
+    "correct": "C",
+    "topic": "Giới từ",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Through\" chỉ phương tiện hay kênh thực hiện: nộp qua cổng trực tuyến.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The two departments agreed to share _____ resources during the busy season.",
+    "options": [
+      "them",
+      "theirs",
+      "themselves",
+      "their"
+    ],
+    "correct": "D",
+    "topic": "Đại từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Trước danh từ \"resources\" cần tính từ sở hữu \"their\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The shipment was delayed, _____ the customer received a partial refund.",
+    "options": [
+      "so",
+      "but",
+      "or",
+      "nor"
+    ],
+    "correct": "A",
+    "topic": "Liên từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Vế sau là kết quả của vế trước (giao hàng trễ nên được hoàn một phần tiền), dùng \"so\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The conference room, _____ was renovated last spring, can now seat up to 80 people.",
+    "options": [
+      "that",
+      "which",
+      "where",
+      "what"
+    ],
+    "correct": "B",
+    "topic": "Mệnh đề quan hệ",
+    "difficulty": "HARD",
+    "explanation": "Mệnh đề quan hệ không xác định (có dấu phẩy) thay cho vật dùng \"which\"; \"that\" không dùng sau dấu phẩy.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Due to high demand, the limited-edition model is currently out of _____.",
+    "options": [
+      "store",
+      "supply",
+      "stock",
+      "shelf"
+    ],
+    "correct": "C",
+    "topic": "Từ vựng",
+    "difficulty": "HARD",
+    "explanation": "\"Out of stock\" là cụm cố định, nghĩa là hết hàng.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "If the supplier had confirmed the order earlier, we _____ the products on time.",
+    "options": [
+      "receive",
+      "would receive",
+      "will have received",
+      "would have received"
+    ],
+    "correct": "D",
+    "topic": "Thì của động từ",
+    "difficulty": "HARD",
+    "explanation": "Câu điều kiện loại 3 (giả định trái với quá khứ): If + had V3, would have + V3.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The proposal was rejected because of its _____ to address safety concerns.",
+    "options": [
+      "failure",
+      "fail",
+      "failed",
+      "failing"
+    ],
+    "correct": "A",
+    "topic": "Từ loại",
+    "difficulty": "HARD",
+    "explanation": "Sau tính từ sở hữu \"its\" cần danh từ; \"failure to do something\" là sự không làm được việc gì.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Visitors must show a valid photo _____ at the front desk.",
+    "options": [
+      "identify",
+      "identification",
+      "identified",
+      "identifiable"
+    ],
+    "correct": "B",
+    "topic": "Từ loại",
+    "difficulty": "EASY",
+    "explanation": "Sau \"a valid photo\" cần danh từ; \"photo identification\" là giấy tờ tùy thân có ảnh.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Customers can pay by credit card _____ bank transfer.",
+    "options": [
+      "so",
+      "yet",
+      "or",
+      "because"
+    ],
+    "correct": "C",
+    "topic": "Liên từ",
+    "difficulty": "EASY",
+    "explanation": "Hai phương thức thanh toán để lựa chọn nên nối bằng \"or\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The quarterly meeting will begin _____ 9:00 A.M. sharp.",
+    "options": [
+      "on",
+      "in",
+      "for",
+      "at"
+    ],
+    "correct": "D",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Dùng \"at\" trước giờ cụ thể.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The marketing team _____ on the new campaign since last Monday.",
+    "options": [
+      "has been working",
+      "works",
+      "worked",
+      "will work"
+    ],
+    "correct": "A",
+    "topic": "Thì của động từ",
+    "difficulty": "EASY",
+    "explanation": "\"since last Monday\" chỉ hành động bắt đầu trong quá khứ và còn tiếp diễn, dùng hiện tại hoàn thành tiếp diễn.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Our customer service representatives are trained to be _____ at all times.",
+    "options": [
+      "politely",
+      "polite",
+      "politeness",
+      "more politely"
+    ],
+    "correct": "B",
+    "topic": "Từ loại",
+    "difficulty": "EASY",
+    "explanation": "Sau động từ \"be\" cần tính từ \"polite\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Ms. Kim prefers to review the documents _____ before signing them.",
+    "options": [
+      "she",
+      "her",
+      "herself",
+      "hers"
+    ],
+    "correct": "C",
+    "topic": "Đại từ",
+    "difficulty": "EASY",
+    "explanation": "Đại từ phản thân \"herself\" nhấn mạnh chính Ms. Kim tự xem tài liệu.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The finance office is located _____ the third floor of the building.",
+    "options": [
+      "at",
+      "in",
+      "to",
+      "on"
+    ],
+    "correct": "D",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Dùng \"on\" trước tầng của tòa nhà: on the third floor.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "_____ you need further assistance, please contact our help desk.",
+    "options": [
+      "Should",
+      "Unless",
+      "Whereas",
+      "Although"
+    ],
+    "correct": "A",
+    "topic": "Liên từ",
+    "difficulty": "HARD",
+    "explanation": "Câu điều kiện đảo ngữ: \"Should you need ...\" tương đương \"If you need ...\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The supplier _____ products we ordered has promised delivery within a week.",
+    "options": [
+      "who",
+      "whose",
+      "which",
+      "whom"
+    ],
+    "correct": "B",
+    "topic": "Mệnh đề quan hệ",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Whose\" chỉ sở hữu: sản phẩm của nhà cung cấp mà chúng tôi đã đặt.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The manager asked the staff to _____ any safety issues immediately.",
+    "options": [
+      "respond",
+      "retire",
+      "report",
+      "refer"
+    ],
+    "correct": "C",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Report safety issues\" là báo cáo sự cố an toàn; \"respond\" và \"refer\" cần giới từ đi kèm.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The train to Da Nang _____ at 7:15 every morning.",
+    "options": [
+      "is departing",
+      "departed",
+      "has departed",
+      "departs"
+    ],
+    "correct": "D",
+    "topic": "Thì của động từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Lịch trình cố định lặp lại (\"every morning\") dùng hiện tại đơn.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The board was impressed by the _____ of the new sales strategy.",
+    "options": [
+      "effectiveness",
+      "effective",
+      "effectively",
+      "effect on"
+    ],
+    "correct": "A",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Sau mạo từ \"the\" và trước \"of\" cần danh từ \"effectiveness\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Participants will receive a certificate upon _____ of the course.",
+    "options": [
+      "competition",
+      "completion",
+      "compilation",
+      "complication"
+    ],
+    "correct": "B",
+    "topic": "Từ vựng",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Upon completion of the course\" nghĩa là khi hoàn thành khóa học.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Prices are subject to change _____ prior notice.",
+    "options": [
+      "unless",
+      "except",
+      "without",
+      "beyond"
+    ],
+    "correct": "C",
+    "topic": "Giới từ",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Without prior notice\" là cụm thường gặp: không cần báo trước.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Please let _____ know if you cannot attend the meeting.",
+    "options": [
+      "we",
+      "our",
+      "ours",
+      "us"
+    ],
+    "correct": "D",
+    "topic": "Đại từ",
+    "difficulty": "EASY",
+    "explanation": "Sau động từ \"let\" cần đại từ tân ngữ \"us\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The new printer is not only faster _____ more energy-efficient than the old one.",
+    "options": [
+      "but also",
+      "and so",
+      "as well",
+      "either"
+    ],
+    "correct": "A",
+    "topic": "Liên từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Cấu trúc tương quan \"not only ... but also ...\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The city _____ the company plans to open its next branch has a growing population.",
+    "options": [
+      "which",
+      "where",
+      "what",
+      "who"
+    ],
+    "correct": "B",
+    "topic": "Mệnh đề quan hệ",
+    "difficulty": "HARD",
+    "explanation": "\"Where\" thay cho nơi chốn và mệnh đề sau đã đủ thành phần (the company plans to open ... ).",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The firm hired an outside consultant to _____ the efficiency of its supply chain.",
+    "options": [
+      "assure",
+      "assign",
+      "assess",
+      "assume"
+    ],
+    "correct": "C",
+    "topic": "Từ vựng",
+    "difficulty": "HARD",
+    "explanation": "\"Assess the efficiency\" nghĩa là đánh giá hiệu quả.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The new regulations _____ into effect next January, so all departments must prepare now.",
+    "options": [
+      "came",
+      "have come",
+      "had come",
+      "will come"
+    ],
+    "correct": "D",
+    "topic": "Thì của động từ",
+    "difficulty": "MEDIUM",
+    "explanation": "\"next January\" chỉ tương lai nên dùng \"will come\"; \"come into effect\" là có hiệu lực.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "Applicants should be able to work _____ with minimal supervision.",
+    "options": [
+      "independently",
+      "independent",
+      "independence",
+      "depend"
+    ],
+    "correct": "A",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Cần trạng từ bổ nghĩa cho động từ \"work\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The restaurant offers a 10 percent _____ to customers who book online.",
+    "options": [
+      "account",
+      "discount",
+      "amount",
+      "count"
+    ],
+    "correct": "B",
+    "topic": "Từ vựng",
+    "difficulty": "EASY",
+    "explanation": "\"A 10 percent discount\" là mức giảm giá 10%.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "The training session was postponed _____ the trainer's flight was canceled.",
+    "options": [
+      "because of",
+      "despite",
+      "because",
+      "so that"
+    ],
+    "correct": "C",
+    "topic": "Liên từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Theo sau là mệnh đề chỉ nguyên nhân nên dùng liên từ \"because\"; \"because of\" đi với danh từ.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_5",
+    "question": "_____ the absence of the regional director, Mr. Nguyen will chair the meeting.",
+    "options": [
+      "On",
+      "At",
+      "By",
+      "In"
+    ],
+    "correct": "D",
+    "topic": "Giới từ",
+    "difficulty": "HARD",
+    "explanation": "\"In the absence of\" là cụm cố định: khi vắng mặt ai đó.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0"
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [1].",
+    "options": [
+      "instead of",
+      "because of",
+      "in spite of",
+      "as well as"
+    ],
+    "correct": "A",
+    "topic": "Giới từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Hàng sẽ đến vào buổi sáng thay vì buổi chiều, nên chọn \"instead of\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Email: Updated Delivery Schedule",
+      "content": "To: All Store Managers\nFrom: Logistics Department\nSubject: Updated delivery schedule\n\nStarting next Monday, deliveries to all branches will arrive in the morning [1] in the afternoon. This change [2] us to restock shelves before stores open to customers. Managers should make sure that a staff member is available to [3] each delivery and check it against the order form. If any items are missing or damaged, please [4] the Logistics Department within 24 hours.\n\nThank you for your cooperation."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [2].",
+    "options": [
+      "allowed",
+      "will allow",
+      "allowing",
+      "to allow"
+    ],
+    "correct": "B",
+    "topic": "Thì của động từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Thay đổi bắt đầu từ thứ Hai tới nên dùng tương lai \"will allow\"; câu cần động từ chia thì.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Email: Updated Delivery Schedule",
+      "content": "To: All Store Managers\nFrom: Logistics Department\nSubject: Updated delivery schedule\n\nStarting next Monday, deliveries to all branches will arrive in the morning [1] in the afternoon. This change [2] us to restock shelves before stores open to customers. Managers should make sure that a staff member is available to [3] each delivery and check it against the order form. If any items are missing or damaged, please [4] the Logistics Department within 24 hours.\n\nThank you for your cooperation."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [3].",
+    "options": [
+      "reserve",
+      "remind",
+      "receive",
+      "reduce"
+    ],
+    "correct": "C",
+    "topic": "Từ vựng",
+    "difficulty": "EASY",
+    "explanation": "Nhân viên có mặt để nhận hàng: \"receive each delivery\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Email: Updated Delivery Schedule",
+      "content": "To: All Store Managers\nFrom: Logistics Department\nSubject: Updated delivery schedule\n\nStarting next Monday, deliveries to all branches will arrive in the morning [1] in the afternoon. This change [2] us to restock shelves before stores open to customers. Managers should make sure that a staff member is available to [3] each delivery and check it against the order form. If any items are missing or damaged, please [4] the Logistics Department within 24 hours.\n\nThank you for your cooperation."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [4].",
+    "options": [
+      "contacting",
+      "contacted",
+      "contacts",
+      "contact"
+    ],
+    "correct": "D",
+    "topic": "Từ loại",
+    "difficulty": "EASY",
+    "explanation": "Câu mệnh lệnh sau \"please\" dùng động từ nguyên mẫu \"contact\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Email: Updated Delivery Schedule",
+      "content": "To: All Store Managers\nFrom: Logistics Department\nSubject: Updated delivery schedule\n\nStarting next Monday, deliveries to all branches will arrive in the morning [1] in the afternoon. This change [2] us to restock shelves before stores open to customers. Managers should make sure that a staff member is available to [3] each delivery and check it against the order form. If any items are missing or damaged, please [4] the Logistics Department within 24 hours.\n\nThank you for your cooperation."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [1].",
+    "options": [
+      "on",
+      "at",
+      "in",
+      "by"
+    ],
+    "correct": "A",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Dùng \"on\" trước tên đường: on Oak Street.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Notice: Library Renovation",
+      "content": "The Westfield Public Library will be closed from March 1 to March 20 for renovations. During this period, a temporary service desk will operate in the community center [1] Oak Street. Members can still return books there, [2] new borrowing will not be possible. The renovated library will feature a larger children's area and twenty new computers [3] visitors can use free of charge. We apologize for any [4] and look forward to welcoming you back."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [2].",
+    "options": [
+      "so",
+      "but",
+      "because",
+      "unless"
+    ],
+    "correct": "B",
+    "topic": "Liên từ",
+    "difficulty": "EASY",
+    "explanation": "Hai ý trái ngược (vẫn trả sách được nhưng không mượn mới được) nối bằng \"but\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Notice: Library Renovation",
+      "content": "The Westfield Public Library will be closed from March 1 to March 20 for renovations. During this period, a temporary service desk will operate in the community center [1] Oak Street. Members can still return books there, [2] new borrowing will not be possible. The renovated library will feature a larger children's area and twenty new computers [3] visitors can use free of charge. We apologize for any [4] and look forward to welcoming you back."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [3].",
+    "options": [
+      "who",
+      "what",
+      "that",
+      "where"
+    ],
+    "correct": "C",
+    "topic": "Mệnh đề quan hệ",
+    "difficulty": "MEDIUM",
+    "explanation": "\"That\" thay cho vật (\"computers\") và làm tân ngữ của \"use\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Notice: Library Renovation",
+      "content": "The Westfield Public Library will be closed from March 1 to March 20 for renovations. During this period, a temporary service desk will operate in the community center [1] Oak Street. Members can still return books there, [2] new borrowing will not be possible. The renovated library will feature a larger children's area and twenty new computers [3] visitors can use free of charge. We apologize for any [4] and look forward to welcoming you back."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [4].",
+    "options": [
+      "inconvenient",
+      "inconveniently",
+      "inconvenienced",
+      "inconvenience"
+    ],
+    "correct": "D",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Sau \"any\" cần danh từ; \"apologize for any inconvenience\" là cụm thường gặp.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Notice: Library Renovation",
+      "content": "The Westfield Public Library will be closed from March 1 to March 20 for renovations. During this period, a temporary service desk will operate in the community center [1] Oak Street. Members can still return books there, [2] new borrowing will not be possible. The renovated library will feature a larger children's area and twenty new computers [3] visitors can use free of charge. We apologize for any [4] and look forward to welcoming you back."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [1].",
+    "options": [
+      "anonymous",
+      "anonymously",
+      "anonymity",
+      "anonymize"
+    ],
+    "correct": "A",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Sau động từ nối \"remain\" cần tính từ \"anonymous\" (ẩn danh).",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Memo: Annual Staff Survey",
+      "content": "To: All employees\nFrom: Human Resources\n\nThe annual staff survey is now open. The survey takes about ten minutes to complete, and all responses will remain [1]. Your feedback helps management [2] decisions about training, benefits, and working conditions. Last year, [3] your suggestions, we introduced flexible working hours. Please complete the survey [4] Friday, May 16.\n\nThank you."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [2].",
+    "options": [
+      "do",
+      "make",
+      "take",
+      "give"
+    ],
+    "correct": "B",
+    "topic": "Từ vựng",
+    "difficulty": "EASY",
+    "explanation": "\"Make decisions\" là cụm cố định: đưa ra quyết định.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Memo: Annual Staff Survey",
+      "content": "To: All employees\nFrom: Human Resources\n\nThe annual staff survey is now open. The survey takes about ten minutes to complete, and all responses will remain [1]. Your feedback helps management [2] decisions about training, benefits, and working conditions. Last year, [3] your suggestions, we introduced flexible working hours. Please complete the survey [4] Friday, May 16.\n\nThank you."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [3].",
+    "options": [
+      "in order to",
+      "so that",
+      "thanks to",
+      "even though"
+    ],
+    "correct": "C",
+    "topic": "Giới từ",
+    "difficulty": "MEDIUM",
+    "explanation": "Theo sau là cụm danh từ \"your suggestions\" và mang nghĩa nhờ có, nên chọn \"thanks to\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Memo: Annual Staff Survey",
+      "content": "To: All employees\nFrom: Human Resources\n\nThe annual staff survey is now open. The survey takes about ten minutes to complete, and all responses will remain [1]. Your feedback helps management [2] decisions about training, benefits, and working conditions. Last year, [3] your suggestions, we introduced flexible working hours. Please complete the survey [4] Friday, May 16.\n\nThank you."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [4].",
+    "options": [
+      "until",
+      "since",
+      "within",
+      "by"
+    ],
+    "correct": "D",
+    "topic": "Giới từ",
+    "difficulty": "MEDIUM",
+    "explanation": "\"By\" chỉ hạn chót: hoàn thành khảo sát trước hoặc vào ngày 16 tháng 5.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Memo: Annual Staff Survey",
+      "content": "To: All employees\nFrom: Human Resources\n\nThe annual staff survey is now open. The survey takes about ten minutes to complete, and all responses will remain [1]. Your feedback helps management [2] decisions about training, benefits, and working conditions. Last year, [3] your suggestions, we introduced flexible working hours. Please complete the survey [4] Friday, May 16.\n\nThank you."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [1].",
+    "options": [
+      "for",
+      "since",
+      "during",
+      "ago"
+    ],
+    "correct": "A",
+    "topic": "Giới từ",
+    "difficulty": "EASY",
+    "explanation": "Hiện tại hoàn thành với khoảng thời gian (\"more than ten years\") dùng \"for\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Advertisement: Green Leaf Catering",
+      "content": "Planning a company event? Green Leaf Catering has served businesses in Ho Chi Minh City [1] more than ten years. Our chefs prepare every dish with fresh, locally grown ingredients. We offer menus for breakfast meetings, lunches, and evening receptions, and we can easily [2] special dietary needs. Customers [3] book before the end of this month will receive a free dessert platter. To request a quote, [4] fill out the form on our website."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [2].",
+    "options": [
+      "accumulate",
+      "accommodate",
+      "accompany",
+      "accelerate"
+    ],
+    "correct": "B",
+    "topic": "Từ vựng",
+    "difficulty": "HARD",
+    "explanation": "\"Accommodate special dietary needs\" nghĩa là đáp ứng nhu cầu ăn uống đặc biệt.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Advertisement: Green Leaf Catering",
+      "content": "Planning a company event? Green Leaf Catering has served businesses in Ho Chi Minh City [1] more than ten years. Our chefs prepare every dish with fresh, locally grown ingredients. We offer menus for breakfast meetings, lunches, and evening receptions, and we can easily [2] special dietary needs. Customers [3] book before the end of this month will receive a free dessert platter. To request a quote, [4] fill out the form on our website."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [3].",
+    "options": [
+      "which",
+      "whose",
+      "who",
+      "whom"
+    ],
+    "correct": "C",
+    "topic": "Mệnh đề quan hệ",
+    "difficulty": "MEDIUM",
+    "explanation": "\"Who\" thay cho người (\"Customers\") và làm chủ ngữ của \"book\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Advertisement: Green Leaf Catering",
+      "content": "Planning a company event? Green Leaf Catering has served businesses in Ho Chi Minh City [1] more than ten years. Our chefs prepare every dish with fresh, locally grown ingredients. We offer menus for breakfast meetings, lunches, and evening receptions, and we can easily [2] special dietary needs. Customers [3] book before the end of this month will receive a free dessert platter. To request a quote, [4] fill out the form on our website."
+    }
+  },
+  {
+    "part": "PART_6",
+    "question": "Choose the word or phrase that best completes blank [4].",
+    "options": [
+      "simple",
+      "simplicity",
+      "simplify",
+      "simply"
+    ],
+    "correct": "D",
+    "topic": "Từ loại",
+    "difficulty": "MEDIUM",
+    "explanation": "Cần trạng từ bổ nghĩa cho động từ \"fill out\" trong câu mệnh lệnh.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Advertisement: Green Leaf Catering",
+      "content": "Planning a company event? Green Leaf Catering has served businesses in Ho Chi Minh City [1] more than ten years. Our chefs prepare every dish with fresh, locally grown ingredients. We offer menus for breakfast meetings, lunches, and evening receptions, and we can easily [2] special dietary needs. Customers [3] book before the end of this month will receive a free dessert platter. To request a quote, [4] fill out the form on our website."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What position has Mr. Ortiz applied for?",
+    "options": [
+      "Sales coordinator",
+      "Sales director",
+      "Human resources assistant",
+      "Receptionist"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Câu đầu thư: \"applying for the position of sales coordinator\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Email: Interview Confirmation",
+      "content": "From: Linh Pham, Human Resources, Sao Mai Electronics\nTo: Daniel Ortiz\nSubject: Interview on Thursday\n\nDear Mr. Ortiz,\n\nThank you for applying for the position of sales coordinator. I am writing to confirm your interview on Thursday, April 10, at 2:00 P.M. at our head office, 45 Le Loi Street. The interview will last approximately one hour and will be conducted by the sales director, Ms. Grace Kim, and myself.\n\nPlease bring a printed copy of your résumé and a form of photo identification. When you arrive, check in at the reception desk on the ground floor, and someone will escort you to the meeting room on the fifth floor.\n\nIf you need to reschedule, please reply to this e-mail by Tuesday.\n\nBest regards,\nLinh Pham"
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is Mr. Ortiz asked to bring?",
+    "options": [
+      "A letter of recommendation",
+      "A résumé and photo identification",
+      "A completed application form",
+      "A list of references"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Thư yêu cầu mang \"a printed copy of your résumé and a form of photo identification\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Email: Interview Confirmation",
+      "content": "From: Linh Pham, Human Resources, Sao Mai Electronics\nTo: Daniel Ortiz\nSubject: Interview on Thursday\n\nDear Mr. Ortiz,\n\nThank you for applying for the position of sales coordinator. I am writing to confirm your interview on Thursday, April 10, at 2:00 P.M. at our head office, 45 Le Loi Street. The interview will last approximately one hour and will be conducted by the sales director, Ms. Grace Kim, and myself.\n\nPlease bring a printed copy of your résumé and a form of photo identification. When you arrive, check in at the reception desk on the ground floor, and someone will escort you to the meeting room on the fifth floor.\n\nIf you need to reschedule, please reply to this e-mail by Tuesday.\n\nBest regards,\nLinh Pham"
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is suggested about the interview?",
+    "options": [
+      "It will be conducted online",
+      "It will take place in the morning",
+      "It will be held on an upper floor of the building",
+      "It will be led by one interviewer"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Phỏng vấn ở phòng họp tầng năm; các phương án khác sai vì phỏng vấn lúc 2 giờ chiều, tại văn phòng và có hai người phỏng vấn.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Email: Interview Confirmation",
+      "content": "From: Linh Pham, Human Resources, Sao Mai Electronics\nTo: Daniel Ortiz\nSubject: Interview on Thursday\n\nDear Mr. Ortiz,\n\nThank you for applying for the position of sales coordinator. I am writing to confirm your interview on Thursday, April 10, at 2:00 P.M. at our head office, 45 Le Loi Street. The interview will last approximately one hour and will be conducted by the sales director, Ms. Grace Kim, and myself.\n\nPlease bring a printed copy of your résumé and a form of photo identification. When you arrive, check in at the reception desk on the ground floor, and someone will escort you to the meeting room on the fifth floor.\n\nIf you need to reschedule, please reply to this e-mail by Tuesday.\n\nBest regards,\nLinh Pham"
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "How long does the special offer last?",
+    "options": [
+      "One week",
+      "Two months",
+      "Until the end of the year",
+      "One month"
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Ưu đãi từ 1 đến 30 tháng 6, tức một tháng.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Advertisement: Sunrise Fitness Center",
+      "content": "Sunrise Fitness Center: Grand Opening Offer\n\nCelebrate the opening of our new branch on Nguyen Hue Boulevard! From June 1 to June 30, new members can join for just 450,000 VND per month, a 25 percent discount on the regular price. Membership includes unlimited access to the gym, the swimming pool, and group classes such as yoga and cycling. Personal training sessions are available at an additional cost.\n\nThe center is open from 5:30 A.M. to 10:00 P.M. on weekdays and from 7:00 A.M. to 8:00 P.M. on weekends. Sign up at the front desk or on our mobile app and receive a free water bottle."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is NOT included in the membership?",
+    "options": [
+      "Personal training sessions",
+      "Use of the swimming pool",
+      "Yoga classes",
+      "Cycling classes"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Huấn luyện cá nhân phải trả thêm (\"at an additional cost\"), không nằm trong gói hội viên.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Advertisement: Sunrise Fitness Center",
+      "content": "Sunrise Fitness Center: Grand Opening Offer\n\nCelebrate the opening of our new branch on Nguyen Hue Boulevard! From June 1 to June 30, new members can join for just 450,000 VND per month, a 25 percent discount on the regular price. Membership includes unlimited access to the gym, the swimming pool, and group classes such as yoga and cycling. Personal training sessions are available at an additional cost.\n\nThe center is open from 5:30 A.M. to 10:00 P.M. on weekdays and from 7:00 A.M. to 8:00 P.M. on weekends. Sign up at the front desk or on our mobile app and receive a free water bottle."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is implied about Sunrise Fitness Center?",
+    "options": [
+      "It is open 24 hours a day",
+      "It has more than one location",
+      "It accepts sign-ups only online",
+      "It has permanently lowered its regular price"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Cụm \"our new branch\" cho thấy trung tâm đã có cơ sở khác.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Advertisement: Sunrise Fitness Center",
+      "content": "Sunrise Fitness Center: Grand Opening Offer\n\nCelebrate the opening of our new branch on Nguyen Hue Boulevard! From June 1 to June 30, new members can join for just 450,000 VND per month, a 25 percent discount on the regular price. Membership includes unlimited access to the gym, the swimming pool, and group classes such as yoga and cycling. Personal training sessions are available at an additional cost.\n\nThe center is open from 5:30 A.M. to 10:00 P.M. on weekdays and from 7:00 A.M. to 8:00 P.M. on weekends. Sign up at the front desk or on our mobile app and receive a free water bottle."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Where will Ms. Nguyen be on Tuesday morning?",
+    "options": [
+      "At a factory",
+      "At the airport",
+      "At a trade fair",
+      "At a distributor's office"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Thứ Ba từ 9 giờ sáng bà Nguyen ở hội chợ thương mại, và thuyết trình lúc 11 giờ.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Itinerary: Business Trip to Singapore",
+      "content": "Itinerary for Ms. Sarah Nguyen\n\nMonday, September 8\n8:10 A.M. Depart Hanoi (Flight 661)\n12:30 P.M. Arrive in Singapore; transfer to Harbor View Hotel\n3:00 P.M. Meeting with Orchid Packaging Ltd.\n\nTuesday, September 9\n9:00 A.M. to 4:00 P.M. Asia Retail Trade Fair, Hall B\n6:30 P.M. Dinner with regional distributors\n\nWednesday, September 10\n10:00 A.M. Factory visit, Orchid Packaging Ltd.\n5:45 P.M. Depart Singapore (Flight 662)\n\nNote: Ms. Nguyen's presentation at the trade fair is scheduled for 11:00 A.M. on Tuesday."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "When will Ms. Nguyen visit the factory?",
+    "options": [
+      "On Monday afternoon",
+      "On Tuesday evening",
+      "On Wednesday evening",
+      "On Wednesday morning"
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Lịch ghi \"Wednesday ... 10:00 A.M. Factory visit\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Itinerary: Business Trip to Singapore",
+      "content": "Itinerary for Ms. Sarah Nguyen\n\nMonday, September 8\n8:10 A.M. Depart Hanoi (Flight 661)\n12:30 P.M. Arrive in Singapore; transfer to Harbor View Hotel\n3:00 P.M. Meeting with Orchid Packaging Ltd.\n\nTuesday, September 9\n9:00 A.M. to 4:00 P.M. Asia Retail Trade Fair, Hall B\n6:30 P.M. Dinner with regional distributors\n\nWednesday, September 10\n10:00 A.M. Factory visit, Orchid Packaging Ltd.\n5:45 P.M. Depart Singapore (Flight 662)\n\nNote: Ms. Nguyen's presentation at the trade fair is scheduled for 11:00 A.M. on Tuesday."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is suggested about Orchid Packaging Ltd.?",
+    "options": [
+      "Ms. Nguyen will meet with its staff more than once",
+      "It is organizing the trade fair",
+      "It is based in Hanoi",
+      "It will host the dinner on Tuesday"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "HARD",
+    "explanation": "Bà Nguyen họp với công ty này chiều thứ Hai và thăm nhà máy của họ sáng thứ Tư.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Itinerary: Business Trip to Singapore",
+      "content": "Itinerary for Ms. Sarah Nguyen\n\nMonday, September 8\n8:10 A.M. Depart Hanoi (Flight 661)\n12:30 P.M. Arrive in Singapore; transfer to Harbor View Hotel\n3:00 P.M. Meeting with Orchid Packaging Ltd.\n\nTuesday, September 9\n9:00 A.M. to 4:00 P.M. Asia Retail Trade Fair, Hall B\n6:30 P.M. Dinner with regional distributors\n\nWednesday, September 10\n10:00 A.M. Factory visit, Orchid Packaging Ltd.\n5:45 P.M. Depart Singapore (Flight 662)\n\nNote: Ms. Nguyen's presentation at the trade fair is scheduled for 11:00 A.M. on Tuesday."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "How do users unlock a bicycle?",
+    "options": [
+      "With a prepaid card",
+      "With a mobile app",
+      "By calling a hotline",
+      "By paying a station attendant"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Bài viết: \"Users can unlock a bicycle with a mobile app\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Article: City Launches Bike-Sharing Program",
+      "content": "DA NANG: The city transportation department launched a public bike-sharing program on Saturday with 300 bicycles at 25 stations along the coast and in the city center. Users can unlock a bicycle with a mobile app and return it to any station. The first 30 minutes of each ride are free; after that, riders pay 5,000 VND for every additional 15 minutes.\n\nOfficials hope the program will reduce traffic during the busy tourist season. \"If the first six months are successful, we plan to double the number of stations next year,\" said department spokesperson Tran Minh Quan. Several hotels have already asked to have stations built near their entrances."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "How much does a 45-minute ride cost?",
+    "options": [
+      "10,000 VND",
+      "15,000 VND",
+      "5,000 VND",
+      "Nothing"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "30 phút đầu miễn phí, 15 phút còn lại tính 5.000 đồng.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Article: City Launches Bike-Sharing Program",
+      "content": "DA NANG: The city transportation department launched a public bike-sharing program on Saturday with 300 bicycles at 25 stations along the coast and in the city center. Users can unlock a bicycle with a mobile app and return it to any station. The first 30 minutes of each ride are free; after that, riders pay 5,000 VND for every additional 15 minutes.\n\nOfficials hope the program will reduce traffic during the busy tourist season. \"If the first six months are successful, we plan to double the number of stations next year,\" said department spokesperson Tran Minh Quan. Several hotels have already asked to have stations built near their entrances."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is indicated about the program's future?",
+    "options": [
+      "It will end after six months",
+      "It will move to another city",
+      "It will become free for tourists",
+      "It may be expanded"
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Người phát ngôn nói sẽ tăng gấp đôi số trạm nếu sáu tháng đầu thành công.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 1)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Article: City Launches Bike-Sharing Program",
+      "content": "DA NANG: The city transportation department launched a public bike-sharing program on Saturday with 300 bicycles at 25 stations along the coast and in the city center. Users can unlock a bicycle with a mobile app and return it to any station. The first 30 minutes of each ride are free; after that, riders pay 5,000 VND for every additional 15 minutes.\n\nOfficials hope the program will reduce traffic during the busy tourist season. \"If the first six months are successful, we plan to double the number of stations next year,\" said department spokesperson Tran Minh Quan. Several hotels have already asked to have stations built near their entrances."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Why did Ms. Le write the e-mail?",
+    "options": [
+      "To report that part of an order is missing",
+      "To cancel an order",
+      "To request a catalog",
+      "To complain about a late payment"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Bà Le báo hộp mực không có trong kiện hàng đã nhận.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Email: Missing Items in Order",
+      "content": "From: Hoa Le, Office Manager, BrightPath Consulting\nTo: Customer Service, OfficeMart\nSubject: Order 58213\n\nHello,\n\nOn October 2, I ordered 20 boxes of printer paper and 10 black ink cartridges for our office. The paper arrived yesterday, but the ink cartridges were not included in the package. According to the invoice, all items were shipped together.\n\nWe need the cartridges before our training workshop on October 12, when we will print materials for 60 participants. Could you please check the status of the missing items and let me know when they will arrive? If they cannot be delivered by October 10, I would prefer a refund for that part of the order.\n\nThank you,\nHoa Le"
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What will happen on October 12?",
+    "options": [
+      "The order will be shipped",
+      "A training workshop will take place",
+      "A refund will be issued",
+      "New staff will start work"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Thư nhắc \"our training workshop on October 12\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Email: Missing Items in Order",
+      "content": "From: Hoa Le, Office Manager, BrightPath Consulting\nTo: Customer Service, OfficeMart\nSubject: Order 58213\n\nHello,\n\nOn October 2, I ordered 20 boxes of printer paper and 10 black ink cartridges for our office. The paper arrived yesterday, but the ink cartridges were not included in the package. According to the invoice, all items were shipped together.\n\nWe need the cartridges before our training workshop on October 12, when we will print materials for 60 participants. Could you please check the status of the missing items and let me know when they will arrive? If they cannot be delivered by October 10, I would prefer a refund for that part of the order.\n\nThank you,\nHoa Le"
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is suggested about BrightPath Consulting?",
+    "options": [
+      "It has 60 employees",
+      "It placed the order on October 10",
+      "It plans to print materials for about 60 people",
+      "It received the ink cartridges first"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Công ty sẽ in tài liệu cho 60 người tham dự hội thảo; 60 là số người tham dự, không phải số nhân viên.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Email: Missing Items in Order",
+      "content": "From: Hoa Le, Office Manager, BrightPath Consulting\nTo: Customer Service, OfficeMart\nSubject: Order 58213\n\nHello,\n\nOn October 2, I ordered 20 boxes of printer paper and 10 black ink cartridges for our office. The paper arrived yesterday, but the ink cartridges were not included in the package. According to the invoice, all items were shipped together.\n\nWe need the cartridges before our training workshop on October 12, when we will print materials for 60 participants. Could you please check the status of the missing items and let me know when they will arrive? If they cannot be delivered by October 10, I would prefer a refund for that part of the order.\n\nThank you,\nHoa Le"
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What will happen on November 15?",
+    "options": [
+      "The building will close",
+      "New tenants will move in",
+      "The management office will relocate",
+      "Elevator maintenance will be carried out"
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Thông báo về việc bảo trì thang máy ngày 15 tháng 11.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Notice: Building Maintenance",
+      "content": "Notice to All Tenants, Riverside Tower\n\nThe building's elevators will undergo scheduled maintenance on Saturday, November 15, from 8:00 A.M. to 4:00 P.M. During this time, only the service elevator at the rear of the building will be operating. Tenants who need to move large furniture or equipment that day should contact the management office in advance to reserve the service elevator.\n\nIn addition, the water supply to floors 10 through 15 will be shut off from 1:00 P.M. to 3:00 P.M. We apologize for the inconvenience and thank you for your understanding.\n\nRiverside Tower Management Office"
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What should tenants do if they plan to move large items that day?",
+    "options": [
+      "Reserve the service elevator in advance",
+      "Use the stairs at the front",
+      "Wait until Sunday",
+      "Hire an outside company"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Thông báo yêu cầu liên hệ văn phòng quản lý để đặt trước thang máy chở hàng.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Notice: Building Maintenance",
+      "content": "Notice to All Tenants, Riverside Tower\n\nThe building's elevators will undergo scheduled maintenance on Saturday, November 15, from 8:00 A.M. to 4:00 P.M. During this time, only the service elevator at the rear of the building will be operating. Tenants who need to move large furniture or equipment that day should contact the management office in advance to reserve the service elevator.\n\nIn addition, the water supply to floors 10 through 15 will be shut off from 1:00 P.M. to 3:00 P.M. We apologize for the inconvenience and thank you for your understanding.\n\nRiverside Tower Management Office"
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Who will most likely be affected by the water shutoff?",
+    "options": [
+      "Tenants on the fifth floor",
+      "Tenants on the twelfth floor",
+      "All tenants in the building",
+      "Only the management office"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Nước chỉ bị cắt ở tầng 10 đến 15, nên người thuê ở tầng 12 bị ảnh hưởng.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Notice: Building Maintenance",
+      "content": "Notice to All Tenants, Riverside Tower\n\nThe building's elevators will undergo scheduled maintenance on Saturday, November 15, from 8:00 A.M. to 4:00 P.M. During this time, only the service elevator at the rear of the building will be operating. Tenants who need to move large furniture or equipment that day should contact the management office in advance to reserve the service elevator.\n\nIn addition, the water supply to floors 10 through 15 will be shut off from 1:00 P.M. to 3:00 P.M. We apologize for the inconvenience and thank you for your understanding.\n\nRiverside Tower Management Office"
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "Why did Ms. Chau contact Mr. Watanabe?",
+    "options": [
+      "To ask for design samples",
+      "To cancel a client meeting",
+      "To tell him that a meeting time has changed",
+      "To invite him to lunch"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Bà Chau báo khách hàng đã dời cuộc gọi video sang 3 giờ chiều.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Online Chat Discussion",
+      "content": "Minh Chau [10:02 A.M.]: Hi Ken, the client from Busan just moved our video call to 3:00 P.M. today. Can you still join?\nKen Watanabe [10:04 A.M.]: I have a supplier meeting until 3:30. Could we start without me?\nMinh Chau [10:05 A.M.]: Sure. I'll present the design samples first. You can cover the pricing when you join.\nKen Watanabe [10:06 A.M.]: Sounds good. I'll send you the latest price list now, just in case.\nMinh Chau [10:07 A.M.]: Thanks. I'll also ask Rosa to take notes during the call."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "At 10:05 A.M., what does Ms. Chau most likely mean when she writes, \"Sure\"?",
+    "options": [
+      "She is certain the client will be late",
+      "She will reschedule the supplier meeting",
+      "She wants Mr. Watanabe to present first",
+      "She agrees to begin the call without Mr. Watanabe"
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "HARD",
+    "explanation": "\"Sure\" trả lời câu hỏi \"Could we start without me?\", nên bà đồng ý bắt đầu khi ông chưa vào.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Online Chat Discussion",
+      "content": "Minh Chau [10:02 A.M.]: Hi Ken, the client from Busan just moved our video call to 3:00 P.M. today. Can you still join?\nKen Watanabe [10:04 A.M.]: I have a supplier meeting until 3:30. Could we start without me?\nMinh Chau [10:05 A.M.]: Sure. I'll present the design samples first. You can cover the pricing when you join.\nKen Watanabe [10:06 A.M.]: Sounds good. I'll send you the latest price list now, just in case.\nMinh Chau [10:07 A.M.]: Thanks. I'll also ask Rosa to take notes during the call."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What will Mr. Watanabe send to Ms. Chau?",
+    "options": [
+      "A price list",
+      "Design samples",
+      "Meeting notes",
+      "A contract"
+    ],
+    "correct": "A",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Ông nói \"I'll send you the latest price list now\".",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Online Chat Discussion",
+      "content": "Minh Chau [10:02 A.M.]: Hi Ken, the client from Busan just moved our video call to 3:00 P.M. today. Can you still join?\nKen Watanabe [10:04 A.M.]: I have a supplier meeting until 3:30. Could we start without me?\nMinh Chau [10:05 A.M.]: Sure. I'll present the design samples first. You can cover the pricing when you join.\nKen Watanabe [10:06 A.M.]: Sounds good. I'll send you the latest price list now, just in case.\nMinh Chau [10:07 A.M.]: Thanks. I'll also ask Rosa to take notes during the call."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What did Golden Wheat Bakery win a prize for?",
+    "options": [
+      "A chocolate cake",
+      "A loaf made with rice flour",
+      "Its customer service",
+      "Its new store design"
+    ],
+    "correct": "B",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "EASY",
+    "explanation": "Tiệm dự thi bằng ổ bánh mì men tự nhiên làm từ bột gạo địa phương.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Article: Local Bakery Wins National Award",
+      "content": "HUE: Golden Wheat Bakery, a family-owned shop on Tran Hung Dao Street, won first prize in the National Bread Competition last weekend. Owner Pham Thi Mai, who opened the bakery in 2012 with her brother, entered a sourdough loaf made with locally grown rice flour.\n\n\"We wanted to create something that reflects our region,\" Ms. Pham said. Since the announcement, the bakery has received so many orders that it has hired three additional bakers and extended its opening hours until 9:00 P.M. Ms. Pham says she has no plans to open a second location but will begin selling her bread at two supermarkets in the city next month."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What is suggested about Golden Wheat Bakery?",
+    "options": [
+      "It recently moved to a new street",
+      "It is owned by a large company",
+      "Its business has increased since the competition",
+      "It will close earlier than before"
+    ],
+    "correct": "C",
+    "topic": "Câu hỏi suy luận",
+    "difficulty": "MEDIUM",
+    "explanation": "Sau giải thưởng tiệm nhận nhiều đơn đến mức phải thuê thêm thợ và mở cửa muộn hơn.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Article: Local Bakery Wins National Award",
+      "content": "HUE: Golden Wheat Bakery, a family-owned shop on Tran Hung Dao Street, won first prize in the National Bread Competition last weekend. Owner Pham Thi Mai, who opened the bakery in 2012 with her brother, entered a sourdough loaf made with locally grown rice flour.\n\n\"We wanted to create something that reflects our region,\" Ms. Pham said. Since the announcement, the bakery has received so many orders that it has hired three additional bakers and extended its opening hours until 9:00 P.M. Ms. Pham says she has no plans to open a second location but will begin selling her bread at two supermarkets in the city next month."
+    }
+  },
+  {
+    "part": "PART_7",
+    "question": "What does Ms. Pham plan to do next month?",
+    "options": [
+      "Open a second bakery",
+      "Enter another competition",
+      "Hire a new manager",
+      "Sell bread at supermarkets"
+    ],
+    "correct": "D",
+    "topic": "Câu hỏi chi tiết",
+    "difficulty": "MEDIUM",
+    "explanation": "Bà Pham sẽ bán bánh ở hai siêu thị trong thành phố vào tháng sau.",
+    "source": "Biên soạn bởi Claude Opus 5.5 (bộ 2)",
+    "license": "CC0-1.0",
+    "passage": {
+      "title": "Article: Local Bakery Wins National Award",
+      "content": "HUE: Golden Wheat Bakery, a family-owned shop on Tran Hung Dao Street, won first prize in the National Bread Competition last weekend. Owner Pham Thi Mai, who opened the bakery in 2012 with her brother, entered a sourdough loaf made with locally grown rice flour.\n\n\"We wanted to create something that reflects our region,\" Ms. Pham said. Since the announcement, the bakery has received so many orders that it has hired three additional bakers and extended its opening hours until 9:00 P.M. Ms. Pham says she has no plans to open a second location but will begin selling her bread at two supermarkets in the city next month."
+    }
+  }
+]

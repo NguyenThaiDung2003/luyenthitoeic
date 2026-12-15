@@ -1,5 +1,62 @@
 # Nhật ký phát triển
 
+## 2026-12-15: Thêm câu hỏi và đề thi cho production
+
+**Đã làm**
+- `data/authored/2026-12-15.json`: 80 câu do Claude Opus 5.5 soạn theo dạng TOEIC Reading, không chép từ đề thật hay sách. Gồm:
+  - Part 5: 40 câu;
+  - Part 6: 4 đoạn văn, mỗi đoạn 4 chỗ trống;
+  - Part 7: 8 đoạn văn, mỗi đoạn 3 câu.
+
+  `source` ghi "Biên soạn bởi Claude Opus 5.5 (bộ 1)" hoặc "(bộ 2)", giấy phép CC0-1.0. Đáp án đúng chia đều 20 câu cho mỗi lựa chọn A, B, C, D; độ khó gồm 30 câu dễ, 39 câu trung bình, 11 câu khó.
+- Nạp lên production bằng `import:questions` trong container backend:
+  - 10 câu mẫu;
+  - 17 câu Gemini sinh ngày 2026-12-10;
+  - 80 câu mới.
+
+  Tổng cộng 107 câu. Trước khi nạp có sao lưu CSDL bằng `toeic-backup.service`.
+- Tạo 3 đề đã xuất bản bằng một khối SQL chạy trong giao dịch. SQL làm theo `ExamsService.saveNew` và `orderQuestions`: câu xếp theo Part, câu cùng đoạn văn đứng liền nhau, `position` bắt đầu từ 1. Đề đã có cùng tên thì bỏ qua.
+  - Đề luyện tập 1: bộ 1, 40 câu, 30 phút.
+  - Đề luyện tập 2: bộ 2, 40 câu, 30 phút.
+  - Đề luyện tập 3: 27 câu có sẵn, 20 phút.
+
+**Quyết định**
+- Tự soạn thay vì gọi Gemini: gói miễn phí chỉ có 20 lượt mỗi ngày, còn câu tự soạn thì kiểm tra được đáp án ngay khi viết.
+- Tạo đề bằng SQL qua SSH, vì không có mật khẩu giáo viên để gọi API.
+- Script sinh file JSON và file SQL chỉ dùng một lần nên không đưa vào repo.
+
+**Kiểm tra**
+- Trên CSDL máy phát triển: nạp file mới không lỗi; nạp lần hai báo bỏ qua 80 câu. SQL chạy hai lần, lần hai bỏ qua cả 3 đề. Thứ tự chỗ trống [1]..[4] của Part 6 đúng.
+- Trên production: `check-host.sh` báo 18 đạt, `questions` 107, `exams` 3. `/api/health` đạt.
+
+**Còn lại**
+- 17 câu Gemini sinh trong Đề 3 chưa được chấm tay.
+- Chưa làm thử một đề trên production bằng tài khoản học viên.
+
+## 2026-12-14: Deploy v1.1 lên EC2 tại luyenthitoeic.click
+
+**Đã làm**
+- PR #4 được merge vào `master` (`3f1ec9c`) sau khi CI đạt. Tag `v1.1` đẩy hai image lên GHCR; hai package được chuyển sang public.
+- Người quản trị điền `/opt/toeic/.env.production` bằng một script dùng một lần (không đưa vào repo). Script tự sinh `POSTGRES_PASSWORD` và `JWT_SECRET`, rồi hỏi email, mật khẩu giáo viên và khóa Gemini mà không in ra màn hình.
+- Chạy `sudo deploy/remote-deploy.sh v1.1`, lần thứ hai thì thành công; health đạt ngay lần kiểm tra đầu.
+- Cài `toeic-backup.timer`, chạy thử `backup.sh` (bản dump 33 KB), rồi khôi phục thử vào CSDL tạm bằng `restore.sh --target-db`: số dòng khớp.
+- Người quản trị tạo policy snapshot EBS trên Lifecycle Manager (AWS_SETUP mục 11.2).
+- `CLAUDE.md`: đổi đường dẫn production sang https://luyenthitoeic.click.
+
+**Sự cố**
+- Lần deploy đầu dừng ở bước seed vì `SEED_TEACHER_PASSWORD` trùng giá trị mẫu `change-me-teacher`. Seed chặn đúng như thiết kế. Migration khi đó đã chạy xong, chưa có dữ liệu thật nên không cần khôi phục. Đổi mật khẩu rồi deploy lại thì đạt.
+- Security group chưa mở cổng 80 và 443, nên Let's Encrypt không kết nối tới được. Sau khi mở cổng, khởi động lại Caddy để không phải chờ hết 20 phút lùi lại, và Caddy lấy được chứng chỉ ngay.
+
+**Kiểm tra**
+- `check-production.sh` với `DOMAIN=luyenthitoeic.click EXPECTED_IP=3.25.1.109`: 32 đạt, 0 lỗi, 1 bỏ qua. Mục bỏ qua là đăng nhập giáo viên, vì không truyền mật khẩu cho script.
+- `check-host.sh`: 18 đạt, 0 lỗi.
+- Workflow `uptime.yml` chạy tay: đạt.
+- Chứng chỉ do Let's Encrypt (YE1) cấp, hết hạn 2027-03-14.
+
+**Còn lại**
+- Sau một ngày, xem EC2, mục Snapshots, đã có snapshot do Lifecycle Manager tạo chưa.
+- CSDL production mới có tài khoản giáo viên; chưa có câu hỏi và đề thi.
+
 ## 2026-12-14: Chỉ dùng EC2 (bỏ ECR, SSM, S3, CloudWatch, OIDC)
 
 **Bối cảnh**

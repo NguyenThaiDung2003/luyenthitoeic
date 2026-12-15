@@ -1,5 +1,29 @@
 # Nhật ký phát triển
 
+## 2026-12-15: Thêm Đề luyện tập 4–6 từ ba nguồn
+
+**Đã làm**
+- `data/corpus/` có thêm 5 văn bản công khai (`PUBLIC-DOMAIN`) của cơ quan liên bang Hoa Kỳ: NPS (vé vào công viên quốc gia), OPM (nghỉ phép năm), SBA (tuyển dụng), Ready.gov (chuẩn bị cho sự cố), IRS (lưu giữ hồ sơ). Văn bản tải bằng curl, lấy phần nội dung chính, dòng đầu ghi nguồn và giấy phép. Các trang OSHA, FTC và travel.state.gov chặn tải tự động.
+- Nguồn Gemini: `generate:questions` sinh 38 câu (10 lô) vào `data/generated/2026-12-15.json`. Claude rà từng câu: không câu nào sai đáp án; một phương án nhiễu là từ không có thật (`preclusively`) nên được thay bằng `reluctantly`. Mẫu 25% để chấm tay ở `data/review/2026-12-15.csv`, chưa chấm.
+- Nguồn văn bản công khai: `data/authored/2026-12-15-b.json` có 40 câu (3 đoạn Part 6, 7 đoạn Part 7). Claude viết đoạn văn phỏng theo nội dung các trang NPS, OPM, SBA, Ready.gov, IRS, và hai trang OSHA, FTC (hai trang này chỉ đọc được qua công cụ tóm tắt). `source` ghi "phỏng theo" kèm URL, giấy phép `PUBLIC-DOMAIN`.
+- Bộ 3 tự soạn: `data/authored/2026-12-15-c.json` có 38 câu (30 câu Part 5, 2 đoạn Part 6), giấy phép CC0-1.0.
+- Production: sao lưu trước, rồi nạp 116 câu (tổng 223), rồi tạo 3 đề đã xuất bản bằng SQL trong giao dịch, cùng cách với Đề 1–3. Mỗi đề trộn cả ba nguồn:
+
+  | Đề | Số câu | Thời gian |
+  |---|---|---|
+  | Đề luyện tập 4 | 39 | 30 phút |
+  | Đề luyện tập 5 | 40 | 30 phút |
+  | Đề luyện tập 6 | 37 | 30 phút |
+
+  Đề 6 chỉ có câu Part 6 từ nguồn văn bản công khai.
+
+**Kiểm tra**
+- Máy phát triển: nạp ba file không lỗi, nạp lần hai bỏ qua toàn bộ. SQL chạy hai lần, lần hai bỏ qua. Đếm câu theo đề, Part và nguồn đúng như bảng phân bổ.
+- Production: `check-host.sh` 18 đạt, `questions` 223, `exams` 6. `/api/health` đạt.
+
+**Còn lại**
+- Chấm tay `data/review/2026-12-15.csv` nếu báo cáo cần tỷ lệ lỗi của câu Gemini sinh.
+
 ## 2026-12-15: Thêm câu hỏi và đề thi cho production
 
 **Đã làm**

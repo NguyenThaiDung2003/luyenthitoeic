@@ -1,5 +1,38 @@
 # Nhật ký phát triển
 
+## 2026-12-15: Thêm câu hỏi và đề thi cho production
+
+**Đã làm**
+- `data/authored/2026-12-15.json`: 80 câu do Claude Opus 5.5 soạn theo dạng TOEIC Reading, không chép từ đề thật hay sách. Gồm:
+  - Part 5: 40 câu;
+  - Part 6: 4 đoạn văn, mỗi đoạn 4 chỗ trống;
+  - Part 7: 8 đoạn văn, mỗi đoạn 3 câu.
+
+  `source` ghi "Biên soạn bởi Claude Opus 5.5 (bộ 1)" hoặc "(bộ 2)", giấy phép CC0-1.0. Đáp án đúng chia đều 20 câu cho mỗi lựa chọn A, B, C, D; độ khó gồm 30 câu dễ, 39 câu trung bình, 11 câu khó.
+- Nạp lên production bằng `import:questions` trong container backend:
+  - 10 câu mẫu;
+  - 17 câu Gemini sinh ngày 2026-12-10;
+  - 80 câu mới.
+
+  Tổng cộng 107 câu. Trước khi nạp có sao lưu CSDL bằng `toeic-backup.service`.
+- Tạo 3 đề đã xuất bản bằng một khối SQL chạy trong giao dịch. SQL làm theo `ExamsService.saveNew` và `orderQuestions`: câu xếp theo Part, câu cùng đoạn văn đứng liền nhau, `position` bắt đầu từ 1. Đề đã có cùng tên thì bỏ qua.
+  - Đề luyện tập 1: bộ 1, 40 câu, 30 phút.
+  - Đề luyện tập 2: bộ 2, 40 câu, 30 phút.
+  - Đề luyện tập 3: 27 câu có sẵn, 20 phút.
+
+**Quyết định**
+- Tự soạn thay vì gọi Gemini: gói miễn phí chỉ có 20 lượt mỗi ngày, còn câu tự soạn thì kiểm tra được đáp án ngay khi viết.
+- Tạo đề bằng SQL qua SSH, vì không có mật khẩu giáo viên để gọi API.
+- Script sinh file JSON và file SQL chỉ dùng một lần nên không đưa vào repo.
+
+**Kiểm tra**
+- Trên CSDL máy phát triển: nạp file mới không lỗi; nạp lần hai báo bỏ qua 80 câu. SQL chạy hai lần, lần hai bỏ qua cả 3 đề. Thứ tự chỗ trống [1]..[4] của Part 6 đúng.
+- Trên production: `check-host.sh` báo 18 đạt, `questions` 107, `exams` 3. `/api/health` đạt.
+
+**Còn lại**
+- 17 câu Gemini sinh trong Đề 3 chưa được chấm tay.
+- Chưa làm thử một đề trên production bằng tài khoản học viên.
+
 ## 2026-12-14: Deploy v1.1 lên EC2 tại luyenthitoeic.click
 
 **Đã làm**
